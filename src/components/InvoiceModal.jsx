@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import html2pdf from 'html2pdf.js'
 
 export const BANK_DETAILS = {
   name: 'Fatima Ahsan',
@@ -530,6 +529,7 @@ export default function InvoiceModal({ order, onClose }) {
         html2canvas: { scale: 2, useCORS: true, logging: false },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
       }
+      const { default: html2pdf } = await import('html2pdf.js')
       await html2pdf().set(opt).from(card).save()
     } catch (err) {
       console.error('PDF generation error:', err)

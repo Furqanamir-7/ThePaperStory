@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { Suspense, lazy, useState, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import Loader from './components/Loader'
 import Navbar from './components/Navbar'
@@ -11,28 +11,28 @@ import ShopPage from './pages/ShopPage'
 import ShopCategoryPage from './pages/ShopCategoryPage'
 import ContactPage from './pages/ContactPage'
 import CartPage from './pages/CartPage'
-import InvoicePage from './pages/InvoicePage'
 import ShippingPage from './pages/ShippingPage'
 import ProductDetailPage from './pages/ProductDetailPage'
 import { CartProvider } from './context/CartContext'
 import { pingSupabaseKeepAlive } from './utils/supabase'
 
-// Admin Portal imports
+// Lazy-loaded heavy routes (keeps storefront JS fast for mobile visitors & search crawlers)
+const InvoicePage = lazy(() => import('./pages/InvoicePage'))
 import { AdminDataProvider } from './admin/AdminDataContext'
 import { AdminAuthProvider, AdminAuthGuard } from './admin/AdminAuthGuard'
-import AdminLayout from './admin/AdminLayout'
-import LoginPage from './admin/pages/LoginPage'
-import DashboardPage from './admin/pages/DashboardPage'
-import ProductsPage from './admin/pages/ProductsPage'
-import CategoriesPage from './admin/pages/CategoriesPage'
-import OrdersPage from './admin/pages/OrdersPage'
-import ReviewsPage from './admin/pages/ReviewsPage'
-import DealsPage from './admin/pages/DealsPage'
-import MarqueePage from './admin/pages/MarqueePage'
-import PaymentsPage from './admin/pages/PaymentsPage'
-import MediaPage from './admin/pages/MediaPage'
-import SettingsPage from './admin/pages/SettingsPage'
-import SeoAnalyticsPage from './admin/pages/SeoAnalyticsPage'
+const AdminLayout = lazy(() => import('./admin/AdminLayout'))
+const LoginPage = lazy(() => import('./admin/pages/LoginPage'))
+const DashboardPage = lazy(() => import('./admin/pages/DashboardPage'))
+const ProductsPage = lazy(() => import('./admin/pages/ProductsPage'))
+const CategoriesPage = lazy(() => import('./admin/pages/CategoriesPage'))
+const OrdersPage = lazy(() => import('./admin/pages/OrdersPage'))
+const ReviewsPage = lazy(() => import('./admin/pages/ReviewsPage'))
+const DealsPage = lazy(() => import('./admin/pages/DealsPage'))
+const MarqueePage = lazy(() => import('./admin/pages/MarqueePage'))
+const PaymentsPage = lazy(() => import('./admin/pages/PaymentsPage'))
+const MediaPage = lazy(() => import('./admin/pages/MediaPage'))
+const SettingsPage = lazy(() => import('./admin/pages/SettingsPage'))
+const SeoAnalyticsPage = lazy(() => import('./admin/pages/SeoAnalyticsPage'))
 
 class GlobalErrorBoundary extends React.Component {
   constructor(props) {
@@ -193,56 +193,45 @@ class AdminRootErrorBoundary extends React.Component {
 function AppContent() {
   const location = useLocation()
   const isAdminRoute = location.pathname.startsWith('/admin')
+  const isHeadlessPrerender = typeof navigator !== 'undefined' && Boolean(navigator.webdriver)
 
-  const [loaderMode, setLoaderMode] = useState('initial')
-  const prevPath = useRef(null)
+  const [loaderMode, setLoaderMode] = useState(isHeadlessPrerender ? null : 'initial')
 
   // Automatic Supabase keepalive ping on site visits to prevent 7-day inactivity pause
   useEffect(() => {
     pingSupabaseKeepAlive();
   }, [])
 
-  useEffect(() => {
-    if (isAdminRoute) return // No public loader on admin
-
-    if (prevPath.current === null) {
-      prevPath.current = location.pathname
-      return
-    }
-    if (prevPath.current !== location.pathname) {
-      prevPath.current = location.pathname
-      setLoaderMode('route')
-    }
-  }, [location.pathname, isAdminRoute])
-
   const showLoader = !isAdminRoute && loaderMode !== null
 
   if (isAdminRoute) {
     return (
       <AdminRootErrorBoundary>
-        <Routes>
-          <Route path="/admin/login" element={<LoginPage />} />
-          <Route
-            path="/admin"
-            element={
-              <AdminAuthGuard>
-                <AdminLayout />
-              </AdminAuthGuard>
-            }
-          >
-            <Route index element={<DashboardPage />} />
-            <Route path="seo" element={<SeoAnalyticsPage />} />
-            <Route path="products" element={<ProductsPage />} />
-            <Route path="categories" element={<CategoriesPage />} />
-            <Route path="orders" element={<OrdersPage />} />
-            <Route path="reviews" element={<ReviewsPage />} />
-            <Route path="deals" element={<DealsPage />} />
-            <Route path="marquee" element={<MarqueePage />} />
-            <Route path="payments" element={<PaymentsPage />} />
-            <Route path="media" element={<MediaPage />} />
-            <Route path="settings" element={<SettingsPage />} />
-          </Route>
-        </Routes>
+        <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-paperstory-cream text-paperstory-maroon font-serif">Loading Admin Portal...</div>}>
+          <Routes>
+            <Route path="/admin/login" element={<LoginPage />} />
+            <Route
+              path="/admin"
+              element={
+                <AdminAuthGuard>
+                  <AdminLayout />
+                </AdminAuthGuard>
+              }
+            >
+              <Route index element={<DashboardPage />} />
+              <Route path="seo" element={<SeoAnalyticsPage />} />
+              <Route path="products" element={<ProductsPage />} />
+              <Route path="categories" element={<CategoriesPage />} />
+              <Route path="orders" element={<OrdersPage />} />
+              <Route path="reviews" element={<ReviewsPage />} />
+              <Route path="deals" element={<DealsPage />} />
+              <Route path="marquee" element={<MarqueePage />} />
+              <Route path="payments" element={<PaymentsPage />} />
+              <Route path="media" element={<MediaPage />} />
+              <Route path="settings" element={<SettingsPage />} />
+            </Route>
+          </Routes>
+        </Suspense>
       </AdminRootErrorBoundary>
     )
   }
@@ -251,13 +240,14 @@ function AppContent() {
     <>
       {showLoader && (
         <Loader
-          quick={loaderMode === 'route'}
+          quick={false}
           onComplete={() => setLoaderMode(null)}
         />
       )}
       <Navbar />
       <main>
-        <Routes>
+        <Suspense fallback={<div className="min-h-[60vh] bg-paperstory-cream" />}>
+          <Routes>
           {/* Base routes */}
           <Route path="/" element={<HomePage />} />
           <Route path="/about" element={<AboutPage />} />
@@ -291,6 +281,7 @@ function AppContent() {
           {/* Fallback catch-all to ensure no route ever renders a blank page */}
           <Route path="*" element={<HomePage />} />
         </Routes>
+        </Suspense>
       </main>
       <Footer />
       <WhatsAppButton />

@@ -1,23 +1,26 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useInView } from '../hooks/useInView'
 import { STORE_WHATSAPP } from '../data/site'
+import { getLocaleFromPath, localizedPath } from '../config/locales'
 
 const WHATSAPP_SHIPPING_URL = `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(
   'Hi! I would like to get a quote and delivery estimate for shipping custom invitations to my city.'
 )}`
 
 const REGIONS = [
-  { flag: '🇬🇧', name: 'United Kingdom', time: '7–10 days' },
-  { flag: '🇺🇸', name: 'United States', time: '7–12 days' },
-  { flag: '🇪🇺', name: 'Europe', time: '8–12 days' },
-  { flag: '🇦🇪', name: 'UAE & Gulf', time: '4–7 days' },
-  { flag: '🇨🇦', name: 'Canada', time: '8–14 days' },
-  { flag: '🇦🇺', name: 'Australia', time: '8–14 days' },
-  { flag: '🇵🇰', name: 'Pakistan', time: '2–4 days' },
+  { flag: '🇬🇧', name: 'United Kingdom', time: '4–6 days', to: '/en-gb' },
+  { flag: '🇺🇸', name: 'United States', time: '4–7 days', to: '/en-us' },
+  { flag: '🇪🇺', name: 'Europe', time: '4–7 days', to: '/en-eu' },
+  { flag: '🇦🇪', name: 'UAE & Gulf', time: '3–5 days', to: '/en-ae' },
+  { flag: '🇨🇦', name: 'Canada', time: '5–8 days', to: '/en-ca' },
+  { flag: '🇦🇺', name: 'Australia', time: '5–8 days', to: '/en-au' },
+  { flag: '🇵🇰', name: 'Pakistan', time: '2–4 days', to: '/en-pk' },
 ]
 
 export default function WorldwideHome() {
   const [ref, isVisible] = useInView()
+  const location = useLocation()
+  const activeLocale = getLocaleFromPath(location.pathname)
 
   return (
     <section className="bg-paperstory-wash/60 py-12 sm:py-16 border-y border-paperstory-maroon/10">
@@ -34,16 +37,18 @@ export default function WorldwideHome() {
             We Ship Worldwide
           </h2>
           <p className="mt-2 text-sm sm:text-base text-paperstory-ink/75 leading-relaxed font-sans">
-            Every piece is designed, printed, and packaged in our studio and delivered safely to couples and celebrations across the globe.
+            Every piece is designed, printed, and packaged in our studio and delivered safely to couples and celebrations across the globe. Select your region for local currency estimates and delivery times.
           </p>
         </div>
 
-        {/* Regional Quick Times Grid */}
+        {/* Regional Quick Times Grid — real crawlable regional links */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 sm:gap-4 mb-8">
           {REGIONS.map((r) => (
-            <div
+            <Link
               key={r.name}
-              className="rounded-2xl bg-white border border-paperstory-maroon/10 p-3.5 sm:p-4 text-center shadow-xs hover:border-paperstory-maroon/30 transition"
+              to={r.to}
+              className="rounded-2xl bg-white border border-paperstory-maroon/10 p-3.5 sm:p-4 text-center shadow-xs hover:border-paperstory-maroon/40 hover:-translate-y-0.5 hover:shadow-md transition"
+              title={`Custom Wedding Invitations & Nikkahnama — ${r.name}`}
             >
               <div className="text-2xl mb-1.5">{r.flag}</div>
               <div className="font-serif font-semibold text-xs sm:text-sm text-paperstory-charcoal truncate">
@@ -52,14 +57,14 @@ export default function WorldwideHome() {
               <div className="text-[11px] font-medium text-paperstory-maroon mt-0.5">
                 {r.time}
               </div>
-            </div>
+            </Link>
           ))}
         </div>
 
         {/* CTAs */}
         <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-center">
           <Link
-            to="/shipping"
+            to={localizedPath(activeLocale, '/shipping')}
             className="inline-flex items-center gap-2 rounded-full bg-paperstory-maroon px-6 py-2.5 sm:px-8 sm:py-3 text-xs sm:text-sm font-semibold uppercase tracking-wider text-white shadow-sm hover:bg-paperstory-maroon-deep transition"
           >
             <span>View Full Shipping Guide</span>

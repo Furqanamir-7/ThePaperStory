@@ -1,12 +1,14 @@
 import { Link, useLocation } from 'react-router-dom'
 import { shopCategories, INSTAGRAM_URL } from '../data/products'
 import { STORE_EMAIL } from '../data/site'
-import { LOCALES, localeUrl } from '../config/locales'
+import { LOCALES, getLocaleFromPath, localizedPath } from '../config/locales'
 import BrandWordmark from './BrandWordmark'
 
 export default function Footer() {
   const location = useLocation()
   const currentPath = location.pathname || '/'
+  const activeLocale = getLocaleFromPath(currentPath)
+  const linkTo = (p) => localizedPath(activeLocale, p)
   return (
     <footer className="bg-paperstory-maroon-deep pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-paperstory-cream sm:pb-0">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
@@ -21,7 +23,7 @@ export default function Footer() {
               Custom stationery &amp; bespoke printing for celebrations worldwide. Designed and crafted in our studio.
             </p>
             <Link
-              to="/shipping"
+              to={linkTo('/shipping')}
               className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs text-paperstory-cream font-medium hover:bg-white/20 transition"
             >
               <span>✈️ We Ship Worldwide</span>
@@ -36,14 +38,14 @@ export default function Footer() {
             </h3>
             <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs sm:text-[13px]">
               <li>
-                <Link to="/shop" className="font-semibold text-paperstory-cream hover:underline">
+                <Link to={linkTo('/shop')} className="font-semibold text-paperstory-cream hover:underline">
                   All Products →
                 </Link>
               </li>
               {shopCategories.map((cat) => (
                 <li key={cat.slug} className="truncate">
                   <Link
-                    to={`/shop/${cat.slug}`}
+                    to={linkTo(`/shop/${cat.slug}`)}
                     className="text-paperstory-cream/80 hover:text-paperstory-cream hover:underline transition"
                     title={cat.label}
                   >
@@ -61,27 +63,27 @@ export default function Footer() {
             </h3>
             <ul className="space-y-1.5 text-xs sm:text-[13px]">
               <li>
-                <Link to="/" className="text-paperstory-cream/80 hover:text-paperstory-cream hover:underline">
+                <Link to={linkTo('/')} className="text-paperstory-cream/80 hover:text-paperstory-cream hover:underline">
                   Home
                 </Link>
               </li>
               <li>
-                <Link to="/about" className="text-paperstory-cream/80 hover:text-paperstory-cream hover:underline">
+                <Link to={linkTo('/about')} className="text-paperstory-cream/80 hover:text-paperstory-cream hover:underline">
                   About Us
                 </Link>
               </li>
               <li>
-                <Link to="/shipping" className="text-paperstory-cream/80 hover:text-paperstory-cream hover:underline">
+                <Link to={linkTo('/shipping')} className="text-paperstory-cream/80 hover:text-paperstory-cream hover:underline">
                   Worldwide Shipping
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className="text-paperstory-cream/80 hover:text-paperstory-cream hover:underline">
+                <Link to={linkTo('/contact')} className="text-paperstory-cream/80 hover:text-paperstory-cream hover:underline">
                   Contact Us
                 </Link>
               </li>
               <li>
-                <Link to="/shop" className="text-paperstory-cream/80 hover:text-paperstory-cream hover:underline">
+                <Link to={linkTo('/shop')} className="text-paperstory-cream/80 hover:text-paperstory-cream hover:underline">
                   Browse Catalog
                 </Link>
               </li>
@@ -164,22 +166,22 @@ export default function Footer() {
         <div className="mt-4 border-t border-paperstory-cream/10 pt-4">
           <div className="flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-paperstory-cream/70">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-paperstory-cream/90">Regional Stores:</span>
+              <span className="font-semibold text-paperstory-cream/90 shrink-0">Regional Stores:</span>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 {LOCALES.map((loc) => (
-                  <a
+                  <Link
                     key={loc.code}
-                    href={localeUrl(loc, currentPath)}
+                    to={localizedPath(loc, currentPath.startsWith('/product/') ? '/' : currentPath)}
                     className="hover:text-paperstory-cream hover:underline transition"
                     title={`The Paper Story - ${loc.label}`}
                   >
                     {loc.label}
-                  </a>
+                  </Link>
                 ))}
               </div>
             </div>
             <Link
-              to="/shipping"
+              to={linkTo('/shipping')}
               className="font-medium text-paperstory-gold hover:underline shrink-0"
             >
               Shipping Policy &amp; Transit Times →

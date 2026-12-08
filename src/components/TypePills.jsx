@@ -1,11 +1,15 @@
+import { useLocation } from 'react-router-dom'
 import PillsBar from './PillsBar'
+import { getLocaleFromPath, localizedPath } from '../config/locales'
 
 const PRODUCTS_HASH = '#shop-products'
 
 export default function TypePills({ category, subcategory, activeTypeSlug = null }) {
+  const location = useLocation()
+  const activeLocale = getLocaleFromPath(location.pathname)
   if (!category || !subcategory?.types?.length) return null
 
-  const base = `/shop/${category.slug}/${subcategory.slug}`
+  const base = localizedPath(activeLocale, `/shop/${category.slug}/${subcategory.slug}`)
 
   const items = [
     {

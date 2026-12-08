@@ -1,8 +1,9 @@
 import { useEffect, useState, useMemo } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import BrandWordmark from './BrandWordmark'
 import { shopCategories, products } from '../data/products'
 import { useStoreCatalog } from '../admin/AdminDataContext'
+import { LOCALES, getLocaleFromPath, localizedPath } from '../config/locales'
 
 const mainLinks = [
   { label: 'Home', to: '/' },
@@ -15,6 +16,9 @@ const mainLinks = [
 
 export default function MobileMenu({ open, onClose, itemCount = 0 }) {
   const navigate = useNavigate()
+  const location = useLocation()
+  const activeLocale = getLocaleFromPath(location.pathname)
+  const linkTo = (p) => localizedPath(activeLocale, p)
   const { products: activeProducts } = useStoreCatalog()
   const [active, setActive] = useState(false)
   const [mounted, setMounted] = useState(false)
@@ -195,7 +199,7 @@ export default function MobileMenu({ open, onClose, itemCount = 0 }) {
                   <ul className="mobile-menu-list">
                     {mainLinks.map((link) => (
                       <li key={link.to}>
-                        <Link to={link.to} className="mobile-menu-link" onClick={onClose}>
+                        <Link to={link.to === '/cart' ? '/cart' : linkTo(link.to)} className="mobile-menu-link" onClick={onClose}>
                           <span>{link.label}</span>
                           {link.badge && itemCount > 0 && (
                             <span className="cart-nav-badge cart-nav-badge--menu">{itemCount > 99 ? '99+' : itemCount}</span>
@@ -220,7 +224,7 @@ export default function MobileMenu({ open, onClose, itemCount = 0 }) {
                           </button>
                         ) : (
                           <Link
-                            to={`/shop/${cat.slug}`}
+                            to={linkTo(`/shop/${cat.slug}`)}
                             className="mobile-menu-link"
                             onClick={onClose}
                           >
@@ -230,6 +234,24 @@ export default function MobileMenu({ open, onClose, itemCount = 0 }) {
                       </li>
                     ))}
                   </ul>
+
+                  <p className="mobile-menu-section-label">Region &amp; Currency</p>
+                  <div className="flex flex-wrap gap-1.5 px-4 pb-6">
+                    {LOCALES.map((loc) => (
+                      <Link
+                        key={loc.code}
+                        to={localizedPath(loc, location.pathname.startsWith('/product/') ? '/' : location.pathname)}
+                        onClick={onClose}
+                        className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
+                          activeLocale.code === loc.code
+                            ? 'border-paperstory-maroon bg-paperstory-maroon text-white'
+                            : 'border-paperstory-maroon/20 bg-white text-paperstory-maroon hover:bg-paperstory-wash'
+                        }`}
+                      >
+                        {loc.label}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
 
                 <div className="mobile-menu-panel">
@@ -237,7 +259,7 @@ export default function MobileMenu({ open, onClose, itemCount = 0 }) {
                     <ul className="mobile-menu-list">
                       <li>
                         <Link
-                          to={`/shop/${activeCategory.slug}`}
+                          to={linkTo(`/shop/${activeCategory.slug}`)}
                           className="mobile-menu-link mobile-menu-link--emphasis"
                           onClick={onClose}
                         >
@@ -247,7 +269,7 @@ export default function MobileMenu({ open, onClose, itemCount = 0 }) {
                       {activeCategory.subcategories.map((sub) => (
                         <li key={sub.slug}>
                           <Link
-                            to={sub.code ? `/product/${sub.code}` : `/shop/${activeCategory.slug}/${sub.slug}`}
+                            to={sub.code ? `/product/${sub.code}` : linkTo(`/shop/${activeCategory.slug}/${sub.slug}`)}
                             className="mobile-menu-link flex items-center justify-between"
                             onClick={onClose}
                           >

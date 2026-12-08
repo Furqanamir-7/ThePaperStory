@@ -1,14 +1,16 @@
 import { useState, useEffect, useMemo } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom'
 import { products, shopCategories } from '../data/products'
 import { useStoreCatalog } from '../admin/AdminDataContext'
 import { useCart } from '../context/CartContext'
 import { buildWhatsAppUrl, buildProductWhatsAppMessage } from '../utils/whatsapp'
 import ProductMediaGallery from '../components/ProductMediaGallery'
 import ProductCard from '../components/ProductCard'
+import CountryBanner from '../components/CountryBanner'
 import FormattedDescription from '../components/FormattedDescription'
 import Seo from '../components/Seo'
-import { buildProductSchema, buildBreadcrumbSchema } from '../utils/seo'
+import { buildProductSchema, buildBreadcrumbSchema, getCountrySeo } from '../utils/seo'
+import { formatDisplayPrice, getLocaleFromPath, localizedPath } from '../config/locales'
 import {
   getProductCode,
   getProductDescription,
@@ -20,6 +22,10 @@ import { SEO_WEDDING } from '../data/seo-product-names'
 export default function ProductDetailPage() {
   const { code } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
+  const activeLocale = getLocaleFromPath(location.pathname)
+  const countryInfo = activeLocale?.country ? getCountrySeo(activeLocale.country) : null
+  const linkTo = (p) => localizedPath(activeLocale, p)
   const { addItem } = useCart()
 
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
@@ -95,27 +101,10 @@ export default function ProductDetailPage() {
     return match
   }, [code, allProducts, deletedSet])
 
-  // SEO document title
-  useEffect(() => {
-    if (product) {
-      const pCode = product.code || product.sku || getProductCode(product)
-      const codeSuffix = pCode ? ` [${pCode}]` : ''
-      const isWedding = (product.categorySlug || '') === 'wedding-invitations'
-      let wNum = null
-      if (isWedding) {
-        const wMatch = (pCode || '').match(/TPS-WI-(\d+)/i) || (product.images?.[0] || '').match(/wedding-invites\/design-(\d+)/i)
-        wNum = wMatch ? Number(wMatch[1]) : product.designNumber
-      }
-      const resolvedName = product.name || (isWedding && wNum && SEO_WEDDING[wNum]) || 'Luxury Stationery Suite'
-      document.title = `${resolvedName}${codeSuffix} | The Paper Story`
-    } else {
-      document.title = 'Design Showcase | The Paper Story'
-    }
-  }, [product?.id, product?.name, product?.code, product?.sku])
-
   if (!product) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 pt-32 pb-20 text-center bg-paperstory-cream">
+        <Seo title="Design Showcase | The Paper Story" description="Explore bespoke wedding invitations and handcrafted stationery by The Paper Story." path="/shop" noindex={true} />
         <span className="text-4xl mb-3">🔍</span>
         <h1 className="font-serif text-2xl sm:text-3xl text-paperstory-maroon mb-2">Design Not Found</h1>
         <p className="max-w-md text-sm text-paperstory-charcoal/70 mb-6 font-sans">
@@ -255,13 +244,18 @@ export default function ProductDetailPage() {
 
   const pagePath = `/product/${encodeURIComponent(productCode || code)}`
   const codeLabel = productCode && !String(productCode).toUpperCase().startsWith('TPS-ACC') ? ` [${productCode}]` : ''
-  const productTitle = `${productName}${codeLabel} | The Paper Story`
+  const productTitle = countryInfo
+    ? `${productName}${codeLabel} — ${countryInfo.name} Delivery | The Paper Story`
+    : `${productName}${codeLabel} | The Paper Story`
   const productDescriptionMeta = productDescription
     ? productDescription.slice(0, 155).replace(/[#*`_\n]/g, ' ').replace(/\s+/g, ' ').trim() + '...'
     : `${productName}. Handcrafted ${categoryLabel.toLowerCase()} by The Paper Story with bespoke foiling, wax seals & Urdu/English calligraphy. Express tracked delivery to USA, UK, UAE, Canada, Australia.`
+  const displayPrice = product.showPrice && product.price
+    ? formatDisplayPrice(product.price, activeLocale)
+    : null
 
   const productJsonLd = [
-    buildProductSchema(product, pagePath),
+    buildProductSchema(product, pagePath, 'PKR'),
     buildBreadcrumbSchema([
       { name: 'Home', path: '/' },
       { name: 'Shop', path: '/shop' },
@@ -271,20 +265,26 @@ export default function ProductDetailPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-paperstory-cream pt-24 sm:pt-28 pb-16">
+    <div className="min-h-screen bg-paperstory-cream pt-20 sm:pt-24 pb-16">
       <Seo
         title={productTitle}
         description={productDescriptionMeta}
         path={pagePath}
         image={images?.[0] || product.image}
         jsonLd={productJsonLd}
+        includeAlternates={false}
       />
+      {countryInfo && (
+        <div className="mb-4">
+          <CountryBanner countryCode={activeLocale.country} />
+        </div>
+      )}
       {/* Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2">
         {/* Top Back Link & Breadcrumbs */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
           <Link
-            to={`/shop/${categorySlug}`}
+            to={linkTo(`/shop/${categorySlug}`)}
             className="inline-flex items-center gap-1.5 font-medium text-paperstory-charcoal/70 hover:text-paperstory-maroon transition"
           >
             <span>←</span>
@@ -292,9 +292,9 @@ export default function ProductDetailPage() {
           </Link>
 
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-paperstory-charcoal/50">
-            <Link to="/" className="hover:text-paperstory-maroon transition">Home</Link>
+            <Link to={linkTo('/')} className="hover:text-paperstory-maroon transition">Home</Link>
             <span>/</span>
-            <Link to="/shop" className="hover:text-paperstory-maroon transition">Shop</Link>
+            <Link to={linkTo('/shop')} className="hover:text-paperstory-maroon transition">Shop</Link>
             <span>/</span>
             <span className="text-paperstory-maroon font-semibold truncate max-w-[150px] sm:max-w-none">
               {productCode || product.name}
@@ -494,14 +494,14 @@ export default function ProductDetailPage() {
 
                   {/* 9. Price available */}
                   <div className="pt-3 border-t border-paperstory-maroon/10">
-                    {product.showPrice && product.price ? (
+                    {displayPrice ? (
                       <div className="rounded-xl bg-paperstory-wash border border-paperstory-maroon/20 p-3.5">
                         <div className="text-[11px] font-bold uppercase tracking-wider text-paperstory-maroon mb-1">
                           Price
                         </div>
-                        <div className="flex items-baseline gap-2">
+                        <div className="flex flex-wrap items-baseline gap-2">
                           <span className="font-sans text-2xl sm:text-3xl font-bold text-paperstory-maroon">
-                            {product.price}
+                            {displayPrice}
                           </span>
                           <span className="text-xs text-paperstory-charcoal/60 font-sans">
                             (Volume pricing &amp; customizations available)
@@ -540,7 +540,7 @@ export default function ProductDetailPage() {
                           </div>
                         </div>
                       </div>
-                      <Link to="/shipping" className="text-xs text-paperstory-maroon font-bold hover:underline shrink-0 ml-2">
+                      <Link to={linkTo('/shipping')} className="text-xs text-paperstory-maroon font-bold hover:underline shrink-0 ml-2">
                         Shipping Guide →
                       </Link>
                     </div>
@@ -772,13 +772,13 @@ export default function ProductDetailPage() {
               {/* Bottom Nav inside Card */}
               <div className="pt-4 border-t border-paperstory-maroon/10 flex items-center justify-between text-xs">
                 <Link
-                  to={`/shop/${categorySlug}`}
+                  to={linkTo(`/shop/${categorySlug}`)}
                   className="font-semibold text-paperstory-maroon hover:underline flex items-center gap-1"
                 >
                   <span>← Browse all {categoryLabel}</span>
                 </Link>
                 <Link
-                  to="/shop"
+                  to={linkTo('/shop')}
                   className="text-paperstory-charcoal/60 hover:text-paperstory-maroon transition"
                 >
                   All Categories
@@ -801,7 +801,7 @@ export default function ProductDetailPage() {
                 </h2>
               </div>
               <Link
-                to={`/shop/${categorySlug}`}
+                to={linkTo(`/shop/${categorySlug}`)}
                 className="shrink-0 text-xs sm:text-sm font-semibold uppercase tracking-wider text-paperstory-maroon hover:underline flex items-center gap-1"
               >
                 <span>View Full Collection</span>

@@ -1,8 +1,11 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
+import CountryBanner from '../components/CountryBanner'
 import Seo from '../components/Seo'
 import { SHIPPING, HOW_IT_WORKS_STEPS } from '../config/shipping'
 import { STORE_WHATSAPP } from '../data/site'
+import { getLocaleFromPath, localizedPath } from '../config/locales'
+import { getCountrySeo } from '../utils/seo'
 
 const WHATSAPP_SHIPPING_URL = `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(
   'Hi Fatima & Huzaifa! I am an international client and would like an estimate/quote for shipping custom stationery to my location.'
@@ -20,19 +23,33 @@ const COUNTRY_ROWS = [
 ]
 
 export default function ShippingPage() {
+  const location = useLocation()
+  const activeLocale = getLocaleFromPath(location.pathname)
+  const countryInfo = activeLocale?.country ? getCountrySeo(activeLocale.country) : null
+  const canonicalPath = localizedPath(activeLocale, '/shipping')
+
   return (
     <>
       <Seo
-        title="Worldwide Shipping & Custom Orders | The Paper Story"
-        description="We ship custom wedding invitations, Nikkah certificates, and bespoke stationery worldwide to the UK, USA, UAE, Canada, Australia, and beyond. Tracked DHL/FedEx delivery."
-        path="/shipping"
+        title={
+          countryInfo
+            ? `Shipping to ${countryInfo.name} (${countryInfo.transitTime}) | The Paper Story`
+            : 'Worldwide Shipping & Custom Orders | The Paper Story'
+        }
+        description={
+          countryInfo
+            ? `Tracked express delivery of custom wedding invitations & Nikkahnama certificates to ${countryInfo.name} (${countryInfo.transitTime}). Door-to-door DHL Express.`
+            : 'We ship custom wedding invitations, Nikkah certificates, and bespoke stationery worldwide to the UK, USA, UAE, Canada, Australia, and beyond. Tracked DHL/FedEx delivery.'
+        }
+        path={canonicalPath}
       />
 
       <PageHeader
-        title="Worldwide Shipping & Delivery"
+        title={countryInfo ? `Shipping & Custom Orders — ${countryInfo.name}` : 'Worldwide Shipping & Delivery'}
         subtitle="Artisanal stationery crafted in our studio and delivered to celebrations across the globe."
         breadcrumb="Home / Shipping"
       />
+      {countryInfo && <CountryBanner countryCode={activeLocale.country} />}
 
       <div className="bg-paperstory-cream py-12 sm:py-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">

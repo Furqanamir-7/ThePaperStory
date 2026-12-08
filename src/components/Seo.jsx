@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { DEFAULT_OG_IMAGE, absoluteUrl } from '../utils/seo'
-import { alternatesFor } from '../config/locales'
+import { alternatesFor, getLocaleFromPath, ogLocaleFor } from '../config/locales'
 
 function upsertMeta(selector, attributes) {
   let element = document.head.querySelector(selector)
@@ -35,8 +35,10 @@ export default function Seo({
   image = DEFAULT_OG_IMAGE,
   jsonLd = [],
   noindex = false,
+  includeAlternates = true,
 }) {
   const canonical = absoluteUrl(path)
+  const activeLocale = getLocaleFromPath(path)
   const schemaKey = useMemo(() => JSON.stringify(jsonLd), [jsonLd])
   const schemas = useMemo(() => {
     const list = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []
@@ -45,6 +47,7 @@ export default function Seo({
 
   useEffect(() => {
     document.title = title
+    document.documentElement.setAttribute('lang', activeLocale.htmlLang || 'en')
 
     upsertMeta('meta[name="description"]', { name: 'description', content: description })
     upsertMeta('meta[name="robots"]', {
@@ -54,25 +57,32 @@ export default function Seo({
 
     upsertLink('canonical', canonical)
 
-    // International hreflang alternate tags for all target locales + x-default
-    try {
-      const alternates = alternatesFor(path)
-      Object.entries(alternates).forEach(([lang, href]) => {
-        upsertLink('alternate', href, { hreflang: lang })
-      })
-    } catch (err) {
+    // Replace existing hreflang alternate tags cleanly so stale alternates never persist across routes
+    document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove())
+
+    if (includeAlternates && !noindex) {
+      try {
+        const alternates = alternatesFor(path)
+        Object.entries(alternates).forEach(([lang, href]) => {
+          upsertLink('alternate', href, { hreflang: lang })
+        })
+      } catch (err) {
+        upsertLink('alternate', canonical, { hreflang: 'x-default' })
+      }
+    } else if (!noindex) {
       upsertLink('alternate', canonical, { hreflang: 'x-default' })
     }
 
     upsertMeta('meta[property="og:type"]', { property: 'og:type', content: 'website' })
     upsertMeta('meta[property="og:site_name"]', { property: 'og:site_name', content: 'The Paper Story' })
+    upsertMeta('meta[property="og:locale"]', { property: 'og:locale', content: ogLocaleFor(activeLocale) })
     upsertMeta('meta[property="og:title"]', { property: 'og:title', content: title })
     upsertMeta('meta[property="og:description"]', { property: 'og:description', content: description })
     upsertMeta('meta[property="og:url"]', { property: 'og:url', content: canonical })
     upsertMeta('meta[property="og:image"]', { property: 'og:image', content: image })
     upsertMeta('meta[property="og:image:alt"]', {
       property: 'og:image:alt',
-      content: 'The Paper Story — premium stationery and gifting',
+      content: `${title} — The Paper Story`,
     })
 
     upsertMeta('meta[name="twitter:card"]', { name: 'twitter:card', content: 'summary_large_image' })
@@ -91,7 +101,7 @@ export default function Seo({
       script.textContent = JSON.stringify(schema)
       document.head.appendChild(script)
     })
-  }, [title, description, canonical, image, noindex, schemaKey, schemas])
+  }, [title, description, canonical, path, activeLocale.htmlLang, activeLocale.code, image, noindex, includeAlternates, schemaKey, schemas])
 
   return null
 }

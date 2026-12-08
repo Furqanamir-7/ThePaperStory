@@ -136,21 +136,58 @@ export function getLocaleFromPath(pathname = '/') {
   return DEFAULT_LOCALE
 }
 
-/** Absolute URL of `path` in a given locale. `path` starts with "/" and has no locale prefix. */
-export function localeUrl(locale, path = '/') {
-  const clean = path === '/' ? '' : path
+/** Strip any leading locale/country prefix (e.g. "/en-gb/shop" -> "/shop", "/us" -> "/"). */
+export function stripLocalePrefix(path = '/') {
+  const raw = String(path || '/').split('?')[0].split('#')[0]
+  const segments = raw.split('/').filter(Boolean)
+  if (segments.length > 0 && isCountryOrLocaleRoute(segments[0])) {
+    const rest = segments.slice(1).join('/')
+    return rest ? `/${rest}` : '/'
+  }
+  return raw.startsWith('/') ? raw : `/${raw}`
+}
+
+/** Relative localized path preserving target locale prefix without ever double-prefixing. */
+export function localizedPath(locale, path = '/') {
+  const basePath = stripLocalePrefix(path)
+  const clean = basePath === '/' ? '' : basePath
   const prefix = locale?.prefix || ''
-  return `${SITE_URL}${prefix}${clean}` || `${SITE_URL}/`
+  return `${prefix}${clean}` || '/'
+}
+
+/** Absolute URL of `path` in a given locale. Strips any existing locale prefix first. */
+export function localeUrl(locale, path = '/') {
+  const basePath = stripLocalePrefix(path)
+  const prefix = locale?.prefix || ''
+  if (basePath === '/') {
+    return prefix ? `${SITE_URL}${prefix}` : `${SITE_URL}/`
+  }
+  return `${SITE_URL}${prefix}${basePath}`
 }
 
 /** hreflang map for one page: every locale plus x-default. */
 export function alternatesFor(path = '/') {
+  const basePath = stripLocalePrefix(path)
   const map = {}
   for (const l of LOCALES) {
-    map[l.hreflang] = localeUrl(l, path)
+    map[l.hreflang] = localeUrl(l, basePath)
   }
-  map['x-default'] = localeUrl(DEFAULT_LOCALE, path)
+  map['x-default'] = localeUrl(DEFAULT_LOCALE, basePath)
   return map
+}
+
+export function ogLocaleFor(locale) {
+  const map = {
+    'en': 'en_US',
+    'en-pk': 'en_PK',
+    'en-us': 'en_US',
+    'en-gb': 'en_GB',
+    'en-ae': 'en_AE',
+    'en-ca': 'en_CA',
+    'en-au': 'en_AU',
+    'en-eu': 'en_IE',
+  }
+  return map[locale?.code] || 'en_US'
 }
 
 // Exchange rates relative to PKR
@@ -174,8 +211,21 @@ export function formatPriceCurrency(pkrAmount, currencyCode = 'USD') {
   }
 
   const rate = CURRENCY_RATES[target] || CURRENCY_RATES.USD
-  const converted = Math.round(num * rate)
+  const converted = Math.max(1, Math.round(num * rate))
   const loc = LOCALES.find((l) => l.currency === target) || DEFAULT_LOCALE
   return `${loc.currencySymbol}${converted.toLocaleString()} ${target}`
+}
+
+/** Format a stored product price string (e.g. "PKR 1000") into the active locale's currency. */
+export function formatDisplayPrice(priceValue, locale) {
+  if (!priceValue) return null
+  const raw = String(priceValue).trim()
+  if (!locale || !locale.country || locale.currency === 'PKR') return raw
+  const match = raw.replace(/,/g, '').match(/(\d+(?:\.\d+)?)/)
+  if (!match) return raw
+  const pkr = Number(match[1])
+  if (!pkr || Number.isNaN(pkr)) return raw
+  const converted = formatPriceCurrency(pkr, locale.currency)
+  return converted ? `${converted} (${raw})` : raw
 }
 

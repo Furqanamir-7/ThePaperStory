@@ -1,20 +1,25 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { getLocaleFromPath, localizedPath } from '../config/locales'
 
 export default function CategoryCard({ cat, compact = false }) {
   const [imgError, setImgError] = useState(false)
+  const location = useLocation()
+  const activeLocale = getLocaleFromPath(location.pathname)
+  const targetUrl = `${localizedPath(activeLocale, `/shop/${cat.slug}`)}#shop-products`
+  const imgAlt = `${cat.label} — Bespoke Wedding Stationery by The Paper Story`
 
   if (compact) {
     return (
       <Link
-        to={`/shop/${cat.slug}#shop-products`}
+        to={targetUrl}
         className="group overflow-hidden rounded-xl bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
       >
         <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-paperstory-blush to-paperstory-pale">
           {!imgError && (
             <img
               src={cat.image}
-              alt=""
+              alt={imgAlt}
               loading="lazy"
               onError={() => setImgError(true)}
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -31,14 +36,14 @@ export default function CategoryCard({ cat, compact = false }) {
 
   return (
     <Link
-      to={`/shop/${cat.slug}#shop-products`}
+      to={targetUrl}
       className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
     >
       <div className="relative aspect-[16/10] shrink-0 overflow-hidden bg-gradient-to-br from-paperstory-blush to-paperstory-pale">
         {!imgError && (
           <img
             src={cat.image}
-            alt=""
+            alt={imgAlt}
             loading="lazy"
             onError={() => setImgError(true)}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

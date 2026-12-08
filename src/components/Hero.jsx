@@ -30,7 +30,7 @@ export default function Hero() {
           loop
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           className="hidden md:block absolute inset-0 w-full h-full object-cover object-center"
           style={{
             transform: settings.heroDesktopZoom && settings.heroDesktopZoom !== 100 ? `scale(${settings.heroDesktopZoom / 100})` : undefined,
@@ -46,7 +46,7 @@ export default function Hero() {
           loop
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           className="block md:hidden absolute inset-0 w-full h-full object-cover object-center"
           style={{
             transform: settings.heroMobileZoom && settings.heroMobileZoom !== 100 ? `scale(${settings.heroMobileZoom / 100})` : undefined,

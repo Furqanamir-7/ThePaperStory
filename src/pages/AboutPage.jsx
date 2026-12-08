@@ -1,9 +1,12 @@
+import { useLocation } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
+import CountryBanner from '../components/CountryBanner'
 import Testimonials from '../components/Testimonials'
 import Newsletter from '../components/Newsletter'
 import Seo from '../components/Seo'
 import { useInView } from '../hooks/useInView'
-import { PAGE_SEO } from '../utils/seo'
+import { getCountrySeo, PAGE_SEO } from '../utils/seo'
+import { getLocaleFromPath, localizedPath } from '../config/locales'
 
 function AboutBody() {
   const [ref, isVisible] = useInView()
@@ -79,18 +82,24 @@ function AboutBody() {
 }
 
 export default function AboutPage() {
+  const location = useLocation()
+  const activeLocale = getLocaleFromPath(location.pathname)
+  const countryInfo = activeLocale?.country ? getCountrySeo(activeLocale.country) : null
+  const canonicalPath = localizedPath(activeLocale, '/about')
+
   return (
     <>
       <Seo
-        title={PAGE_SEO.about.title}
-        description={PAGE_SEO.about.description}
-        path="/about"
+        title={countryInfo ? `About The Paper Story — Delivering to ${countryInfo.name}` : PAGE_SEO.about.title}
+        description={countryInfo ? `${PAGE_SEO.about.description} ${countryInfo.transitTime}.` : PAGE_SEO.about.description}
+        path={canonicalPath}
       />
       <PageHeader
         title="Our Story"
         subtitle="Stationery people would genuinely love to keep."
         breadcrumb="Home / About"
       />
+      {countryInfo && <CountryBanner countryCode={activeLocale.country} />}
       <AboutBody />
       <Testimonials />
       <Newsletter />

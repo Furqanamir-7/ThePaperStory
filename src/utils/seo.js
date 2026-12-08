@@ -36,6 +36,7 @@ export const COUNTRY_SEO = {
     heading: 'Custom Luxury Wedding Invitations Delivered Across the United States',
     subheading:
       'Handcrafted wedding stationery, bespoke Urdu/English Nikkahnama & digital video invites. Door-to-door tracked delivery to New York, California, Texas, Illinois & nationwide.',
+    cities: ['New York & NJ', 'Dallas & Houston', 'Chicago', 'Los Angeles & Bay Area', 'Washington DC'],
     keywords:
       'Pakistani wedding invitations USA, South Asian wedding invites US, custom Nikkahnama USA, luxury Islamic wedding cards New York California Texas, bespoke wedding stationery America',
   },
@@ -52,6 +53,7 @@ export const COUNTRY_SEO = {
     heading: 'Luxury Bespoke Wedding Stationery for UK Couples',
     subheading:
       'Premium foil-stamped wedding cards, velvet invitations & keepsake Nikkahnama suites. Tracked express shipping to London, Birmingham, Manchester, Bradford, Leeds & nationwide.',
+    cities: ['London', 'Birmingham', 'Manchester', 'Bradford', 'Leeds & Glasgow'],
     keywords:
       'Pakistani wedding invitations UK, bespoke wedding cards London, Nikkah certificate UK, Asian wedding stationery Birmingham Manchester, Muslim wedding invites UK',
   },
@@ -68,6 +70,7 @@ export const COUNTRY_SEO = {
     heading: 'Luxury Wedding Invitations & Keepsakes in the UAE',
     subheading:
       'Bespoke wedding cards, gold foil finishes & handcrafted ceremonial keepsakes. Fast tracked delivery across Dubai, Abu Dhabi, Sharjah and across the GCC.',
+    cities: ['Dubai', 'Abu Dhabi', 'Sharjah', 'Riyadh & Jeddah', 'Doha & Muscat'],
     keywords:
       'wedding invitations Dubai, luxury wedding cards UAE, custom invitations Abu Dhabi, Nikkah certificate UAE Dubai, Arabic wedding stationery GCC',
   },
@@ -84,6 +87,7 @@ export const COUNTRY_SEO = {
     heading: 'Custom South Asian Wedding Invitations in Canada',
     subheading:
       'Heirloom quality wedding stationery, custom Nikkahnama & festive packaging delivered door-to-door across Toronto, Vancouver, Calgary, Montreal & nationwide.',
+    cities: ['Toronto & Brampton', 'Mississauga', 'Vancouver & Surrey', 'Calgary & Edmonton', 'Ottawa & Montreal'],
     keywords:
       'Pakistani wedding invitations Canada, South Asian wedding cards Toronto, Nikkahnama certificate Vancouver Canada, Muslim wedding invitations Ontario Calgary',
   },
@@ -100,6 +104,7 @@ export const COUNTRY_SEO = {
     heading: 'Bespoke Luxury Wedding Invitations in Australia',
     subheading:
       'Distinctive custom wedding invitations, gold foil accents & keepsake Nikkahnama certificates. Reliable tracked shipping across Sydney, Melbourne, Brisbane & Perth.',
+    cities: ['Sydney', 'Melbourne', 'Brisbane', 'Perth', 'Adelaide'],
     keywords:
       'wedding invitations Australia, Pakistani wedding cards Sydney Melbourne, custom Nikkahnama Australia, South Asian wedding stationery Brisbane Perth',
   },
@@ -116,6 +121,7 @@ export const COUNTRY_SEO = {
     heading: 'Custom Wedding Invitations Delivered Across Europe',
     subheading:
       'Handcrafted luxury wedding stationery and keepsake certificates delivered door-to-door across Germany, France, Netherlands, Italy, Spain & the EU.',
+    cities: ['Frankfurt & Berlin', 'Paris', 'Amsterdam & Rotterdam', 'Milan', 'Barcelona & Madrid'],
     keywords:
       'wedding invitations Europe, custom wedding cards Germany France Netherlands, Nikkah certificate Europe, Islamic wedding invitations EU',
   },
@@ -132,6 +138,7 @@ export const COUNTRY_SEO = {
     heading: 'Custom Wedding Invitations & Bespoke Stationery in Pakistan',
     subheading:
       'Premium cardstocks, custom foil stamping, wax seals & hand-lettered calligraphy. Express delivery across Lahore, Karachi, Islamabad, Rawalpindi & nationwide.',
+    cities: ['Lahore', 'Karachi', 'Islamabad & Rawalpindi', 'Faisalabad', 'Multan & Sialkot'],
     keywords:
       'wedding cards Pakistan, custom invitations Lahore Karachi Islamabad, Nikkahnama certificate Pakistan, bespoke printing Lahore',
   },
@@ -301,50 +308,11 @@ export function buildBreadcrumbSchema(items) {
   }
 }
 
-export function buildProductSchema(product, pagePath) {
+export function buildProductSchema(product, pagePath, currencyCode = 'PKR') {
   const image = product.images?.[0] || product.image
   const price = parsePriceNumber(product.price)
-  const offer = {
-    '@type': 'Offer',
-    url: absoluteUrl(pagePath),
-    priceCurrency: 'PKR',
-    priceValidUntil: '2027-12-31',
-    itemCondition: 'https://schema.org/NewCondition',
-    availability: 'https://schema.org/InStock',
-    seller: {
-      '@type': 'Organization',
-      name: 'The Paper Story',
-      url: 'https://www.thepaperstory.store/',
-    },
-    shippingDetails: {
-      '@type': 'OfferShippingDetails',
-      shippingDestination: {
-        '@type': 'DefinedRegion',
-        addressCountry: ['PK', 'US', 'GB', 'AE', 'CA', 'AU', 'EU'],
-      },
-      deliveryTime: {
-        '@type': 'ShippingDeliveryTime',
-        transitTime: {
-          '@type': 'QuantitativeValue',
-          minValue: 2,
-          maxValue: 7,
-          unitCode: 'DAY',
-        },
-      },
-    },
-    hasMerchantReturnPolicy: {
-      '@type': 'MerchantReturnPolicy',
-      returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-      merchantReturnDays: 14,
-      applicableCountry: ['PK', 'US', 'GB', 'AE', 'CA', 'AU'],
-    },
-  }
 
-  if (price != null) {
-    offer.price = price
-  }
-
-  return {
+  const schema = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: `${product.name} — ${product.category}`,
@@ -358,62 +326,49 @@ export function buildProductSchema(product, pagePath) {
       '@type': 'Brand',
       name: 'The Paper Story',
     },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '5.0',
-      reviewCount: '48',
-      bestRating: '5',
-      worstRating: '1',
-    },
-    review: [
-      {
-        '@type': 'Review',
-        reviewRating: {
-          '@type': 'Rating',
-          ratingValue: '5',
-          bestRating: '5',
-        },
-        author: {
-          '@type': 'Person',
-          name: 'Ayesha & Bilal',
-        },
-        datePublished: '2026-09-14',
-        reviewBody:
-          'Absolutely magnificent wedding stationery! The gold foil quality, velvet texture, and custom Urdu calligraphy exceeded all our expectations. Our guests were mesmerized.',
-      },
-      {
-        '@type': 'Review',
-        reviewRating: {
-          '@type': 'Rating',
-          ratingValue: '5',
-          bestRating: '5',
-        },
-        author: {
-          '@type': 'Person',
-          name: 'Zainab K. (Dubai, UAE)',
-        },
-        datePublished: '2026-10-02',
-        reviewBody:
-          'Ordered from Dubai and received our parcel in pristine condition via express DHL. Fatima and Huzaifa were exceptionally responsive and accommodating on WhatsApp.',
-      },
-      {
-        '@type': 'Review',
-        reviewRating: {
-          '@type': 'Rating',
-          ratingValue: '5',
-          bestRating: '5',
-        },
-        author: {
-          '@type': 'Person',
-          name: 'Hamza & Sarah (London, UK)',
-        },
-        datePublished: '2026-10-28',
-        reviewBody:
-          'The bespoke Nikkahnama and matching wedding cards were the highlight of our event. Superb craftsmanship and fast international dispatch.',
-      },
-    ],
-    offers: offer,
   }
+
+  // Only emit Product Offer schema when a real numeric price exists so Google Merchant/Product snippets stay error-free
+  if (price != null && product.showPrice !== false) {
+    schema.offers = {
+      '@type': 'Offer',
+      url: absoluteUrl(pagePath),
+      priceCurrency: currencyCode || 'PKR',
+      price,
+      priceValidUntil: '2027-12-31',
+      itemCondition: 'https://schema.org/NewCondition',
+      availability: 'https://schema.org/InStock',
+      seller: {
+        '@type': 'Organization',
+        name: 'The Paper Story',
+        url: 'https://www.thepaperstory.store/',
+      },
+      shippingDetails: {
+        '@type': 'OfferShippingDetails',
+        shippingDestination: {
+          '@type': 'DefinedRegion',
+          addressCountry: ['PK', 'US', 'GB', 'AE', 'CA', 'AU', 'DE', 'FR', 'NL'],
+        },
+        deliveryTime: {
+          '@type': 'ShippingDeliveryTime',
+          transitTime: {
+            '@type': 'QuantitativeValue',
+            minValue: 2,
+            maxValue: 7,
+            unitCode: 'DAY',
+          },
+        },
+      },
+      hasMerchantReturnPolicy: {
+        '@type': 'MerchantReturnPolicy',
+        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+        merchantReturnDays: 14,
+        applicableCountry: ['PK', 'US', 'GB', 'AE', 'CA', 'AU'],
+      },
+    }
+  }
+
+  return schema
 }
 
 export function buildItemListSchema(products, pagePath, listName) {
@@ -423,11 +378,16 @@ export function buildItemListSchema(products, pagePath, listName) {
     name: listName,
     url: absoluteUrl(pagePath),
     numberOfItems: products.length,
-    itemListElement: products.slice(0, 20).map((product, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      item: buildProductSchema(product, pagePath),
-    })),
+    itemListElement: products.slice(0, 20).map((product, index) => {
+      const code = product.code || product.sku || product.id
+      const itemPath = code ? `/product/${encodeURIComponent(code)}` : pagePath
+      return {
+        '@type': 'ListItem',
+        position: index + 1,
+        url: absoluteUrl(itemPath),
+        name: product.name,
+      }
+    }),
   }
 }
 
@@ -590,50 +550,59 @@ export const PAGE_SEO = {
   },
 }
 
-export function categorySeo(cat, sub = null, occasion = null) {
+export function categorySeo(cat, sub = null, occasion = null, countryCode = null) {
   const catTitleMap = {
-    'wedding-invitations': 'Custom Wedding Cards & Invitations | The Paper Story',
-    'digital-invitations': 'Animated Video Wedding Invites & E-Cards | The Paper Story',
-    'nikkahnama': 'Luxury Nikkahnama & Islamic Wedding Certificates | The Paper Story',
-    'favours': 'Custom Wedding Favours, Golden Tins & Keepsakes | The Paper Story',
-    'packaging': 'Custom Luxury Event Packaging & Rigid Boxes | The Paper Story',
-    'stationary-items': 'Personalised Greeting Cards & Bespoke Stationery | The Paper Story',
-    'accessories-add-ons': 'Custom Wax Seals, Monogram Stamps & Ribbon Add-ons | The Paper Story',
-    'gifting-envelopes-tags': 'Luxury Money Gifting Envelopes & Event Tags | The Paper Story',
+    'wedding-invitations': 'Custom Wedding Cards & Invitations',
+    'digital-invitations': 'Animated Video Wedding Invites & E-Cards',
+    'nikkahnama': 'Luxury Nikkahnama & Islamic Wedding Certificates',
+    'favours': 'Custom Wedding Favours, Golden Tins & Keepsakes',
+    'packaging': 'Custom Luxury Event Packaging & Rigid Boxes',
+    'stationary-items': 'Personalised Greeting Cards & Bespoke Stationery',
+    'accessories-add-ons': 'Custom Wax Seals, Monogram Stamps & Ribbon Add-ons',
+    'gifting-envelopes-tags': 'Luxury Money Gifting Envelopes & Event Tags',
   }
 
   const catDescMap = {
     'wedding-invitations':
-      'Explore luxury custom wedding invitations with gold foiling, velvet envelopes, wax seals, and Urdu/English calligraphy. Tracked worldwide delivery to USA, UK, UAE, Canada & Pakistan.',
+      'Explore luxury custom wedding invitations with gold foiling, velvet envelopes, wax seals, and Urdu/English calligraphy.',
     'digital-invitations':
       'Modern animated wedding video invitations and WhatsApp digital invites customized with your music, names, and event details. Instant worldwide digital delivery.',
     'nikkahnama':
-      'Handcrafted custom Nikkah certificates with illuminated Islamic borders, Urdu calligraphy, and luxury presentation folders. Worldwide express shipping.',
+      'Handcrafted custom Nikkah certificates with illuminated Islamic borders, Urdu calligraphy, and luxury presentation folders.',
     'favours':
-      'Bespoke wedding favours, personalised golden tins, and celebratory keepsake packaging for your guests. Custom orders delivered nationwide and globally.',
+      'Bespoke wedding favours, personalised golden tins, and celebratory keepsake packaging for your guests.',
     'packaging':
       'Custom rigid gift boxes, corporate packaging, and celebratory luxury bags with custom foil stamping and ribbon details.',
     'stationary-items':
-      'Handcrafted greeting cards, event stationery, and custom keepsakes designed in-house with worldwide delivery.',
+      'Handcrafted greeting cards, event stationery, and custom keepsakes designed in-house.',
     'accessories-add-ons':
       'Elevate your stationery with bespoke brass wax seal stamps, peel-and-stick wax stickers, silk ribbons, and luxury envelope liners.',
     'gifting-envelopes-tags':
       'Handcrafted Eidi & Salami money gifting envelopes, festive gift tags, and celebratory stationery.',
   }
 
-  const title = occasion
-    ? `${sub.label} — ${occasion.label} | The Paper Story`
-    : sub
-      ? `${sub.label} — ${cat.label} | The Paper Story`
-      : catTitleMap[cat.slug] || `${cat.label} | The Paper Story`
+  const countryInfo = getCountrySeo(countryCode)
+  const regionSuffix = countryInfo ? ` in ${countryInfo.name}` : ''
+  const regionShipping = countryInfo
+    ? ` Express tracked delivery (${countryInfo.transitTime}) across ${countryInfo.cities ? countryInfo.cities.slice(0, 3).join(', ') : countryInfo.name}.`
+    : ' Tracked worldwide delivery to USA, UK, UAE, Canada, Australia & Pakistan.'
 
-  const description =
+  const baseTitle = occasion
+    ? `${sub.label} — ${occasion.label}${regionSuffix} | The Paper Story`
+    : sub
+      ? `${sub.label} — ${cat.label}${regionSuffix} | The Paper Story`
+      : `${catTitleMap[cat.slug] || cat.label}${regionSuffix} | The Paper Story`
+
+  const baseDesc =
     sub?.tagline ||
     catDescMap[cat.slug] ||
     cat.description ||
-    `Explore ${cat.label} from The Paper Story. Custom stationery designed and printed in our studio. We ship worldwide.`
+    `Explore ${cat.label} from The Paper Story. Custom stationery designed and printed in our studio.`
 
-  return { title, description }
+  return {
+    title: baseTitle,
+    description: `${baseDesc}${sub?.tagline ? '' : regionShipping}`,
+  }
 }
 
 export function shopPath(categorySlug, subcategorySlug = null, typeSlug = null) {

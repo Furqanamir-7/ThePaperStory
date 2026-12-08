@@ -1,18 +1,28 @@
 import { useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import MobileMenu from './MobileMenu'
 import BrandWordmark from './BrandWordmark'
+import { LOCALES, getLocaleFromPath, localizedPath } from '../config/locales'
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
   const { itemCount = 0 } = useCart()
+  const activeLocale = getLocaleFromPath(location.pathname)
+  const navTo = (p) => localizedPath(activeLocale, p)
 
   const linkClass = ({ isActive }) =>
     `font-sans text-sm font-semibold tracking-widest uppercase transition-colors hover:text-paperstory-gold ${
       isActive ? 'text-paperstory-gold' : 'text-paperstory-cream'
     }`
+
+  const handleRegionChange = (e) => {
+    const nextLocale = LOCALES.find((l) => l.code === e.target.value)
+    if (!nextLocale) return
+    navigate(localizedPath(nextLocale, location.pathname))
+  }
 
   return (
     <>
@@ -39,7 +49,7 @@ export default function Navbar() {
               </span>
             </button>
 
-            <Link to="/" className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <Link to={navTo('/')} className="flex min-w-0 items-center gap-2 sm:gap-3">
               <img
                 src="/logo.png"
                 alt=""
@@ -53,36 +63,52 @@ export default function Navbar() {
           {/* Center Links (Desktop) */}
           <ul className="hidden items-center gap-6 xl:gap-8 lg:flex">
             <li>
-              <NavLink to="/" end className={linkClass}>
+              <NavLink to={navTo('/')} end className={linkClass}>
                 Home
               </NavLink>
             </li>
             <li>
-              <NavLink to="/about" className={linkClass}>
+              <NavLink to={navTo('/about')} className={linkClass}>
                 About
               </NavLink>
             </li>
             <li>
-              <NavLink to="/shop" className={linkClass}>
+              <NavLink to={navTo('/shop')} className={linkClass}>
                 Shop all
               </NavLink>
             </li>
 
             <li>
-              <NavLink to="/shipping" className={linkClass}>
+              <NavLink to={navTo('/shipping')} className={linkClass}>
                 Shipping
               </NavLink>
             </li>
 
             <li>
-              <NavLink to="/contact" className={linkClass}>
+              <NavLink to={navTo('/contact')} className={linkClass}>
                 Contact
               </NavLink>
             </li>
           </ul>
 
-          {/* Right section: Cart link */}
+          {/* Right section: Region/Currency selector + Cart link */}
           <div className="flex items-center gap-2 sm:gap-3">
+            <label htmlFor="nav-region-select" className="sr-only">
+              Select Region and Currency
+            </label>
+            <select
+              id="nav-region-select"
+              value={activeLocale.code}
+              onChange={handleRegionChange}
+              aria-label="Select Region and Currency"
+              className="hidden sm:block rounded-full border border-paperstory-cream/25 bg-paperstory-maroon-deep/70 px-3 py-1.5 text-xs font-medium text-paperstory-cream hover:border-paperstory-gold focus:outline-none cursor-pointer"
+            >
+              {LOCALES.map((loc) => (
+                <option key={loc.code} value={loc.code} className="bg-paperstory-maroon-deep text-white">
+                  {loc.label}
+                </option>
+              ))}
+            </select>
             <Link
               to="/cart"
               className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-paperstory-cream/15 text-paperstory-cream transition-colors hover:bg-paperstory-cream/25 lg:h-11 lg:w-11"

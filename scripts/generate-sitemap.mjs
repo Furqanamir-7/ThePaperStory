@@ -1,34 +1,67 @@
 import { writeFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { getAllSitemapPaths } from '../src/data/products.js'
-import { alternatesFor } from '../src/config/locales.js'
+import { getAllSitemapPaths, shopCategories } from '../src/data/products.js'
+import { alternatesFor, LOCALES, localeUrl } from '../src/config/locales.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const SITE_URL = 'https://www.thepaperstory.store'
 
 const priorityForPath = (path) => {
   if (path === '/') return '1.0'
-  if (path === '/shop') return '0.9'
-  if (path === '/shipping') return '0.85'
-  if (path.split('/').length === 3) return '0.85'
-  return '0.8'
+  if (LOCALES.some((l) => l.prefix && path === l.prefix)) return '0.95'
+  if (path === '/shop' || path.endsWith('/shop')) return '0.9'
+  if (path === '/shipping' || path.endsWith('/shipping')) return '0.85'
+  if (path.startsWith('/shop/') && path.split('/').length === 3) return '0.85'
+  if (path.includes('/shop/')) return '0.8'
+  return '0.75'
 }
 
-const allPaths = getAllSitemapPaths().sort((a, b) => a.localeCompare(b))
+// Regional hub base paths get full reciprocal hreflang alternates AND dedicated <url> entries
+const regionalBasePaths = new Set([
+  '/',
+  '/about',
+  '/contact',
+  '/shop',
+  '/shipping',
+  ...shopCategories.map((c) => `/shop/${c.slug}`),
+])
 
-const urls = allPaths
-  .map((path) => {
-    const alternates = alternatesFor(path)
-    const alternateTags = Object.entries(alternates)
-      .map(([lang, href]) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${href}"/>`)
-      .join('\n')
+const basePaths = getAllSitemapPaths().sort((a, b) => a.localeCompare(b))
+const entryMap = new Map()
 
+for (const basePath of basePaths) {
+  const isHub = regionalBasePaths.has(basePath)
+  entryMap.set(basePath, { loc: `${SITE_URL}${basePath}`, basePath, isHub })
+
+  if (isHub) {
+    for (const loc of LOCALES) {
+      if (!loc.prefix) continue
+      const localized = basePath === '/' ? loc.prefix : `${loc.prefix}${basePath}`
+      entryMap.set(localized, {
+        loc: localeUrl(loc, basePath),
+        basePath,
+        isHub: true,
+      })
+    }
+  }
+}
+
+const entries = [...entryMap.values()].sort((a, b) => a.loc.localeCompare(b.loc))
+
+const urls = entries
+  .map(({ loc, basePath, isHub }) => {
+    const alternateTags = isHub
+      ? Object.entries(alternatesFor(basePath))
+          .map(([lang, href]) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${href}"/>`)
+          .join('\n') + '\n'
+      : ''
+
+    const relPath = loc.replace(SITE_URL, '') || '/'
     return `  <url>
-    <loc>${SITE_URL}${path}</loc>
-${alternateTags}
-    <changefreq>weekly</changefreq>
-    <priority>${priorityForPath(path)}</priority>
+    <loc>${loc}</loc>
+${alternateTags}    <changefreq>weekly</changefreq>
+    <priority>${priorityForPath(relPath)}</priority>
   </url>`
   })
   .join('\n')
@@ -42,4 +75,4 @@ ${urls}
 
 const outputPath = resolve(__dirname, '../public/sitemap.xml')
 writeFileSync(outputPath, xml, 'utf8')
-console.log(`Generated sitemap with ${allPaths.length} URLs + hreflang alternates → public/sitemap.xml`)
+console.log(`Generated sitemap with ${entries.length} URLs (canonical catalog + localized regional hubs) → public/sitemap.xml`)

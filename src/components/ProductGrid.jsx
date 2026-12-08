@@ -1,9 +1,10 @@
 import { useState, useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useInView } from '../hooks/useInView'
 import { products } from '../data/products'
 import { useAdminData } from '../admin/AdminDataContext'
 import ProductCard from './ProductCard'
+import { getLocaleFromPath, localizedPath } from '../config/locales'
 
 export default function ProductGrid({
   title = 'Featured Collection',
@@ -19,6 +20,8 @@ export default function ProductGrid({
   showToolbar = true,
   isFeaturedCollection = false,
 }) {
+  const location = useLocation()
+  const activeLocale = getLocaleFromPath(location.pathname)
   const [ref, isVisible] = useInView()
   const [sortBy, setSortBy] = useState('featured')
 
@@ -189,7 +192,7 @@ export default function ProductGrid({
         {showViewAll && (
           <div className="mt-8 text-center sm:mt-12">
             <Link
-              to="/shop"
+              to={localizedPath(activeLocale, '/shop')}
               className="gradient-btn inline-flex rounded-full px-8 py-3 text-xs sm:text-sm font-semibold text-white uppercase tracking-wider shadow-md hover:opacity-95 transition"
             >
               View All Products

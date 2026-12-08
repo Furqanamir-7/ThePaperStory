@@ -1,8 +1,11 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useInView } from '../hooks/useInView'
+import { getLocaleFromPath, localizedPath } from '../config/locales'
 
 export default function OurStoryHome() {
   const [ref, isVisible] = useInView()
+  const location = useLocation()
+  const activeLocale = getLocaleFromPath(location.pathname)
 
   return (
     <section className="section-wash py-5 sm:py-16">
@@ -18,10 +21,10 @@ export default function OurStoryHome() {
             About The Paper Story
           </h2>
           <p className="mb-4 text-sm leading-relaxed text-paperstory-ink/75 sm:mb-8 sm:text-lg">
-            The Paper Story is a creative design and printing company founded by Fatima and Huzaifa. We create Custom Wedding Invitations, Nikkahnama/Certificates, Digital/E- invites, Personalised Stationery, Favous & Gifting, packaging for celebrations and businesses and much more. Based in Pakistan, we work with clients worldwide, bringing their ideas to life through thoughtful design, quality printing and attention to detail.
+            The Paper Story is a creative design and printing company founded by Fatima and Huzaifa. We create Custom Wedding Invitations, Nikkahnama/Certificates, Digital/E-invites, Personalised Stationery, Favours &amp; Gifting, packaging for celebrations and businesses and much more. Based in Pakistan, we work with clients worldwide, bringing their ideas to life through thoughtful design, quality printing and attention to detail.
           </p>
           <Link
-            to="/about"
+            to={localizedPath(activeLocale, '/about')}
             className="text-sm font-semibold tracking-wide text-paperstory-maroon uppercase hover:underline"
           >
             Read our full story →

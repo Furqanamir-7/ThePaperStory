@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
-import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
+import CountryBanner from '../components/CountryBanner'
 import ProductGrid from '../components/ProductGrid'
 import QuickViewModal from '../components/QuickViewModal'
 import CategoryFilterPills from '../components/CategoryFilterPills'
@@ -9,6 +10,7 @@ import TypePills from '../components/TypePills'
 import WebsiteInviteSlider from '../components/WebsiteInviteSlider'
 import Seo from '../components/Seo'
 import { useStoreCatalog } from '../admin/AdminDataContext'
+import { getLocaleFromPath, localizedPath } from '../config/locales'
 import {
   getCategoryBySlug,
   getProductsByCategory,
@@ -23,12 +25,16 @@ import {
   buildCategoryFaqSchema,
   buildItemListSchema,
   categorySeo,
+  getCountrySeo,
   shopPath,
 } from '../utils/seo'
 import CategoryFaqSection from '../components/CategoryFaqSection'
 
 export default function ShopCategoryPage() {
   const { category, subcategory, type } = useParams()
+  const location = useLocation()
+  const activeLocale = getLocaleFromPath(location.pathname)
+  const countryInfo = activeLocale?.country ? getCountrySeo(activeLocale.country) : null
   const [searchParams, setSearchParams] = useSearchParams()
   const codeParam = searchParams.get('code') || searchParams.get('item') || searchParams.get('design')
   const [autoProduct, setAutoProduct] = useState(null)
@@ -44,7 +50,7 @@ export default function ShopCategoryPage() {
     const parts = ['/shop', normalizedCategory]
     if (normalizedSub) parts.push(normalizedSub)
     if (type) parts.push(type)
-    return <Navigate to={`${parts.join('/')}#shop-products`} replace />
+    return <Navigate to={`${localizedPath(activeLocale, parts.join('/'))}#shop-products`} replace />
   }
 
   const cat = getCategoryBySlug(category)
@@ -137,18 +143,19 @@ export default function ShopCategoryPage() {
 
   const gridTitle = occasion ? occasion.label : sub ? sub.label : cat.label
   const gridSubtitle = sub?.tagline || cat.description || null
-  const pagePath = shopPath(normalizedCategory, normalizedSub, type || null)
-  const seo = categorySeo(cat, sub, occasion)
+  const basePath = shopPath(normalizedCategory, normalizedSub, type || null)
+  const pagePath = localizedPath(activeLocale, basePath)
+  const seo = categorySeo(cat, sub, occasion, activeLocale?.country)
   const breadcrumbItems = [
-    { name: 'Home', path: '/' },
-    { name: 'Shop', path: '/shop' },
-    { name: cat.shortLabel, path: `/shop/${normalizedCategory}` },
+    { name: 'Home', path: localizedPath(activeLocale, '/') },
+    { name: 'Shop', path: localizedPath(activeLocale, '/shop') },
+    { name: cat.shortLabel, path: localizedPath(activeLocale, `/shop/${normalizedCategory}`) },
   ]
 
   if (sub) {
     breadcrumbItems.push({
       name: sub.label,
-      path: `/shop/${normalizedCategory}/${normalizedSub}`,
+      path: localizedPath(activeLocale, `/shop/${normalizedCategory}/${normalizedSub}`),
     })
   }
 
@@ -163,9 +170,12 @@ export default function ShopCategoryPage() {
     buildBreadcrumbSchema(breadcrumbItems),
     buildCategoryFaqSchema(normalizedCategory, cat?.label || 'Wedding Stationery'),
     ...(categoryProducts.length
-      ? [buildItemListSchema(categoryProducts, pagePath, title)]
+      ? [buildItemListSchema(categoryProducts, basePath, title)]
       : []),
   ]
+
+  // Only emit cross-country hreflang alternates for main category hubs (which are included in sitemap)
+  const isCategoryHub = !sub && !occasion
 
   return (
     <>
@@ -174,14 +184,16 @@ export default function ShopCategoryPage() {
         description={seo.description}
         path={pagePath}
         jsonLd={structuredData}
+        includeAlternates={isCategoryHub}
       />
       <PageHeader
         compact
-        title={title}
+        title={countryInfo ? `${title} — ${countryInfo.name}` : title}
         subtitle={headerSubtitle}
         subtitleItalic={Boolean(sub?.tagline)}
         breadcrumb={breadcrumb}
       />
+      {countryInfo && <CountryBanner countryCode={activeLocale.country} />}
       <section className={`bg-paperstory-cream ${isWebsiteInvitation ? 'website-invite-section pb-2' : 'pb-8'}`}>
         <div className="mx-auto max-w-7xl space-y-4 px-4 pt-4 sm:px-6 lg:px-8">
           <CategoryFilterPills activeSlug={normalizedCategory} />
@@ -215,7 +227,7 @@ export default function ShopCategoryPage() {
         />
 
         <div className={`text-center ${isWebsiteInvitation ? 'pt-3 pb-2' : 'pt-6'}`}>
-          <Link to="/shop" className="text-sm font-medium text-paperstory-maroon hover:underline">
+          <Link to={localizedPath(activeLocale, '/shop')} className="text-sm font-medium text-paperstory-maroon hover:underline">
             View all products
           </Link>
         </div>

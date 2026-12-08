@@ -1,7 +1,10 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { getCountrySeo } from '../utils/seo'
+import { getLocaleFromPath, localizedPath } from '../config/locales'
 
 export default function CountryBanner({ countryCode }) {
+  const location = useLocation()
+  const activeLocale = getLocaleFromPath(location.pathname)
   const info = getCountrySeo(countryCode)
   if (!info) return null
 
@@ -10,7 +13,7 @@ export default function CountryBanner({ countryCode }) {
       <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 text-center sm:text-left">
           <div className="flex items-center gap-2.5">
-            <span className="text-xl sm:text-2xl shrink-0">{info.flag}</span>
+            <span className="text-xl sm:text-2xl shrink-0" aria-hidden="true">{info.flag}</span>
             <div>
               <p className="text-xs sm:text-sm font-semibold tracking-wide">
                 <span>Delivering to {info.name}</span>
@@ -19,6 +22,11 @@ export default function CountryBanner({ countryCode }) {
                   {info.transitTime}
                 </span>
               </p>
+              {info.cities && (
+                <p className="text-[11px] text-white/80 hidden md:block">
+                  Express door-to-door delivery to {info.cities.join(', ')} &amp; nationwide
+                </p>
+              )}
             </div>
           </div>
 
@@ -27,7 +35,7 @@ export default function CountryBanner({ countryCode }) {
               Quotes in {info.currency} ({info.currencySymbol.trim()})
             </span>
             <Link
-              to="/shipping"
+              to={localizedPath(activeLocale, '/shipping')}
               className="text-xs font-semibold text-white underline hover:text-paperstory-sand transition"
             >
               Shipping Guide →

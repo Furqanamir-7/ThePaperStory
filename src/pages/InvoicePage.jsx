@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
-import html2pdf from 'html2pdf.js'
 import { BANK_DETAILS, TERMS_AND_CONDITIONS, printInvoiceDocument } from '../components/InvoiceModal'
 
 export default function InvoicePage() {
@@ -75,6 +74,7 @@ export default function InvoicePage() {
         html2canvas: { scale: 2, useCORS: true, logging: false },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
       }
+      const { default: html2pdf } = await import('html2pdf.js')
       await html2pdf().set(opt).from(card).save()
     } catch (err) {
       console.error('PDF error:', err)

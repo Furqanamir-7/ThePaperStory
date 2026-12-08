@@ -17,6 +17,7 @@ export default function CartPage() {
         title="Your Cart | The Paper Story"
         description="Review diaries and pens in your cart. Pay online for free delivery within Pakistan."
         path="/cart"
+        noindex={true}
       />
       <PageHeader
         title="Your Cart"

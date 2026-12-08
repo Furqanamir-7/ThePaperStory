@@ -1,27 +1,35 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
+import CountryBanner from '../components/CountryBanner'
 import Seo from '../components/Seo'
 import { useInView } from '../hooks/useInView'
 
 import { INSTAGRAM_URL } from '../data/products'
 import { STORE_EMAIL } from '../data/site'
-import { PAGE_SEO } from '../utils/seo'
+import { getCountrySeo, PAGE_SEO } from '../utils/seo'
+import { getLocaleFromPath, localizedPath } from '../config/locales'
 
 const WHATSAPP_URL = 'https://wa.me/923144392928?text=Hi!%20I%27d%20like%20to%20get%20in%20touch%20about%20The%20Paper%20Story.'
 
 export default function ContactPage() {
   const [ref, isVisible] = useInView()
+  const location = useLocation()
+  const activeLocale = getLocaleFromPath(location.pathname)
+  const countryInfo = activeLocale?.country ? getCountrySeo(activeLocale.country) : null
+  const canonicalPath = localizedPath(activeLocale, '/contact')
   const [form, setForm] = useState({ name: '', email: '', message: '' })
   const [submitted, setSubmitted] = useState(false)
 
   return (
     <>
       <Seo
-        title={PAGE_SEO.contact.title}
-        description={PAGE_SEO.contact.description}
-        path="/contact"
+        title={countryInfo ? `Order & Contact Studio (${countryInfo.name}) | The Paper Story` : PAGE_SEO.contact.title}
+        description={countryInfo ? `${PAGE_SEO.contact.description} Shipping to ${countryInfo.name} (${countryInfo.transitTime}).` : PAGE_SEO.contact.description}
+        path={canonicalPath}
       />
       <PageHeader title="Contact Us" subtitle="Reach out for orders, custom quotes, or any questions." breadcrumb="Home / Contact" />
+      {countryInfo && <CountryBanner countryCode={activeLocale.country} />}
       <section className="bg-paperstory-cream py-16 sm:py-20">
         <div ref={ref} className={`mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8 fade-in-up ${isVisible ? 'visible' : ''}`}>
           <div>
