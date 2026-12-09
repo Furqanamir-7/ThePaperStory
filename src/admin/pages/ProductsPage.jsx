@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useAdminData } from '../AdminDataContext';
 import { useAdminToast } from '../AdminLayout';
-import ImageLightbox from '../../components/ImageLightbox';
+import ImageCropZoomModal from '../components/ImageCropZoomModal';
 
 // Helper to rotate an image via client-side canvas
 function rotateImageSrc(src, degrees = 90) {
@@ -77,16 +77,41 @@ export default function ProductsPage() {
   const [rotatingIdx, setRotatingIdx] = useState(null);
   const [rotatingProductId, setRotatingProductId] = useState(null);
   const [copiedSku, setCopiedSku] = useState(null);
-  const [lightboxState, setLightboxState] = useState(null);
+  const [cropZoomState, setCropZoomState] = useState(null);
 
-  const openImageZoom = (sources, startIndex = 0, title = 'Product Preview') => {
+  const openImageZoom = ({ sources, startIndex = 0, title = 'Zoom & Save Image', product = null, isForm = false }) => {
     const valid = (Array.isArray(sources) ? sources : [sources]).filter(Boolean);
     if (valid.length === 0) return;
-    setLightboxState({
+    setCropZoomState({
       sources: valid,
       startIndex: Math.min(Math.max(0, startIndex), valid.length - 1),
       title,
+      product,
+      isForm,
     });
+  };
+
+  const handleSaveZoomedImage = async (targetIdx, dataUrl) => {
+    if (!cropZoomState) return;
+    if (cropZoomState.isForm) {
+      setFormData((prev) => {
+        const nextImages = [...(prev.images || [])];
+        nextImages[targetIdx] = dataUrl;
+        return { ...prev, images: nextImages };
+      });
+      showToast(`Image #${targetIdx + 1} zoomed & framed! Click "Save Changes" to publish.`);
+      return;
+    }
+
+    const p = cropZoomState.product;
+    if (!p) return;
+    const nextImages = p.images && p.images.length > 0 ? [...p.images] : (p.image ? [p.image] : []);
+    nextImages[targetIdx] = dataUrl;
+    updateProduct(p.id, {
+      images: nextImages,
+      image: nextImages[0] || dataUrl,
+    });
+    showToast(`Saved zoomed photo #${targetIdx + 1} for "${p.sku || p.name}" ✓`);
   };
 
   // Responsive mobile check: Always lock to Grid View on mobile screens
@@ -626,8 +651,13 @@ export default function ProductsPage() {
                       <td>
                         <button
                           type="button"
-                          onClick={() => openImageZoom(p.images?.length ? p.images : [cover], 0, `${p.name}${p.sku ? ` (${p.sku})` : ''}`)}
-                          title="Click to zoom in / inspect product photos"
+                          onClick={() => openImageZoom({
+                            sources: p.images?.length ? p.images : [cover],
+                            startIndex: 0,
+                            title: `${p.name}${p.sku ? ` (${p.sku})` : ''}`,
+                            product: p,
+                          })}
+                          title="Zoom in / out & save product photo"
                           style={{
                             position: 'relative',
                             padding: 0,
@@ -695,10 +725,15 @@ export default function ProductsPage() {
                         <div style={{ display: 'inline-flex', gap: '6px' }}>
                           <button
                             type="button"
-                            onClick={() => openImageZoom(p.images?.length ? p.images : [cover], 0, `${p.name}${p.sku ? ` (${p.sku})` : ''}`)}
+                            onClick={() => openImageZoom({
+                              sources: p.images?.length ? p.images : [cover],
+                              startIndex: 0,
+                              title: `${p.name}${p.sku ? ` (${p.sku})` : ''}`,
+                              product: p,
+                            })}
                             className="admin-btn admin-btn-secondary"
                             style={{ padding: '4px 8px', fontSize: '12px' }}
-                            title="Zoom in / out product photos"
+                            title="Zoom in / out & save product photo"
                           >
                             🔍
                           </button>
@@ -781,9 +816,14 @@ export default function ProductsPage() {
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      openImageZoom(p.images?.length ? p.images : [cover], 0, `${p.name}${p.sku ? ` (${p.sku})` : ''}`);
+                      openImageZoom({
+                        sources: p.images?.length ? p.images : [cover],
+                        startIndex: 0,
+                        title: `${p.name}${p.sku ? ` (${p.sku})` : ''}`,
+                        product: p,
+                      });
                     }}
-                    title="Zoom in / out product photos"
+                    title="Zoom in / out & save product photo"
                     style={{
                       position: 'absolute',
                       bottom: '10px',
@@ -919,8 +959,13 @@ export default function ProductsPage() {
                           <button
                             key={idx}
                             type="button"
-                            onClick={() => openImageZoom(formData.images, idx, `${formData.name || 'Product'} — Photo #${idx + 1}`)}
-                            title="Click to zoom in / out"
+                            onClick={() => openImageZoom({
+                              sources: formData.images,
+                              startIndex: idx,
+                              title: `${formData.name || 'Product'} — Photo #${idx + 1}`,
+                              isForm: true,
+                            })}
+                            title="Click to zoom in / out & save"
                             style={{ position: 'relative', flexShrink: 0, width: '96px', height: '120px', borderRadius: '8px', overflow: 'hidden', border: '1px solid rgba(107,29,47,0.2)', padding: 0, cursor: 'zoom-in', background: '#fff' }}
                           >
                             <img src={imgUrl} alt={`${formData.name || 'Product'} ${idx + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
@@ -1291,8 +1336,13 @@ Personalise your invitation with additional finishes and decorative details, inc
                         }}
                       >
                         <div
-                          onClick={() => openImageZoom(formData.images, idx, `${formData.name || 'Product'} — Photo #${idx + 1}`)}
-                          title="Click to zoom in / out"
+                          onClick={() => openImageZoom({
+                            sources: formData.images,
+                            startIndex: idx,
+                            title: `${formData.name || 'Product'} — Photo #${idx + 1}`,
+                            isForm: true,
+                          })}
+                          title="Click to zoom in / out & save"
                           style={{ position: 'relative', height: '140px', cursor: 'zoom-in' }}
                         >
                           <img src={imgUrl} alt={`Upload ${idx + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -1319,9 +1369,14 @@ Personalise your invitation with additional finishes and decorative details, inc
                           </button>
                           <button
                             type="button"
-                            onClick={() => openImageZoom(formData.images, idx, `${formData.name || 'Product'} — Photo #${idx + 1}`)}
+                            onClick={() => openImageZoom({
+                              sources: formData.images,
+                              startIndex: idx,
+                              title: `${formData.name || 'Product'} — Photo #${idx + 1}`,
+                              isForm: true,
+                            })}
                             style={{ border: 'none', background: 'none', cursor: 'zoom-in', fontSize: '12px', padding: '2px 4px' }}
-                            title="Zoom in / out"
+                            title="Zoom in / out & save"
                           >
                             🔍
                           </button>
@@ -1424,12 +1479,13 @@ Personalise your invitation with additional finishes and decorative details, inc
         </div>
       )}
 
-      {lightboxState && (
-        <ImageLightbox
-          sources={lightboxState.sources}
-          startIndex={lightboxState.startIndex}
-          title={lightboxState.title}
-          onClose={() => setLightboxState(null)}
+      {cropZoomState && (
+        <ImageCropZoomModal
+          sources={cropZoomState.sources}
+          startIndex={cropZoomState.startIndex}
+          title={cropZoomState.title}
+          onSaveImage={handleSaveZoomedImage}
+          onClose={() => setCropZoomState(null)}
         />
       )}
     </div>
