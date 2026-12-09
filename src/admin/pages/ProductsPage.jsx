@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useAdminData } from '../AdminDataContext';
 import { useAdminToast } from '../AdminLayout';
+import ImageLightbox from '../../components/ImageLightbox';
 
 // Helper to rotate an image via client-side canvas
 function rotateImageSrc(src, degrees = 90) {
@@ -76,6 +77,17 @@ export default function ProductsPage() {
   const [rotatingIdx, setRotatingIdx] = useState(null);
   const [rotatingProductId, setRotatingProductId] = useState(null);
   const [copiedSku, setCopiedSku] = useState(null);
+  const [lightboxState, setLightboxState] = useState(null);
+
+  const openImageZoom = (sources, startIndex = 0, title = 'Product Preview') => {
+    const valid = (Array.isArray(sources) ? sources : [sources]).filter(Boolean);
+    if (valid.length === 0) return;
+    setLightboxState({
+      sources: valid,
+      startIndex: Math.min(Math.max(0, startIndex), valid.length - 1),
+      title,
+    });
+  };
 
   // Responsive mobile check: Always lock to Grid View on mobile screens
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
@@ -612,11 +624,41 @@ export default function ProductsPage() {
                         />
                       </td>
                       <td>
-                        <img
-                          src={cover}
-                          alt={p.name}
-                          style={{ width: '48px', height: '60px', objectFit: 'cover', borderRadius: '6px', border: '1px solid var(--admin-border)' }}
-                        />
+                        <button
+                          type="button"
+                          onClick={() => openImageZoom(p.images?.length ? p.images : [cover], 0, `${p.name}${p.sku ? ` (${p.sku})` : ''}`)}
+                          title="Click to zoom in / inspect product photos"
+                          style={{
+                            position: 'relative',
+                            padding: 0,
+                            border: 'none',
+                            background: 'none',
+                            cursor: 'zoom-in',
+                            display: 'block',
+                          }}
+                        >
+                          <img
+                            src={cover}
+                            alt={p.name}
+                            style={{ width: '48px', height: '60px', objectFit: 'cover', borderRadius: '6px', border: '1px solid var(--admin-border)', display: 'block' }}
+                          />
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              position: 'absolute',
+                              bottom: '2px',
+                              right: '2px',
+                              background: 'rgba(0,0,0,0.65)',
+                              color: '#fff',
+                              fontSize: '9px',
+                              lineHeight: 1,
+                              padding: '2px 3px',
+                              borderRadius: '4px',
+                            }}
+                          >
+                            🔍
+                          </span>
+                        </button>
                       </td>
                       <td>
                         <div style={{ fontWeight: '600', color: 'var(--admin-ink)', fontSize: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -651,6 +693,15 @@ export default function ProductsPage() {
                       </td>
                       <td style={{ textAlign: 'right' }}>
                         <div style={{ display: 'inline-flex', gap: '6px' }}>
+                          <button
+                            type="button"
+                            onClick={() => openImageZoom(p.images?.length ? p.images : [cover], 0, `${p.name}${p.sku ? ` (${p.sku})` : ''}`)}
+                            className="admin-btn admin-btn-secondary"
+                            style={{ padding: '4px 8px', fontSize: '12px' }}
+                            title="Zoom in / out product photos"
+                          >
+                            🔍
+                          </button>
                           <button
                             onClick={() => copyProductDirectLink(p)}
                             className="admin-btn admin-btn-secondary"
@@ -726,6 +777,30 @@ export default function ProductsPage() {
                   <span className={`admin-badge ${p.status === 'Active' ? 'admin-badge-success' : 'admin-badge-neutral'}`} style={{ position: 'absolute', top: '10px', right: '10px' }}>
                     {p.status}
                   </span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openImageZoom(p.images?.length ? p.images : [cover], 0, `${p.name}${p.sku ? ` (${p.sku})` : ''}`);
+                    }}
+                    title="Zoom in / out product photos"
+                    style={{
+                      position: 'absolute',
+                      bottom: '10px',
+                      right: '10px',
+                      border: '1px solid rgba(255,255,255,0.35)',
+                      background: 'rgba(20, 8, 12, 0.72)',
+                      color: '#fff',
+                      borderRadius: '9999px',
+                      padding: '4px 9px',
+                      fontSize: '11px',
+                      fontWeight: '600',
+                      cursor: 'zoom-in',
+                      backdropFilter: 'blur(4px)',
+                    }}
+                  >
+                    🔍 Zoom
+                  </button>
                 </div>
                 <div className="admin-product-card-body" style={{ padding: '14px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                   <div onClick={() => openEditModal(p)} style={{ cursor: 'pointer' }}>
@@ -837,6 +912,25 @@ export default function ProductsPage() {
                     <h2 style={{ fontFamily: 'serif', fontSize: '22px', color: '#2B1B1F', margin: '0 0 16px 0' }}>
                       {formData.name || 'Untitled Design'}
                     </h2>
+
+                    {formData.images?.length > 0 && (
+                      <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', marginBottom: '16px', paddingBottom: '4px' }}>
+                        {formData.images.map((imgUrl, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => openImageZoom(formData.images, idx, `${formData.name || 'Product'} — Photo #${idx + 1}`)}
+                            title="Click to zoom in / out"
+                            style={{ position: 'relative', flexShrink: 0, width: '96px', height: '120px', borderRadius: '8px', overflow: 'hidden', border: '1px solid rgba(107,29,47,0.2)', padding: 0, cursor: 'zoom-in', background: '#fff' }}
+                          >
+                            <img src={imgUrl} alt={`${formData.name || 'Product'} ${idx + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                            <span style={{ position: 'absolute', bottom: '4px', right: '4px', background: 'rgba(0,0,0,0.65)', color: '#fff', fontSize: '10px', padding: '1px 5px', borderRadius: '4px' }}>
+                              🔍
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
 
                     <div style={{ borderTop: '1px solid rgba(107,29,47,0.12)', paddingTop: '12px', marginBottom: '16px' }}>
                       <div style={{ fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--admin-brand)', marginBottom: '6px', fontFamily: 'serif' }}>
@@ -1196,15 +1290,19 @@ Personalise your invitation with additional finishes and decorative details, inc
                           position: 'relative'
                         }}
                       >
-                        <div style={{ position: 'relative', height: '140px' }}>
+                        <div
+                          onClick={() => openImageZoom(formData.images, idx, `${formData.name || 'Product'} — Photo #${idx + 1}`)}
+                          title="Click to zoom in / out"
+                          style={{ position: 'relative', height: '140px', cursor: 'zoom-in' }}
+                        >
                           <img src={imgUrl} alt={`Upload ${idx + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                           {idx === 0 && (
                             <span className="admin-badge admin-badge-brand" style={{ position: 'absolute', top: '4px', left: '4px', fontSize: '10px', padding: '2px 6px' }}>
                               ★ Cover
                             </span>
                           )}
-                          <span style={{ position: 'absolute', bottom: '4px', right: '4px', background: 'rgba(0,0,0,0.6)', color: '#fff', fontSize: '10px', padding: '1px 5px', borderRadius: '4px' }}>
-                            #{idx + 1}
+                          <span style={{ position: 'absolute', bottom: '4px', right: '4px', background: 'rgba(0,0,0,0.65)', color: '#fff', fontSize: '10px', padding: '2px 6px', borderRadius: '4px' }}>
+                            🔍 #{idx + 1}
                           </span>
                         </div>
 
@@ -1218,6 +1316,14 @@ Personalise your invitation with additional finishes and decorative details, inc
                             title="Move left (set earlier)"
                           >
                             ◀
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openImageZoom(formData.images, idx, `${formData.name || 'Product'} — Photo #${idx + 1}`)}
+                            style={{ border: 'none', background: 'none', cursor: 'zoom-in', fontSize: '12px', padding: '2px 4px' }}
+                            title="Zoom in / out"
+                          >
+                            🔍
                           </button>
                           <button
                             type="button"
@@ -1316,6 +1422,15 @@ Personalise your invitation with additional finishes and decorative details, inc
             </form>
           </div>
         </div>
+      )}
+
+      {lightboxState && (
+        <ImageLightbox
+          sources={lightboxState.sources}
+          startIndex={lightboxState.startIndex}
+          title={lightboxState.title}
+          onClose={() => setLightboxState(null)}
+        />
       )}
     </div>
   );

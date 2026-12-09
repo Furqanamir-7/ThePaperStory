@@ -193,26 +193,45 @@ export default function ImageLightbox({
         <div className="image-lightbox-actions">
           {canZoom && (
             <>
-              <button type="button" className="image-lightbox-btn" onClick={() => {
-                setScale((prev) => {
-                  const next = Math.min(MAX_SCALE, prev + 0.4)
-                  setOffset((o) => clampOffset(next, o))
-                  return next
-                })
-              }} aria-label="Zoom in">
-                +
-              </button>
-              <button type="button" className="image-lightbox-btn" onClick={() => {
-                setScale((prev) => {
-                  const next = Math.max(MIN_SCALE, prev - 0.4)
-                  setOffset((o) => clampOffset(next, o))
-                  return next
-                })
-              }} aria-label="Zoom out">
+              <button
+                type="button"
+                className="image-lightbox-btn"
+                onClick={() => {
+                  setScale((prev) => {
+                    const next = Math.max(MIN_SCALE, prev - 0.4)
+                    setOffset((o) => clampOffset(next, o))
+                    return next
+                  })
+                }}
+                aria-label="Zoom out"
+                title="Zoom Out"
+              >
                 −
               </button>
-              <button type="button" className="image-lightbox-btn" onClick={resetZoom} aria-label="Reset zoom">
-                1×
+              <button
+                type="button"
+                className="image-lightbox-btn"
+                onClick={resetZoom}
+                aria-label="Reset zoom"
+                title="Reset Zoom"
+                style={{ fontSize: '0.78rem', fontWeight: 600 }}
+              >
+                {Math.round(scale * 100)}%
+              </button>
+              <button
+                type="button"
+                className="image-lightbox-btn"
+                onClick={() => {
+                  setScale((prev) => {
+                    const next = Math.min(MAX_SCALE, prev + 0.4)
+                    setOffset((o) => clampOffset(next, o))
+                    return next
+                  })
+                }}
+                aria-label="Zoom in"
+                title="Zoom In"
+              >
+                +
               </button>
             </>
           )}
