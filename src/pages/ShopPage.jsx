@@ -9,7 +9,7 @@ import Seo from '../components/Seo'
 import { shopCategories } from '../data/products'
 import { useStoreCatalog } from '../admin/AdminDataContext'
 import { useInView } from '../hooks/useInView'
-import { getCountrySeo, PAGE_SEO } from '../utils/seo'
+import { getCountrySeo, PAGE_SEO, buildBreadcrumbSchema, buildCollectionPageSchema } from '../utils/seo'
 import { getLocaleFromPath, localizedPath } from '../config/locales'
 
 export default function ShopPage() {
@@ -42,12 +42,30 @@ export default function ShopPage() {
     ? `${PAGE_SEO.shop.description} ${countryInfo.transitTime}. Quotes in ${countryInfo.currency}.`
     : PAGE_SEO.shop.description
 
+  const shopJsonLd = useMemo(() => {
+    if (searchQuery) return []
+    return [
+      buildCollectionPageSchema({
+        title: seoTitle,
+        description: seoDesc,
+        pagePath,
+        products: displayProducts,
+        listName: countryInfo ? `The Paper Story — ${countryInfo.name}` : 'All Stationery Collections',
+      }),
+      buildBreadcrumbSchema([
+        { name: 'Home', path: localizedPath(activeLocale, '/') },
+        { name: 'Shop', path: pagePath },
+      ]),
+    ]
+  }, [searchQuery, seoTitle, seoDesc, pagePath, displayProducts, countryInfo, activeLocale])
+
   return (
     <>
       <Seo
         title={seoTitle}
         description={seoDesc}
         path={pagePath}
+        jsonLd={shopJsonLd}
         noindex={Boolean(searchQuery)}
       />
       <PageHeader

@@ -164,7 +164,7 @@ async function main() {
         await page.waitForTimeout(30)
 
         let html = await page.content()
-        if (!html.startsWith('<!doctype html>')) {
+        if (!/^<!doctype html>/i.test(html)) {
           html = `<!doctype html>\n${html}`
         }
 

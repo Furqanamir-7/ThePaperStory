@@ -52,11 +52,13 @@ export default function CategoryFaqSection({ categorySlug, categoryName }) {
                     ▼
                   </span>
                 </button>
-                {isOpen && (
-                  <div className="px-4 pb-5 pt-0 sm:px-5 text-xs sm:text-sm text-paperstory-charcoal/80 leading-relaxed font-sans border-t border-paperstory-charcoal/5">
-                    {faq.a}
-                  </div>
-                )}
+                <div
+                  className={`px-4 pb-5 pt-0 sm:px-5 text-xs sm:text-sm text-paperstory-charcoal/80 leading-relaxed font-sans border-t border-paperstory-charcoal/5 ${
+                    isOpen ? 'block' : 'hidden'
+                  }`}
+                >
+                  <p className="pt-3">{faq.a}</p>
+                </div>
               </div>
             )
           })}

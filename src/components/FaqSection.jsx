@@ -82,11 +82,13 @@ export default function FaqSection({ countryCode = null }) {
                   </span>
                 </button>
 
-                {isOpen && (
-                  <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-xs sm:text-[13px] text-paperstory-charcoal/80 leading-relaxed font-sans border-t border-paperstory-maroon/10">
-                    <p className="pt-3">{faq.answer}</p>
-                  </div>
-                )}
+                <div
+                  className={`px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-xs sm:text-[13px] text-paperstory-charcoal/80 leading-relaxed font-sans border-t border-paperstory-maroon/10 ${
+                    isOpen ? 'block' : 'hidden'
+                  }`}
+                >
+                  <p className="pt-3">{faq.answer}</p>
+                </div>
               </div>
             )
           })}

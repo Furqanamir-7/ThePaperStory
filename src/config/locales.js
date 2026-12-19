@@ -74,8 +74,8 @@ export const LOCALES = [
   {
     code: 'en-eu',
     prefix: '/en-eu',
-    hreflang: 'en-EU',
-    htmlLang: 'en-EU',
+    hreflang: null,
+    htmlLang: 'en',
     country: 'EU',
     currency: 'EUR',
     currencySymbol: '€',
@@ -165,12 +165,14 @@ export function localeUrl(locale, path = '/') {
   return `${SITE_URL}${prefix}${basePath}`
 }
 
-/** hreflang map for one page: every locale plus x-default. */
+/** hreflang map for one page: every locale with a valid ISO hreflang plus x-default. */
 export function alternatesFor(path = '/') {
   const basePath = stripLocalePrefix(path)
   const map = {}
   for (const l of LOCALES) {
-    map[l.hreflang] = localeUrl(l, basePath)
+    if (l.hreflang) {
+      map[l.hreflang] = localeUrl(l, basePath)
+    }
   }
   map['x-default'] = localeUrl(DEFAULT_LOCALE, basePath)
   return map

@@ -247,16 +247,14 @@ export function buildFaqSchema(countryCode = null) {
     mainEntity: [
       {
         '@type': 'Question',
-        name: `Does The Paper Story deliver custom wedding invitations to ${
-          countryName === 'internationally' ? 'the USA, UK, Canada, Australia and worldwide' : countryName
-        }?`,
+        name: `Does The Paper Story deliver custom wedding invitations to ${countryName === 'internationally' ? 'the USA, UK, Canada, Australia and worldwide' : countryName
+          }?`,
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `Yes! We provide door-to-door tracked worldwide delivery via DHL Express and express international couriers to ${
-            countryName === 'internationally'
-              ? 'over 20+ countries including the USA, UK, UAE, Canada, Australia, and Europe'
-              : countryName
-          }. Typical shipping transit time is ${transit}.`,
+          text: `Yes! We provide door-to-door tracked worldwide delivery via DHL Express and express international couriers to ${countryName === 'internationally'
+            ? 'over 20+ countries including the USA, UK, UAE, Canada, Australia, and Europe'
+            : countryName
+            }. Typical shipping transit time is ${transit}.`,
         },
       },
       {
@@ -308,24 +306,37 @@ export function buildBreadcrumbSchema(items) {
   }
 }
 
-export function buildProductSchema(product, pagePath, currencyCode = 'PKR') {
-  const image = product.images?.[0] || product.image
+export function buildProductSchema(product, pagePath, currencyCode = 'PKR', specs = []) {
+  const rawImages = (product.images && product.images.length > 0 ? product.images : [product.image])
+    .filter((img) => img && !/\.(mp4|webm|mov)(\?.*)?$/i.test(String(img)))
+  const imageList = (rawImages.length > 0 ? rawImages : [DEFAULT_OG_IMAGE]).map(absoluteImageUrl)
   const price = parsePriceNumber(product.price)
+  const code = product.code || product.sku || String(product.id)
 
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: `${product.name} — ${product.category}`,
-    image: absoluteImageUrl(image),
+    url: absoluteUrl(pagePath),
+    image: imageList.length === 1 ? imageList[0] : imageList,
     description:
       product.description ||
-      `${product.name} from ${product.category} by The Paper Story. Handcrafted bespoke design with worldwide tracked delivery to USA, UK, UAE, Canada, Australia and Pakistan.`,
-    sku: product.code || product.sku || String(product.id),
+      `${product.name} from ${product.category} by The Paper Story. Handcrafted bespoke design with digital proofing & worldwide DHL Express delivery.`,
+    sku: code,
+    mpn: code,
     category: product.category || 'Wedding Stationery',
     brand: {
       '@type': 'Brand',
       name: 'The Paper Story',
     },
+  }
+
+  if (Array.isArray(specs) && specs.length > 0) {
+    schema.additionalProperty = specs.slice(0, 6).map((s) => ({
+      '@type': 'PropertyValue',
+      name: s.label,
+      value: s.value,
+    }))
   }
 
   // Only emit Product Offer schema when a real numeric price exists so Google Merchant/Product snippets stay error-free
@@ -371,6 +382,18 @@ export function buildProductSchema(product, pagePath, currencyCode = 'PKR') {
   return schema
 }
 
+export function buildCollectionPageSchema({ title, description, pagePath, products = [], listName }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: title,
+    description,
+    url: absoluteUrl(pagePath),
+    isPartOf: { '@id': 'https://www.thepaperstory.store/#website' },
+    mainEntity: buildItemListSchema(products, pagePath, listName || title),
+  }
+}
+
 export function buildItemListSchema(products, pagePath, listName) {
   return {
     '@context': 'https://schema.org',
@@ -378,7 +401,7 @@ export function buildItemListSchema(products, pagePath, listName) {
     name: listName,
     url: absoluteUrl(pagePath),
     numberOfItems: products.length,
-    itemListElement: products.slice(0, 20).map((product, index) => {
+    itemListElement: products.slice(0, 30).map((product, index) => {
       const code = product.code || product.sku || product.id
       const itemPath = code ? `/product/${encodeURIComponent(code)}` : pagePath
       return {
@@ -524,29 +547,29 @@ export function buildCategoryFaqSchema(categorySlug, categoryLabel) {
 
 export const PAGE_SEO = {
   home: {
-    title: 'The Paper Story | Custom Wedding Invitations, Nikkahnama & Bespoke Stationery',
+    title: 'The Paper Story | Bespoke Wedding Cards, Nikkahnama & Invites',
     description:
-      'Pakistan’s premier luxury wedding stationery studio. Bespoke wedding invitations, Urdu & English Nikkahnama certificates, digital video e-invites, wax seals & event packaging. Tracked worldwide shipping to USA, UK, UAE, Canada, Australia & Pakistan.',
+      '5★ rated bespoke wedding stationery studio. Custom Mughal & floral wedding invitations, Urdu Nikkahnama certificates, digital video invites & wax seals. Express DHL delivery worldwide.',
   },
   about: {
-    title: 'About The Paper Story | Handcrafted Luxury Wedding Stationery Studio',
+    title: 'About The Paper Story | Luxury Wedding Stationery Studio',
     description:
-      'Founded by Fatima and Huzaifa. Crafting heirloom-quality wedding invitations, bespoke Urdu calligraphy, and ceremonial keepsakes for celebrations across Pakistan and worldwide.',
+      'Founded by Fatima and Huzaifa in Lahore. Crafting heirloom wedding invitations, hand-painted Nikkahnama & bespoke keepsakes shipped to Pakistan, UK, USA, UAE & Canada.',
   },
   contact: {
-    title: 'Order on WhatsApp & Contact Design Studio | The Paper Story',
+    title: 'Enquire on WhatsApp | Custom Quotes & Proofs — The Paper Story',
     description:
-      'Chat directly with Fatima and Huzaifa on WhatsApp for custom wedding invitation quotes, design proofs, rush orders, and international shipping support.',
+      'Chat directly with Fatima & Huzaifa on WhatsApp for custom wedding invitation quotes, paper samples, digital proofs, and express worldwide shipping estimates.',
   },
   shipping: {
-    title: 'Worldwide Shipping & Turnaround Times | The Paper Story',
+    title: 'Worldwide DHL Shipping & Turnaround Times | The Paper Story',
     description:
-      'Door-to-door express delivery with DHL Express & TCS. Shipping luxury wedding invitations & Nikkahnama across Pakistan, USA, UK, UAE, Canada & Australia.',
+      'Tracked door-to-door delivery in 2–7 days via DHL Express & TCS. Shipping custom wedding cards & Nikkahnama to Pakistan, UK, USA, UAE, Canada & Australia.',
   },
   shop: {
-    title: 'Shop Custom Wedding Cards, Nikkahnama & Stationery | The Paper Story',
+    title: 'Shop Wedding Cards, Nikkahnama & E-Invites | The Paper Story',
     description:
-      'Browse handcrafted wedding cards, luxury Nikkahnama certificates, animated e-invites, wax seals, gift boxes, and bespoke stationery. Door-to-door worldwide delivery.',
+      'Browse 220+ custom wedding invitations, heirloom Nikkahnama certificates, animated WhatsApp e-invites, wax seals & luxury gifting suites. Worldwide tracked shipping.',
   },
 }
 
@@ -558,34 +581,34 @@ export function categorySeo(cat, sub = null, occasion = null, countryCode = null
     'favours': 'Custom Wedding Favours, Golden Tins & Keepsakes',
     'packaging': 'Custom Luxury Event Packaging & Rigid Boxes',
     'stationary-items': 'Personalised Greeting Cards & Bespoke Stationery',
-    'accessories-add-ons': 'Custom Wax Seals, Monogram Stamps & Ribbon Add-ons',
-    'gifting-envelopes-tags': 'Luxury Money Gifting Envelopes & Event Tags',
+    'accessories-add-ons': 'Custom Wax Seals, Monogram Stamps & Silk Ribbons',
+    'gifting-envelopes-tags': 'Luxury Eidi, Salami Envelopes & Gift Tags',
   }
 
   const catDescMap = {
     'wedding-invitations':
-      'Explore luxury custom wedding invitations with gold foiling, velvet envelopes, wax seals, and Urdu/English calligraphy.',
+      '58+ bespoke wedding card suites with gold foiling, wax seals, velvet pockets & Urdu/English calligraphy. Free digital proofs & min 25 order.',
     'digital-invitations':
-      'Modern animated wedding video invitations and WhatsApp digital invites customized with your music, names, and event details. Instant worldwide digital delivery.',
+      'Bespoke animated wedding video invites & digital e-cards for WhatsApp with custom music, couple names & RSVP QR. Delivered in 3–5 days.',
     'nikkahnama':
-      'Handcrafted custom Nikkah certificates with illuminated Islamic borders, Urdu calligraphy, and luxury presentation folders.',
+      'Heirloom hand-painted & printed Nikkahnama certificates on 400 GSM archival cardstock with Islamic illumination & velvet folders.',
     'favours':
-      'Bespoke wedding favours, personalised golden tins, and celebratory keepsake packaging for your guests.',
+      'Personalised golden tin favours, wedding mithai boxes, acrylic cake toppers & jhumka keepsake tags customized for Mehndi, Barat & Walima.',
     'packaging':
-      'Custom rigid gift boxes, corporate packaging, and celebratory luxury bags with custom foil stamping and ribbon details.',
+      'Custom rigid boxes, luxury branded shopping bags & bespoke gift tags with gold hot-foil stamping for weddings and boutiques.',
     'stationary-items':
-      'Handcrafted greeting cards, event stationery, and custom keepsakes designed in-house.',
+      'Handcrafted greeting cards, custom printed diaries, character pens & celebratory stationery crafted in-house.',
     'accessories-add-ons':
-      'Elevate your stationery with bespoke brass wax seal stamps, peel-and-stick wax stickers, silk ribbons, and luxury envelope liners.',
+      'Custom engraved brass wax seal stamps, peel-and-stick wax stickers, frayed silk ribbons, velvet belly bands & printed vellum wraps.',
     'gifting-envelopes-tags':
-      'Handcrafted Eidi & Salami money gifting envelopes, festive gift tags, and celebratory stationery.',
+      'Custom monogrammed Salami & Eidi money gifting envelopes with gold foil stamping & matching event tags.',
   }
 
   const countryInfo = getCountrySeo(countryCode)
-  const regionSuffix = countryInfo ? ` in ${countryInfo.name}` : ''
+  const regionSuffix = countryInfo ? ` (${countryInfo.name} Delivery)` : ''
   const regionShipping = countryInfo
     ? ` Express tracked delivery (${countryInfo.transitTime}) across ${countryInfo.cities ? countryInfo.cities.slice(0, 3).join(', ') : countryInfo.name}.`
-    : ' Tracked worldwide delivery to USA, UK, UAE, Canada, Australia & Pakistan.'
+    : ' Tracked worldwide DHL delivery to UK, USA, UAE, Canada & Pakistan.'
 
   const baseTitle = occasion
     ? `${sub.label} — ${occasion.label}${regionSuffix} | The Paper Story`
@@ -601,7 +624,7 @@ export function categorySeo(cat, sub = null, occasion = null, countryCode = null
 
   return {
     title: baseTitle,
-    description: `${baseDesc}${sub?.tagline ? '' : regionShipping}`,
+    description: `${baseDesc}${sub?.tagline ? '' : regionShipping}`.slice(0, 165),
   }
 }
 

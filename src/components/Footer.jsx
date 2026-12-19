@@ -132,31 +132,35 @@ export default function Footer() {
         <div className="mt-8 border-t border-paperstory-cream/15 pt-5">
           <div className="text-[11px] text-paperstory-cream/70 leading-relaxed">
             <span className="font-semibold text-paperstory-cream/90 mr-2">Popular Searches:</span>
-            <Link to="/shop/wedding-invitations" className="hover:text-paperstory-cream hover:underline">
-              Custom Wedding Cards Pakistan
+            <Link to={linkTo('/shop/wedding-invitations')} className="hover:text-paperstory-cream hover:underline">
+              Custom Wedding Cards
             </Link>
             <span className="mx-2 text-paperstory-cream/40">•</span>
-            <Link to="/shop/nikkahnama" className="hover:text-paperstory-cream hover:underline">
+            <Link to={linkTo('/shop/nikkahnama')} className="hover:text-paperstory-cream hover:underline">
               Luxury Nikkahnama Certificates
             </Link>
             <span className="mx-2 text-paperstory-cream/40">•</span>
-            <Link to="/shop/digital-invitations" className="hover:text-paperstory-cream hover:underline">
+            <Link to={linkTo('/shop/nikkahnama/hand-painted')} className="hover:text-paperstory-cream hover:underline">
+              Hand-Painted Nikkahnama
+            </Link>
+            <span className="mx-2 text-paperstory-cream/40">•</span>
+            <Link to={linkTo('/shop/digital-invitations')} className="hover:text-paperstory-cream hover:underline">
               Animated WhatsApp Video Invites
             </Link>
             <span className="mx-2 text-paperstory-cream/40">•</span>
-            <Link to="/shop/accessories-add-ons" className="hover:text-paperstory-cream hover:underline">
+            <Link to={linkTo('/shop/accessories-add-ons')} className="hover:text-paperstory-cream hover:underline">
               Custom Wax Seal Stamps &amp; Stickers
             </Link>
             <span className="mx-2 text-paperstory-cream/40">•</span>
-            <Link to="/shop/packaging" className="hover:text-paperstory-cream hover:underline">
+            <Link to={linkTo('/shop/packaging')} className="hover:text-paperstory-cream hover:underline">
               Custom Rigid Boxes &amp; Packaging
             </Link>
             <span className="mx-2 text-paperstory-cream/40">•</span>
-            <Link to="/shop/favours" className="hover:text-paperstory-cream hover:underline">
+            <Link to={linkTo('/shop/favours')} className="hover:text-paperstory-cream hover:underline">
               Wedding Favours &amp; Keepsake Tins
             </Link>
             <span className="mx-2 text-paperstory-cream/40">•</span>
-            <Link to="/shipping" className="hover:text-paperstory-cream hover:underline">
+            <Link to={linkTo('/shipping')} className="hover:text-paperstory-cream hover:underline">
               Worldwide Express Shipping (USA, UK, UAE, Canada)
             </Link>
           </div>

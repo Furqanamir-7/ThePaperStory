@@ -1,6 +1,16 @@
 import { useEffect, useMemo } from 'react'
-import { DEFAULT_OG_IMAGE, absoluteUrl } from '../utils/seo'
+import { DEFAULT_OG_IMAGE, absoluteImageUrl, absoluteUrl } from '../utils/seo'
 import { alternatesFor, getLocaleFromPath, ogLocaleFor } from '../config/locales'
+
+const DEFAULT_KEYWORDS =
+  'custom wedding invitations, wedding cards Pakistan, luxury Nikkahnama certificate, digital wedding invites WhatsApp, custom wax seals, wedding favours, bespoke packaging, Pakistani wedding cards UK USA UAE, Urdu calligraphy wedding cards'
+
+function resolveOgImage(image) {
+  if (!image || /\.(mp4|webm|mov)(\?.*)?$/i.test(String(image))) {
+    return DEFAULT_OG_IMAGE
+  }
+  return absoluteImageUrl(image)
+}
 
 function upsertMeta(selector, attributes) {
   let element = document.head.querySelector(selector)
@@ -33,11 +43,15 @@ export default function Seo({
   description,
   path = '/',
   image = DEFAULT_OG_IMAGE,
+  keywords = '',
   jsonLd = [],
   noindex = false,
   includeAlternates = true,
 }) {
   const canonical = absoluteUrl(path)
+  const resolvedImage = resolveOgImage(image)
+  const resolvedKeywords = keywords && keywords.trim() ? keywords.trim() : DEFAULT_KEYWORDS
+  const imageAlt = title && title.includes('The Paper Story') ? title : `${title} — The Paper Story`
   const activeLocale = getLocaleFromPath(path)
   const schemaKey = useMemo(() => JSON.stringify(jsonLd), [jsonLd])
   const schemas = useMemo(() => {
@@ -50,9 +64,10 @@ export default function Seo({
     document.documentElement.setAttribute('lang', activeLocale.htmlLang || 'en')
 
     upsertMeta('meta[name="description"]', { name: 'description', content: description })
+    upsertMeta('meta[name="keywords"]', { name: 'keywords', content: resolvedKeywords })
     upsertMeta('meta[name="robots"]', {
       name: 'robots',
-      content: noindex ? 'noindex,nofollow' : 'index,follow',
+      content: noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large',
     })
 
     upsertLink('canonical', canonical)
@@ -79,16 +94,16 @@ export default function Seo({
     upsertMeta('meta[property="og:title"]', { property: 'og:title', content: title })
     upsertMeta('meta[property="og:description"]', { property: 'og:description', content: description })
     upsertMeta('meta[property="og:url"]', { property: 'og:url', content: canonical })
-    upsertMeta('meta[property="og:image"]', { property: 'og:image', content: image })
+    upsertMeta('meta[property="og:image"]', { property: 'og:image', content: resolvedImage })
     upsertMeta('meta[property="og:image:alt"]', {
       property: 'og:image:alt',
-      content: `${title} — The Paper Story`,
+      content: imageAlt,
     })
 
     upsertMeta('meta[name="twitter:card"]', { name: 'twitter:card', content: 'summary_large_image' })
     upsertMeta('meta[name="twitter:title"]', { name: 'twitter:title', content: title })
     upsertMeta('meta[name="twitter:description"]', { name: 'twitter:description', content: description })
-    upsertMeta('meta[name="twitter:image"]', { name: 'twitter:image', content: image })
+    upsertMeta('meta[name="twitter:image"]', { name: 'twitter:image', content: resolvedImage })
 
     const existing = document.head.querySelectorAll('script[data-seo-jsonld="true"]')
     existing.forEach((node) => node.remove())
@@ -101,7 +116,7 @@ export default function Seo({
       script.textContent = JSON.stringify(schema)
       document.head.appendChild(script)
     })
-  }, [title, description, canonical, path, activeLocale.htmlLang, activeLocale.code, image, noindex, includeAlternates, schemaKey, schemas])
+  }, [title, description, resolvedKeywords, canonical, path, activeLocale.htmlLang, activeLocale.code, resolvedImage, imageAlt, noindex, includeAlternates, schemaKey, schemas])
 
   return null
 }

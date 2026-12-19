@@ -23,7 +23,7 @@ import {
 import {
   buildBreadcrumbSchema,
   buildCategoryFaqSchema,
-  buildItemListSchema,
+  buildCollectionPageSchema,
   categorySeo,
   getCountrySeo,
   shopPath,
@@ -170,7 +170,15 @@ export default function ShopCategoryPage() {
     buildBreadcrumbSchema(breadcrumbItems),
     buildCategoryFaqSchema(normalizedCategory, cat?.label || 'Wedding Stationery'),
     ...(categoryProducts.length
-      ? [buildItemListSchema(categoryProducts, basePath, title)]
+      ? [
+          buildCollectionPageSchema({
+            title: seo.title,
+            description: seo.description,
+            pagePath,
+            products: categoryProducts,
+            listName: title,
+          }),
+        ]
       : []),
   ]
 
@@ -220,6 +228,26 @@ export default function ShopCategoryPage() {
             items={categoryProducts}
           />
         )}
+
+        {/* Crawlable Category Guide & Internal Linking */}
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 mt-10">
+          <div className="rounded-2xl border border-paperstory-maroon/10 bg-white/80 p-5 sm:p-7 shadow-xs">
+            <h2 className="font-serif text-lg sm:text-xl font-semibold text-paperstory-charcoal mb-2">
+              {countryInfo ? `${title} Delivered to ${countryInfo.name}` : `About Our ${title}`}
+            </h2>
+            <p className="text-xs sm:text-sm text-paperstory-charcoal/80 leading-relaxed font-sans">
+              Every piece in our <strong>{cat.label}</strong> collection is crafted to order in our Lahore studio using imported 350–600 GSM textured cardstocks, hot-foil stamping, hand-assembled wax seals, and bespoke English, Urdu, or Arabic calligraphy. Free digital design proofs are shared on WhatsApp before production begins{countryInfo ? `, with express door-to-door shipping to ${countryInfo.name} (${countryInfo.transitTime})` : ', with tracked worldwide DHL Express shipping to the UK, USA, UAE, Canada, Australia & across Pakistan'}.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2 text-xs">
+              <Link to={localizedPath(activeLocale, '/shop/wedding-invitations')} className="rounded-full bg-paperstory-wash px-3 py-1 font-medium text-paperstory-maroon hover:bg-paperstory-maroon hover:text-white transition">Wedding Cards</Link>
+              <Link to={localizedPath(activeLocale, '/shop/nikkahnama')} className="rounded-full bg-paperstory-wash px-3 py-1 font-medium text-paperstory-maroon hover:bg-paperstory-maroon hover:text-white transition">Nikkahnama</Link>
+              <Link to={localizedPath(activeLocale, '/shop/digital-invitations')} className="rounded-full bg-paperstory-wash px-3 py-1 font-medium text-paperstory-maroon hover:bg-paperstory-maroon hover:text-white transition">Digital E-Invites</Link>
+              <Link to={localizedPath(activeLocale, '/shop/accessories-add-ons')} className="rounded-full bg-paperstory-wash px-3 py-1 font-medium text-paperstory-maroon hover:bg-paperstory-maroon hover:text-white transition">Wax Seals &amp; Ribbons</Link>
+              <Link to={localizedPath(activeLocale, '/shop/favours')} className="rounded-full bg-paperstory-wash px-3 py-1 font-medium text-paperstory-maroon hover:bg-paperstory-maroon hover:text-white transition">Wedding Favours</Link>
+              <Link to={localizedPath(activeLocale, '/shipping')} className="rounded-full bg-paperstory-wash px-3 py-1 font-medium text-paperstory-maroon hover:bg-paperstory-maroon hover:text-white transition">Worldwide Delivery Guide</Link>
+            </div>
+          </div>
+        </div>
 
         <CategoryFaqSection
           categorySlug={normalizedCategory}
