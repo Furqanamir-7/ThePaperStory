@@ -50,7 +50,8 @@ export default function Seo({
 }) {
   const canonical = absoluteUrl(path)
   const resolvedImage = resolveOgImage(image)
-  const resolvedKeywords = keywords && keywords.trim() ? keywords.trim() : DEFAULT_KEYWORDS
+  const keywordsStr = Array.isArray(keywords) ? keywords.filter(Boolean).join(', ') : String(keywords || '')
+  const resolvedKeywords = keywordsStr.trim() ? keywordsStr.trim() : DEFAULT_KEYWORDS
   const imageAlt = title && title.includes('The Paper Story') ? title : `${title} — The Paper Story`
   const activeLocale = getLocaleFromPath(path)
   const schemaKey = useMemo(() => JSON.stringify(jsonLd), [jsonLd])

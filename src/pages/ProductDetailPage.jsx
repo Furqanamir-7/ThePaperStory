@@ -257,7 +257,8 @@ export default function ProductDetailPage() {
   const productDescriptionMeta = snippetBase
     ? `${snippetBase}. Custom English, Urdu & Arabic wording with tracked worldwide delivery.`.slice(0, 160)
     : `${productName} by The Paper Story. Custom ${categoryLabel.toLowerCase()} with bespoke foiling, wax seals & Urdu calligraphy. Tracked DHL delivery worldwide.`
-  const productKeywords = getProductSeoKeywords(product, weddingDesignNum)
+  const rawKeywords = getProductSeoKeywords(product, weddingDesignNum)
+  const productKeywords = Array.isArray(rawKeywords) ? rawKeywords.join(', ') : String(rawKeywords || '')
   const displayPrice = product.showPrice && product.price
     ? formatDisplayPrice(product.price, activeLocale)
     : null
