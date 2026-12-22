@@ -68,7 +68,7 @@ export const shopCategories = [
     id: 'wedding-invitations',
     slug: 'wedding-invitations',
     label: 'Wedding Invitations',
-    shortLabel: 'Wedding',
+    shortLabel: 'Wedding Invitations',
     description:
       'Custom wedding invitations designed around your wedding. Choose from floral, minimalist, traditional and modern styles, then personalise the wording, colours, paper and finish. Matching inserts and envelopes are available.',
     image: IMG.wedding,

@@ -189,22 +189,20 @@ export default function QuickViewModal({ product, onClose }) {
                       const conv = entry.currency === 'PKR' ? `PKR ${entry.pkr}` : formatStartingCardCurrency(entry.pkr, entry.currency).replace(/\s+[A-Z]{3}$/, '')
                       return `${entry.shortName}: ${conv}`
                     }).join(' · ')
-                    return (
-                      <div className="space-y-1 text-xs sm:text-sm text-paperstory-maroon font-semibold">
-                        <div>
-                          {start ? (
-                            <span>
-                              Starting at {start.compactLabel}{' '}
-                              {start.currency !== 'PKR' && (
-                                <span className="font-mono text-xs text-paperstory-charcoal/65">
-                                  ({start.pkrLabel})
-                                </span>
-                              )}
+                    return start ? (
+                      <div className="text-xs sm:text-sm text-paperstory-maroon font-semibold">
+                        <span>
+                          Starting at {start.compactLabel}{' '}
+                          {start.currency !== 'PKR' && (
+                            <span className="font-mono text-xs text-paperstory-charcoal/65">
+                              ({start.pkrLabel})
                             </span>
-                          ) : (
-                            <span>Starting Prices Per Card</span>
                           )}
-                        </div>
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="space-y-1 text-xs sm:text-sm text-paperstory-maroon font-semibold">
+                        <div>Starting Prices Per Card</div>
                         <div className="text-[11px] font-normal text-paperstory-charcoal/75">
                           {allRates}
                         </div>

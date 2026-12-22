@@ -538,10 +538,10 @@ export default function ProductDetailPage() {
                               </span>
                             </div>
 
-                            {activeStart && (
+                            {activeStart ? (
                               <div className="flex flex-wrap items-baseline gap-2">
                                 <span className="font-sans text-xl sm:text-2xl font-bold text-paperstory-maroon">
-                                  From {activeStart.compactLabel}
+                                  Starting {activeStart.compactLabel}
                                 </span>
                                 {activeStart.currency !== 'PKR' && (
                                   <span className="font-mono text-xs text-paperstory-charcoal/70">
@@ -549,35 +549,30 @@ export default function ProductDetailPage() {
                                   </span>
                                 )}
                               </div>
-                            )}
-
-                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-1">
-                              {WEDDING_INVITE_STARTING_PRICES.map((entry) => {
-                                const conv = formatStartingCardCurrency(entry.pkr, entry.currency)
-                                const isCurrent = activeStart?.countryCode === entry.countryCode
-                                return (
-                                  <Link
-                                    key={entry.countryCode}
-                                    to={`${entry.prefix}${location.pathname.replace(/^\/en-[a-z]{2}/i, '')}`}
-                                    className={`rounded-lg border px-2.5 py-1.5 text-[11px] transition ${
-                                      isCurrent
-                                        ? 'border-paperstory-maroon bg-paperstory-maroon text-white font-semibold'
-                                        : 'border-paperstory-maroon/15 bg-white text-paperstory-charcoal hover:border-paperstory-maroon/40'
-                                    }`}
-                                  >
-                                    <div className="flex items-center justify-between gap-1">
-                                      <span>{entry.flag} {entry.shortName}</span>
-                                      <span className="font-bold">{conv}</span>
-                                    </div>
-                                    {entry.currency !== 'PKR' && (
-                                      <div className={`text-[9px] font-mono ${isCurrent ? 'text-white/80' : 'text-paperstory-charcoal/55'}`}>
-                                        PKR {entry.pkr} / card
+                            ) : (
+                              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-1">
+                                {WEDDING_INVITE_STARTING_PRICES.map((entry) => {
+                                  const conv = formatStartingCardCurrency(entry.pkr, entry.currency)
+                                  return (
+                                    <Link
+                                      key={entry.countryCode}
+                                      to={`${entry.prefix}${location.pathname.replace(/^\/en-[a-z]{2}/i, '')}`}
+                                      className="rounded-lg border border-paperstory-maroon/15 bg-white px-2.5 py-1.5 text-[11px] text-paperstory-charcoal hover:border-paperstory-maroon/40 transition"
+                                    >
+                                      <div className="flex items-center justify-between gap-1">
+                                        <span>{entry.flag} {entry.shortName}</span>
+                                        <span className="font-bold">{conv}</span>
                                       </div>
-                                    )}
-                                  </Link>
-                                )
-                              })}
-                            </div>
+                                      {entry.currency !== 'PKR' && (
+                                        <div className="text-[9px] font-mono text-paperstory-charcoal/55">
+                                          PKR {entry.pkr} / card
+                                        </div>
+                                      )}
+                                    </Link>
+                                  )
+                                })}
+                              </div>
+                            )}
 
                             <p className="text-[11px] text-paperstory-charcoal/65 font-sans">
                               Tailored quote based on your exact quantity, cardstock GSM, foil finishes &amp; envelope liners.

@@ -213,12 +213,15 @@ export function AdminDataProvider({ children }) {
           const existing = existingById.get(String(s.id)) || existingByCode.get(sCode);
           if (existing) {
             const isFavour = s.categorySlug === 'favours';
+            const keepCustomCode = Boolean(existing.updatedAt || existing.sortOrder != null);
+            const resolvedCode = keepCustomCode ? (existing.code || existing.sku || s.code) : s.code;
             mergedProducts.push({
               ...s,
               ...existing, // PRESERVES ALL CLIENT EDITS (description, price, images, custom options, etc.)
               id: s.id,
-              code: s.code, // Always enforce unique authoritative code
-              sku: s.sku || s.code,
+              code: resolvedCode,
+              sku: keepCustomCode ? (existing.sku || resolvedCode) : (s.sku || s.code),
+              designNumber: keepCustomCode ? (existing.designNumber ?? s.designNumber) : s.designNumber,
               name: (isFavour && (!existing.updatedAt || existing.name?.includes('Design') || existing.name?.includes('Customised'))) ? s.name : (existing.name || s.name),
               categorySlug: existing.categorySlug || s.categorySlug,
             });
@@ -234,6 +237,9 @@ export function AdminDataProvider({ children }) {
         );
 
         parsed.products = [...mergedProducts, ...userCreatedProducts];
+        if (parsed.products.some((p) => Number.isFinite(p.sortOrder))) {
+          parsed.products.sort((a, b) => (a.sortOrder ?? 999999) - (b.sortOrder ?? 999999));
+        }
 
         // Build lookup map for latest code-defined add-ons to refresh names and media
         const addonLookup = {};
@@ -470,12 +476,15 @@ export function AdminDataProvider({ children }) {
             const existing = existingById.get(String(s.id)) || existingByCode.get(sCode);
             if (existing) {
               const isFavour = s.categorySlug === 'favours';
+              const keepCustomCode = Boolean(existing.updatedAt || existing.sortOrder != null);
+              const resolvedCode = keepCustomCode ? (existing.code || existing.sku || s.code) : s.code;
               merged.push({
                 ...s,
                 ...existing,
                 id: s.id,
-                code: s.code, // Always enforce unique authoritative code
-                sku: s.sku || s.code,
+                code: resolvedCode,
+                sku: keepCustomCode ? (existing.sku || resolvedCode) : (s.sku || s.code),
+                designNumber: keepCustomCode ? (existing.designNumber ?? s.designNumber) : s.designNumber,
                 name: (isFavour && (!existing.updatedAt || existing.name?.includes('Design') || existing.name?.includes('Customised'))) ? s.name : (existing.name || s.name),
               });
             } else {
@@ -492,6 +501,9 @@ export function AdminDataProvider({ children }) {
             ...p,
             description: stripAutoAddedDetails(p.description),
           }));
+          if (cleanedProducts.some((p) => Number.isFinite(p.sortOrder))) {
+            cleanedProducts.sort((a, b) => (a.sortOrder ?? 999999) - (b.sortOrder ?? 999999));
+          }
 
           const cleanedOrders = (remote.orders || prev.orders || []).filter(
             (o) => o.id !== 'ord-101' && o.id !== 'ord-102'
@@ -670,6 +682,54 @@ export function AdminDataProvider({ children }) {
         ...prev,
         deletedProductIds: nextDeleted,
         products: prev.products.filter((p) => !ids.includes(p.id)),
+      };
+    });
+  };
+
+  const reorderProducts = (draggedId, targetId, { renumberCodes = true } = {}) => {
+    if (!draggedId || !targetId || draggedId === targetId) return;
+    hasUserModifiedRef.current = true;
+    const now = new Date().toISOString();
+
+    setData((prev) => {
+      const list = [...prev.products];
+      const fromIdx = list.findIndex((p) => String(p.id) === String(draggedId));
+      const toIdx = list.findIndex((p) => String(p.id) === String(targetId));
+      if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return prev;
+
+      const [moved] = list.splice(fromIdx, 1);
+      list.splice(toIdx, 0, moved);
+
+      // Renumber sequential design codes (e.g. TPS-WI-01, TPS-WI-02...) within the moved product's category
+      const targetCatSlug = moved.categorySlug;
+      let seqCounter = 0;
+
+      const nextProducts = list.map((item, idx) => {
+        const baseItem = { ...item, sortOrder: idx };
+        if (!renumberCodes || !targetCatSlug || item.categorySlug !== targetCatSlug) {
+          return baseItem;
+        }
+        const currentCode = String(item.code || item.sku || '').toUpperCase();
+        const prefixMatch = currentCode.match(/^(TPS-[A-Z]+-)(\d+)$/);
+        if (!prefixMatch) return baseItem;
+
+        seqCounter += 1;
+        const nextCode = `${prefixMatch[1]}${String(seqCounter).padStart(2, '0')}`;
+        if (nextCode === currentCode && item.designNumber === seqCounter && item.sortOrder === idx) {
+          return baseItem;
+        }
+        return {
+          ...baseItem,
+          code: nextCode,
+          sku: nextCode,
+          designNumber: seqCounter,
+          updatedAt: now,
+        };
+      });
+
+      return {
+        ...prev,
+        products: nextProducts,
       };
     });
   };
@@ -977,6 +1037,7 @@ export function AdminDataProvider({ children }) {
         updateProduct,
         deleteProduct,
         bulkDeleteProducts,
+        reorderProducts,
         addCategory,
         updateCategory,
         deleteCategory,

@@ -61,6 +61,7 @@ export default function ProductsPage() {
     updateProduct,
     deleteProduct,
     bulkDeleteProducts,
+    reorderProducts,
     syncCatalogProducts,
     exportAllData,
     importAllData,
@@ -78,6 +79,10 @@ export default function ProductsPage() {
   const [rotatingProductId, setRotatingProductId] = useState(null);
   const [copiedSku, setCopiedSku] = useState(null);
   const [cropZoomState, setCropZoomState] = useState(null);
+  const [draggedProductId, setDraggedProductId] = useState(null);
+  const [dragOverProductId, setDragOverProductId] = useState(null);
+  const [autoRenumberOnDrag, setAutoRenumberOnDrag] = useState(true);
+  const draggedProductIdRef = useRef(null);
 
   const openImageZoom = ({ sources, startIndex = 0, title = 'Zoom & Save Image', product = null, isForm = false }) => {
     const valid = (Array.isArray(sources) ? sources : [sources]).filter(Boolean);
@@ -152,6 +157,34 @@ export default function ProductsPage() {
     setCopiedSku(p.id);
     showToast(`Copied direct link for ${p.sku || p.name}!`, 'success');
     setTimeout(() => setCopiedSku(null), 2000);
+  };
+
+  const handleReorderDrop = (dragId, targetId) => {
+    const resolvedDragId = dragId || draggedProductIdRef.current || draggedProductId;
+    draggedProductIdRef.current = null;
+    setDraggedProductId(null);
+    setDragOverProductId(null);
+    if (!resolvedDragId || !targetId || resolvedDragId === targetId) return;
+    reorderProducts(resolvedDragId, targetId, { renumberCategory: autoRenumberOnDrag, renumberCodes: autoRenumberOnDrag });
+    showToast(
+      autoRenumberOnDrag
+        ? 'Card moved & design numbers updated! Syncing live storefront ✓'
+        : 'Card position updated! Syncing live storefront ✓',
+      'success'
+    );
+  };
+
+  const handleMoveToFirst = (p) => {
+    const sameCatFirst = filteredProducts.find((item) => item.categorySlug === p.categorySlug) || filteredProducts[0];
+    if (!sameCatFirst || sameCatFirst.id === p.id) return;
+    handleReorderDrop(p.id, sameCatFirst.id);
+  };
+
+  const handleMoveStep = (p, delta) => {
+    const idx = filteredProducts.findIndex((item) => item.id === p.id);
+    const targetIdx = idx + delta;
+    if (idx === -1 || targetIdx < 0 || targetIdx >= filteredProducts.length) return;
+    handleReorderDrop(p.id, filteredProducts[targetIdx].id);
   };
 
   // Modal State
@@ -606,6 +639,50 @@ export default function ProductsPage() {
         </div>
       </div>
 
+      {/* Drag & Reorder Helper Bar */}
+      <div
+        className="admin-card"
+        style={{
+          padding: '12px 18px',
+          marginBottom: '16px',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '12px',
+          background: 'linear-gradient(135deg, #FFF9F5 0%, #FFFFFF 100%)',
+          border: '1px dashed var(--admin-brand)',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: '16px' }} aria-hidden="true">🔀</span>
+          <div style={{ fontSize: '13px', color: 'var(--admin-ink)' }}>
+            <strong>Drag &amp; Drop Card Order:</strong> Drag any card (or row) onto another spot to change its position{selectedCategory === 'all' ? ' (or pick a category above)' : ''}.
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: '600', color: 'var(--admin-ink)', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={autoRenumberOnDrag}
+              onChange={(e) => setAutoRenumberOnDrag(e.target.checked)}
+              style={{ accentColor: 'var(--admin-brand)' }}
+            />
+            <span>Auto-renumber Design # (e.g. Design 10 → Design 1)</span>
+          </label>
+          {effectiveViewMode === 'table' && (
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              className="admin-btn admin-btn-primary"
+              style={{ padding: '5px 12px', fontSize: '12px' }}
+            >
+              Switch to Card Grid to Drag
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* Table View (Desktop only, Mobile always uses touch Grid View) */}
       {effectiveViewMode === 'table' ? (
         <div className="admin-card" style={{ padding: 0, overflow: 'hidden' }}>
@@ -633,10 +710,44 @@ export default function ProductsPage() {
                 </tr>
               </thead>
               <tbody>
-                {filteredProducts.map((p) => {
+                {filteredProducts.map((p, idx) => {
                   const cover = p.images?.[0] || '/wedding-invites/cover.jpg';
+                  const isDragOver = dragOverProductId === p.id && draggedProductId !== p.id;
                   return (
-                    <tr key={p.id}>
+                    <tr
+                      key={p.id}
+                      draggable
+                      onDragStart={(e) => {
+                        draggedProductIdRef.current = p.id;
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', String(p.id));
+                        requestAnimationFrame(() => setDraggedProductId(p.id));
+                      }}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = 'move';
+                        if (dragOverProductId !== p.id) setDragOverProductId(p.id);
+                      }}
+                      onDragLeave={() => {
+                        if (dragOverProductId === p.id) setDragOverProductId(null);
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const sourceId = e.dataTransfer?.getData('text/plain') || draggedProductIdRef.current || draggedProductId;
+                        handleReorderDrop(sourceId, p.id);
+                      }}
+                      onDragEnd={() => {
+                        draggedProductIdRef.current = null;
+                        setDraggedProductId(null);
+                        setDragOverProductId(null);
+                      }}
+                      style={{
+                        opacity: draggedProductId === p.id ? 0.5 : 1,
+                        outline: isDragOver ? '2px dashed var(--admin-brand)' : undefined,
+                        background: isDragOver ? 'rgba(166, 35, 65, 0.06)' : undefined,
+                        cursor: 'grab',
+                      }}
+                    >
                       <td>
                         <input
                           type="checkbox"
@@ -793,22 +904,80 @@ export default function ProductsPage() {
             width: '100%',
           }}
         >
-          {filteredProducts.map((p) => {
+          {filteredProducts.map((p, idx) => {
             const cover = p.images?.[0] || '/wedding-invites/cover.jpg';
+            const isDragging = draggedProductId === p.id;
+            const isDragOver = dragOverProductId === p.id && !isDragging;
             return (
-              <div key={p.id} className="admin-card" style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+              <div
+                key={p.id}
+                className="admin-card"
+                draggable
+                onDragStart={(e) => {
+                  draggedProductIdRef.current = p.id;
+                  e.dataTransfer.effectAllowed = 'move';
+                  e.dataTransfer.setData('text/plain', String(p.id));
+                  requestAnimationFrame(() => setDraggedProductId(p.id));
+                }}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = 'move';
+                  if (dragOverProductId !== p.id) setDragOverProductId(p.id);
+                }}
+                onDragLeave={() => {
+                  if (dragOverProductId === p.id) setDragOverProductId(null);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const sourceId = e.dataTransfer?.getData('text/plain') || draggedProductIdRef.current || draggedProductId;
+                  handleReorderDrop(sourceId, p.id);
+                }}
+                onDragEnd={() => {
+                  draggedProductIdRef.current = null;
+                  setDraggedProductId(null);
+                  setDragOverProductId(null);
+                }}
+                style={{
+                  padding: 0,
+                  overflow: 'hidden',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  cursor: 'grab',
+                  opacity: isDragging ? 0.5 : 1,
+                  border: isDragOver ? '2px dashed var(--admin-brand)' : undefined,
+                  transform: isDragOver ? 'scale(1.02)' : undefined,
+                  transition: 'transform 0.15s ease, opacity 0.15s ease, border 0.15s ease',
+                }}
+              >
                 <div
                   className="admin-product-card-imgwrap"
                   onClick={() => openEditModal(p)}
                   style={{ position: 'relative', height: '260px', cursor: 'pointer' }}
-                  title="Click to edit product"
+                  title="Drag card to reorder or click to edit"
                 >
-                  <img src={cover} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  {p.sku && !String(p.sku).toUpperCase().startsWith('TPS-ACC') && (
-                    <span className="admin-badge admin-badge-brand" style={{ position: 'absolute', top: '10px', left: '10px', whiteSpace: 'nowrap' }}>
-                      {p.sku}
-                    </span>
-                  )}
+                  <img src={cover} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} />
+                  <span
+                    style={{
+                      position: 'absolute',
+                      top: '10px',
+                      left: '10px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      background: 'rgba(166, 35, 65, 0.92)',
+                      color: '#fff',
+                      padding: '3px 8px',
+                      borderRadius: '9999px',
+                      fontSize: '11px',
+                      fontWeight: '700',
+                      whiteSpace: 'nowrap',
+                      boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
+                    }}
+                    title="Drag card to change position"
+                  >
+                    <span>⋮⋮</span>
+                    <span>#{idx + 1}{p.sku && !String(p.sku).toUpperCase().startsWith('TPS-ACC') ? ` · ${p.sku}` : ''}</span>
+                  </span>
                   <span className={`admin-badge ${p.status === 'Active' ? 'admin-badge-success' : 'admin-badge-neutral'}`} style={{ position: 'absolute', top: '10px', right: '10px' }}>
                     {p.status}
                   </span>
@@ -883,6 +1052,38 @@ export default function ProductsPage() {
                     </button>
                     <button onClick={() => handleDelete(p.id, p.name)} className="admin-btn admin-btn-danger" style={{ padding: '7px 10px', fontSize: '12px' }} title="Delete product">
                       🗑️
+                    </button>
+                  </div>
+                  <div style={{ display: 'flex', gap: '4px', marginTop: '6px' }}>
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => handleMoveStep(p, -1)}
+                      className="admin-btn admin-btn-secondary"
+                      style={{ flex: 1, padding: '4px 6px', fontSize: '11px', opacity: idx === 0 ? 0.45 : 1 }}
+                      title="Move earlier by 1 position"
+                    >
+                      ◀ Move Up
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => handleMoveToFirst(p)}
+                      className="admin-btn admin-btn-secondary"
+                      style={{ padding: '4px 8px', fontSize: '11px', opacity: idx === 0 ? 0.45 : 1 }}
+                      title="Move to #1 (First)"
+                    >
+                      ⇈ #1
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === filteredProducts.length - 1}
+                      onClick={() => handleMoveStep(p, 1)}
+                      className="admin-btn admin-btn-secondary"
+                      style={{ flex: 1, padding: '4px 6px', fontSize: '11px', opacity: idx === filteredProducts.length - 1 ? 0.45 : 1 }}
+                      title="Move later by 1 position"
+                    >
+                      Move Down ▶
                     </button>
                   </div>
                 </div>

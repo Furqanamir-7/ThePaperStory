@@ -15,83 +15,79 @@ export default function WeddingPricingBanner({ countryCode = null, compact = fal
     isActive: activePricing?.countryCode === entry.countryCode,
   }))
 
-  return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-4">
-      <div className="overflow-hidden rounded-2xl border border-paperstory-maroon/15 bg-white shadow-xs">
-        {/* Header Bar */}
-        <div className="flex flex-col gap-2 border-b border-paperstory-maroon/10 bg-paperstory-wash/60 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+  // When a visitor's location/country is active (e.g. Pakistan, UK, USA, Australia, Europe),
+  // show ONLY that location's currency cleanly without cluttering with other countries' rates.
+  if (activePricing) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-4">
+        <div className="flex flex-col gap-3 rounded-2xl border border-paperstory-maroon/15 bg-white px-5 py-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span className="inline-block text-[10px] font-bold tracking-widest text-paperstory-maroon uppercase">
-              Transparent Per-Card Rates
+            <span className="block text-[10px] font-bold tracking-widest text-paperstory-maroon uppercase">
+              {activePricing.flag} {activePricing.name} Wedding Invitations
             </span>
-            <h2 className="font-serif text-lg font-semibold text-paperstory-charcoal sm:text-xl">
-              {activePricing
-                ? `${activePricing.flag} ${activePricing.name} Wedding Invitations — Starting at ${activePricing.converted} / card`
-                : 'Wedding Invitations — Starting Prices Per Card'}
-            </h2>
+            <p className="mt-0.5 font-serif text-lg font-semibold text-paperstory-charcoal sm:text-xl">
+              Starting from <span className="text-paperstory-maroon">{activePricing.converted}</span>{' '}
+              <span className="font-sans text-xs font-normal text-paperstory-charcoal/65 sm:text-sm">
+                per card (min. 25 cards)
+              </span>
+            </p>
           </div>
-          {activePricing && activePricing.currency !== 'PKR' && (
-            <span className="inline-flex w-fit items-center rounded-full border border-paperstory-maroon/20 bg-white px-3 py-1 font-mono text-xs font-semibold text-paperstory-maroon">
-              Base Studio Rate: {activePricing.pkrLabel} / card
+          {activePricing.currency !== 'PKR' ? (
+            <span className="inline-flex w-fit items-center rounded-full border border-paperstory-maroon/20 bg-paperstory-wash px-3.5 py-1 font-mono text-xs font-semibold text-paperstory-maroon">
+              Studio Base: {activePricing.pkrLabel} / card
+            </span>
+          ) : (
+            <span className="inline-flex w-fit items-center rounded-full border border-paperstory-maroon/20 bg-paperstory-wash px-3.5 py-1 text-xs font-semibold text-paperstory-maroon">
+              Domestic Studio Rate (PKR)
             </span>
           )}
         </div>
+      </div>
+    )
+  }
 
-        {/* Regional Cards */}
+  return (
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-4">
+      <div className="overflow-hidden rounded-2xl border border-paperstory-maroon/15 bg-white shadow-xs">
+        <div className="border-b border-paperstory-maroon/10 bg-paperstory-wash/60 px-4 py-3.5 sm:px-6">
+          <span className="inline-block text-[10px] font-bold tracking-widest text-paperstory-maroon uppercase">
+            Transparent Per-Card Rates
+          </span>
+          <h2 className="font-serif text-lg font-semibold text-paperstory-charcoal sm:text-xl">
+            Wedding Invitations — Starting Prices Per Card
+          </h2>
+        </div>
+
         <div className={`p-4 sm:p-5 ${compact ? 'space-y-3' : 'space-y-3.5'}`}>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5 sm:gap-3">
             {cards.map((item) => (
               <Link
                 key={item.countryCode}
                 to={`${item.prefix}/shop/wedding-invitations`}
-                className={`group flex flex-col justify-between rounded-xl border p-3 transition hover:-translate-y-0.5 hover:shadow-sm ${
-                  item.isActive
-                    ? 'border-paperstory-maroon bg-paperstory-maroon text-white shadow-xs'
-                    : 'border-paperstory-maroon/15 bg-paperstory-cream/55 text-paperstory-charcoal hover:border-paperstory-maroon/40 hover:bg-paperstory-wash/70'
-                }`}
+                className="group flex flex-col justify-between rounded-xl border border-paperstory-maroon/15 bg-paperstory-cream/55 p-3 text-paperstory-charcoal transition hover:-translate-y-0.5 hover:border-paperstory-maroon/40 hover:bg-paperstory-wash/70 hover:shadow-sm"
               >
                 <div className="flex items-center justify-between gap-1.5">
                   <span className="text-base sm:text-lg" aria-hidden="true">
                     {item.flag}
                   </span>
-                  <span
-                    className={`text-[10px] font-semibold tracking-wider uppercase ${
-                      item.isActive ? 'text-white/85' : 'text-paperstory-maroon/75'
-                    }`}
-                  >
+                  <span className="text-[10px] font-semibold tracking-wider text-paperstory-maroon/75 uppercase">
                     {item.shortName}
                   </span>
                 </div>
 
                 <div className="mt-2">
-                  <div
-                    className={`font-sans text-sm font-bold sm:text-base ${
-                      item.isActive ? 'text-white' : 'text-paperstory-maroon'
-                    }`}
-                  >
+                  <div className="font-sans text-sm font-bold text-paperstory-maroon sm:text-base">
                     {item.converted}
-                    <span
-                      className={`ml-1 text-[11px] font-medium ${
-                        item.isActive ? 'text-white/80' : 'text-paperstory-charcoal/65'
-                      }`}
-                    >
+                    <span className="ml-1 text-[11px] font-medium text-paperstory-charcoal/65">
                       / card
                     </span>
                   </div>
                   {item.currency !== 'PKR' ? (
-                    <div
-                      className={`mt-0.5 font-mono text-[10px] ${
-                        item.isActive ? 'text-white/80' : 'text-paperstory-charcoal/60'
-                      }`}
-                    >
+                    <div className="mt-0.5 font-mono text-[10px] text-paperstory-charcoal/60">
                       ({item.pkrLabel} / card)
                     </div>
                   ) : (
-                    <div
-                      className={`mt-0.5 text-[10px] ${
-                        item.isActive ? 'text-white/80' : 'text-paperstory-charcoal/60'
-                      }`}
-                    >
+                    <div className="mt-0.5 text-[10px] text-paperstory-charcoal/60">
                       Domestic Studio Rate
                     </div>
                   )}
@@ -101,7 +97,7 @@ export default function WeddingPricingBanner({ countryCode = null, compact = fal
           </div>
 
           <p className="text-center text-[11px] leading-relaxed text-paperstory-charcoal/65 sm:text-xs">
-            Starting per-card prices apply to custom wedding invitations (min. 25 cards). Converted currency figures are approximate; final quote varies by quantity, cardstock GSM, foil finishes &amp; wax seal add-ons.
+            Starting per-card prices apply to custom wedding invitations (min. 25 cards). Final quote depends on quantity, cardstock GSM, foil finishes &amp; add-ons.
           </p>
         </div>
       </div>

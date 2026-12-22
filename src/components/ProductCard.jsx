@@ -138,16 +138,20 @@ export default function ProductCard({ product }) {
             {displayPrice}
           </p>
         ) : isWeddingInvite ? (
-          <div className="mt-1 space-y-0.5">
-            <p className="font-sans text-[11px] sm:text-xs font-bold text-paperstory-maroon">
-              {weddingStartingPrice
-                ? `Starting ${weddingStartingPrice.compactLabel}`
-                : 'Starting Prices / Card'}
+          weddingStartingPrice ? (
+            <p className="mt-1 font-sans text-xs sm:text-sm font-bold text-paperstory-maroon">
+              Starting {weddingStartingPrice.compactLabel}
             </p>
-            <p className="font-sans text-[10px] leading-snug text-paperstory-charcoal/75">
-              {ALL_COUNTRY_START_LINE}
-            </p>
-          </div>
+          ) : (
+            <div className="mt-1 space-y-0.5">
+              <p className="font-sans text-[11px] sm:text-xs font-bold text-paperstory-maroon">
+                Starting Prices / Card
+              </p>
+              <p className="font-sans text-[10px] leading-snug text-paperstory-charcoal/75">
+                {ALL_COUNTRY_START_LINE}
+              </p>
+            </div>
+          )
         ) : (
           <p className="mt-1 font-sans text-[11px] sm:text-xs text-paperstory-charcoal/60 italic">
             Price on Request
