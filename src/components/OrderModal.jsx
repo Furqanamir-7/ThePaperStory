@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   DEFAULT_COUNTRY,
   DELIVERY_ESTIMATE,
@@ -16,6 +17,8 @@ import {
   formatOrderTotalPkr,
   formatPenPriceNote,
 } from '../utils/penPricing'
+import { trackStoreEvent } from '../utils/analytics'
+import { getLocaleFromPath, localizedPath } from '../config/locales'
 import InvoiceModal, { BANK_DETAILS } from './InvoiceModal'
 
 const emptyForm = {
@@ -81,6 +84,9 @@ function CityField({ form, setForm, isPakistan }) {
 }
 
 export default function OrderModal({ product, onClose }) {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const activeLocale = getLocaleFromPath(location.pathname)
   const [form, setForm] = useState(emptyForm)
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
@@ -136,8 +142,11 @@ export default function OrderModal({ product, onClose }) {
     setStatus('loading')
     setError('')
 
+    const generatedOrderNumber = `TPS-${Date.now().toString().slice(-6)}`
+
     try {
       const data = await submitOrder({
+        orderNumber: generatedOrderNumber,
         productId: product.id,
         productName: product.name,
         category: product.category,
@@ -157,8 +166,50 @@ export default function OrderModal({ product, onClose }) {
         marketingConsent: form.marketingConsent,
         deliveryEstimate,
       })
-      setOrderNumber(data.orderNumber)
+      const resolvedOrderNumber = data.orderNumber || generatedOrderNumber
+      const orderRecord = {
+        number: resolvedOrderNumber,
+        customerName: form.name,
+        phone: `${form.phoneCode} ${form.phone}`.trim(),
+        email: form.email,
+        shippingAddress: `${form.address}${form.addressLine2 ? ', ' + form.addressLine2 : ''}`,
+        city: cityValue,
+        country: form.country,
+        items: [
+          {
+            productName: product.name,
+            quantity,
+            unitPrice: isPen ? product.price : totalLabel,
+            lineTotal: totalLabel,
+          },
+        ],
+        total: totalLabel,
+        paymentMethod: orderOnline ? 'Online Bank Transfer' : isCod ? 'Cash on Delivery' : 'Advance Payment',
+        paymentStatus: 'Advance Due (50%)',
+        notes: form.notes,
+        createdAt: new Date().toISOString(),
+      }
+      const confirmationState = {
+        type: 'order',
+        id: resolvedOrderNumber,
+        name: form.name,
+        email: form.email,
+        order: orderRecord,
+      }
+      try {
+        sessionStorage.setItem('tps_last_confirmation', JSON.stringify(confirmationState))
+      } catch (e) {}
+      trackStoreEvent('purchase', {
+        transaction_id: resolvedOrderNumber,
+        currency: 'PKR',
+        value: Number(orderTotal) || 0,
+      })
+      setOrderNumber(resolvedOrderNumber)
       setStatus('success')
+      onClose?.()
+      navigate(localizedPath(activeLocale, `/thank-you?type=order&id=${encodeURIComponent(resolvedOrderNumber)}`), {
+        state: confirmationState,
+      })
     } catch (err) {
       setStatus('error')
       setError(err.message)

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   DEFAULT_COUNTRY,
   MARKETING_CONSENT_SHORT,
@@ -10,6 +11,8 @@ import {
   SHIPPING_COUNTRIES,
 } from '../data/checkout'
 import { submitInquiry } from '../utils/submitInquiry'
+import { trackStoreEvent } from '../utils/analytics'
+import { getLocaleFromPath, localizedPath } from '../config/locales'
 
 const emptyForm = {
   name: '',
@@ -73,6 +76,9 @@ function CityField({ form, setForm, isPakistan }) {
 }
 
 export default function InquiryModal({ product, onClose }) {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const activeLocale = getLocaleFromPath(location.pathname)
   const [form, setForm] = useState(emptyForm)
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
@@ -107,8 +113,11 @@ export default function InquiryModal({ product, onClose }) {
     setStatus('loading')
     setError('')
 
+    const generatedInquiryNumber = `TPS-INQ-${Date.now().toString().slice(-6)}`
+
     try {
       const data = await submitInquiry({
+        inquiryNumber: generatedInquiryNumber,
         productId: product.id,
         productName: product.name,
         category: product.category,
@@ -124,8 +133,23 @@ export default function InquiryModal({ product, onClose }) {
         consent: form.consent,
         marketingConsent: form.marketingConsent,
       })
-      setInquiryNumber(data.inquiryNumber)
+      const resolvedInquiryNumber = data.inquiryNumber || generatedInquiryNumber
+      const confirmationState = {
+        type: 'inquiry',
+        id: resolvedInquiryNumber,
+        name: form.name,
+        email: form.email,
+      }
+      try {
+        sessionStorage.setItem('tps_last_confirmation', JSON.stringify(confirmationState))
+      } catch (e) {}
+      trackStoreEvent('generate_lead', { lead_source: 'product_inquiry', item_name: product.name })
+      setInquiryNumber(resolvedInquiryNumber)
       setStatus('success')
+      onClose?.()
+      navigate(localizedPath(activeLocale, `/thank-you?type=inquiry&id=${encodeURIComponent(resolvedInquiryNumber)}`), {
+        state: confirmationState,
+      })
     } catch (err) {
       setStatus('error')
       setError(err.message)

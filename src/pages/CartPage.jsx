@@ -53,7 +53,7 @@ export default function CartPage() {
                   >
                     <img
                       src={item.image}
-                      alt=""
+                      alt={item.name || 'Stationery item'}
                       className="h-24 w-20 shrink-0 rounded-xl object-cover bg-paperstory-blush/30"
                     />
                     <div className="min-w-0 flex-1">

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   DEFAULT_COUNTRY,
   DELIVERY_ESTIMATE,
@@ -14,6 +15,8 @@ import { useCart } from '../context/CartContext'
 import { submitOrder } from '../utils/placeOrder'
 import { formatOrderTotalPkr } from '../utils/penPricing'
 import { cartItemToOrderLine, formatLineTotal } from '../utils/orderPricing'
+import { trackStoreEvent } from '../utils/analytics'
+import { getLocaleFromPath, localizedPath } from '../config/locales'
 import InvoiceModal, { BANK_DETAILS } from './InvoiceModal'
 
 const emptyForm = {
@@ -78,6 +81,9 @@ function CityField({ form, setForm, isPakistan }) {
 }
 
 export default function CartCheckoutModal({ onClose, onSuccess }) {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const activeLocale = getLocaleFromPath(location.pathname)
   const { items, total, clearCart } = useCart()
   const [form, setForm] = useState(emptyForm)
   const [status, setStatus] = useState('idle')
@@ -121,8 +127,17 @@ export default function CartCheckoutModal({ onClose, onSuccess }) {
     const productName =
       items.length === 1 ? items[0].name : `${items.length} items (${items.map((i) => i.name).join(', ')})`
 
+    const snapshotItems = items.map((it) => ({
+      productName: it.name,
+      quantity: it.quantity,
+      unitPrice: formatLineTotal(it),
+      lineTotal: formatLineTotal(it),
+    }))
+    const generatedOrderNumber = `TPS-${Date.now().toString().slice(-6)}`
+
     try {
       const data = await submitOrder({
+        orderNumber: generatedOrderNumber,
         productName,
         category: 'Stationary Items',
         price: totalLabel,
@@ -142,18 +157,49 @@ export default function CartCheckoutModal({ onClose, onSuccess }) {
         marketingConsent: form.marketingConsent,
         deliveryEstimate,
       })
-      setOrderNumber(data.orderNumber)
-      setOrderedItemsSnapshot(
-        items.map((it) => ({
-          productName: it.name,
-          quantity: it.quantity,
-          unitPrice: formatLineTotal(it),
-          lineTotal: formatLineTotal(it),
-        }))
-      )
+      const resolvedOrderNumber = data.orderNumber || generatedOrderNumber
+      const orderRecord = {
+        number: resolvedOrderNumber,
+        customerName: form.name,
+        phone: `${form.phoneCode} ${form.phone}`.trim(),
+        email: form.email,
+        shippingAddress: `${form.address}${form.addressLine2 ? ', ' + form.addressLine2 : ''}`,
+        city: cityValue,
+        country: form.country,
+        items: snapshotItems.length
+          ? snapshotItems
+          : [{ productName: 'Custom Bespoke Stationery Order', quantity: 1, lineTotal: totalLabel }],
+        total: totalLabel,
+        paymentMethod: 'Online Bank Transfer',
+        paymentStatus: 'Advance Due (50%)',
+        notes: form.notes,
+        createdAt: new Date().toISOString(),
+      }
+      const confirmationState = {
+        type: 'order',
+        id: resolvedOrderNumber,
+        name: form.name,
+        email: form.email,
+        order: orderRecord,
+      }
+      try {
+        sessionStorage.setItem('tps_last_confirmation', JSON.stringify(confirmationState))
+      } catch (e) {}
+      trackStoreEvent('purchase', {
+        transaction_id: resolvedOrderNumber,
+        currency: 'PKR',
+        value: Number(total) || 0,
+      })
+      setOrderNumber(resolvedOrderNumber)
+      setOrderedItemsSnapshot(snapshotItems)
       setOrderedTotalSnapshot(totalLabel)
       clearCart()
       setStatus('success')
+      onSuccess?.()
+      onClose?.()
+      navigate(localizedPath(activeLocale, `/thank-you?type=order&id=${encodeURIComponent(resolvedOrderNumber)}`), {
+        state: confirmationState,
+      })
     } catch (err) {
       setStatus('error')
       setError(err.message)

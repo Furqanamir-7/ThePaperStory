@@ -1,30 +1,44 @@
-﻿import { saveInquiryToSupabase } from './supabase.js'
+import { saveInquiryToSupabase } from './supabase.js'
 
 export async function submitInquiry(inquiry) {
-  // 1. Save directly to Supabase
+  let dbResult = { success: false }
   try {
-    await saveInquiryToSupabase(inquiry)
+    dbResult = await saveInquiryToSupabase(inquiry)
   } catch (err) {
     console.warn('Supabase direct inquiry sync error:', err)
   }
 
-  // 2. Dispatch to serverless endpoint for notifications
-  const response = await fetch('/api/submit-inquiry', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(inquiry),
-  }).catch(() => null)
-
-  if (!response) {
-    return { success: true, inquiryNumber: inquiry.inquiryNumber, offline: true }
+  let response = null
+  let apiData = {}
+  let apiOk = false
+  try {
+    response = await fetch('/api/submit-inquiry', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(inquiry),
+    })
+    apiData = await response.json().catch(() => ({}))
+    apiOk = Boolean(response.ok)
+  } catch (err) {
+    response = null
   }
 
-  const data = await response.json().catch(() => ({}))
-
-  if (!response.ok) {
-    console.warn('Backend inquiry notification notice:', data.error)
-    return { success: true, inquiryNumber: inquiry.inquiryNumber, notice: data.error }
+  if (apiOk) {
+    return { ...apiData, success: true, inquiryNumber: apiData.inquiryNumber || inquiry.inquiryNumber }
   }
 
-  return data
+  if (dbResult?.success) {
+    return {
+      success: true,
+      inquiryNumber: inquiry.inquiryNumber,
+      offline: !response,
+      notice: apiData?.error,
+    }
+  }
+
+  throw new Error(
+    apiData?.error ||
+      dbResult?.error ||
+      'Unable to send your message right now. Please reach out on WhatsApp or email us directly.'
+  )
 }

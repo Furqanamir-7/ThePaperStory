@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { shopCategories, INSTAGRAM_URL } from '../data/products'
-import { STORE_EMAIL } from '../data/site'
+import { STORE_EMAIL, STORE_LOCATION } from '../data/site'
 import { LOCALES, getLocaleFromPath, localizedPath } from '../config/locales'
 import BrandWordmark from './BrandWordmark'
 
@@ -20,7 +20,7 @@ export default function Footer() {
               <BrandWordmark size="sm" variant="light" />
             </div>
             <p className="mb-3 max-w-xs text-xs text-paperstory-cream/80 leading-relaxed">
-              Custom stationery &amp; bespoke printing for celebrations worldwide. Designed and crafted in our studio.
+              Custom stationery &amp; bespoke printing for celebrations worldwide. Studio based in {STORE_LOCATION}.
             </p>
             <Link
               to={linkTo('/shipping')}
@@ -87,6 +87,16 @@ export default function Footer() {
                   Browse Catalog
                 </Link>
               </li>
+              <li>
+                <Link to={linkTo('/privacy-policy')} className="text-paperstory-cream/80 hover:text-paperstory-cream hover:underline">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link to={linkTo('/terms')} className="text-paperstory-cream/80 hover:text-paperstory-cream hover:underline">
+                  Terms &amp; Conditions
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -96,6 +106,9 @@ export default function Footer() {
               Contact
             </h3>
             <ul className="space-y-2 text-xs sm:text-[13px] text-paperstory-cream/85">
+              <li className="text-paperstory-cream/90">
+                📍 {STORE_LOCATION}
+              </li>
               <li>
                 <a
                   href="https://wa.me/923144392928"
@@ -194,8 +207,25 @@ export default function Footer() {
         </div>
 
         {/* Compact Copyright Footer */}
-        <div className="mt-4 border-t border-paperstory-cream/10 pt-4 text-center text-[11px] text-paperstory-cream/60">
-          © {new Date().getFullYear()} The Paper Story. All rights reserved.
+        <div className="mt-4 flex flex-col items-center justify-between gap-2 border-t border-paperstory-cream/10 pt-4 text-center text-[11px] text-paperstory-cream/60 sm:flex-row">
+          <span>© {new Date().getFullYear()} The Paper Story · {STORE_LOCATION}. All rights reserved.</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <Link to={linkTo('/privacy-policy')} className="hover:text-paperstory-cream hover:underline">
+              Privacy Policy
+            </Link>
+            <span>•</span>
+            <Link to={linkTo('/terms')} className="hover:text-paperstory-cream hover:underline">
+              Terms &amp; Conditions
+            </Link>
+            <span>•</span>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event('tps-open-cookie-settings'))}
+              className="hover:text-paperstory-cream hover:underline cursor-pointer"
+            >
+              Cookie Preferences
+            </button>
+          </div>
         </div>
       </div>
     </footer>

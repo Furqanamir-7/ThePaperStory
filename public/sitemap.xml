@@ -1953,6 +1953,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.thepaperstory.store/privacy-policy</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://www.thepaperstory.store/product/TPS-ACC-01</loc>
     <image:image>
       <image:loc>https://www.thepaperstory.store/add-ons/ribbon/img-01.jpg</image:loc>
@@ -7069,5 +7074,10 @@
     </image:image>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.thepaperstory.store/terms</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
   </url>
 </urlset>

@@ -1,4 +1,4 @@
-import { SITE_URL } from '../data/site'
+import { SITE_URL, STORE_EMAIL } from '../data/site'
 
 export const FACEBOOK_URL = 'https://www.facebook.com/Thepaperstory.co/'
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`
@@ -187,7 +187,7 @@ export function buildOrganizationSchema() {
         description:
           'Premier bespoke design & print studio specializing in custom luxury wedding invitations, Urdu & English Nikkahnama certificates, wax seals, digital video invites, and luxury event packaging with tracked worldwide shipping to USA, UK, UAE, Canada, Australia and Pakistan.',
         telephone: '+923144392928',
-        email: 'info@thepaperstory.store',
+        email: STORE_EMAIL,
         priceRange: '$$',
         currenciesAccepted: 'PKR, USD, GBP, AED, CAD, AUD, EUR',
         paymentAccepted: 'Cash on Delivery, Bank Transfer, Credit Card, Debit Card',
@@ -570,6 +570,16 @@ export const PAGE_SEO = {
     title: 'Shop Wedding Cards, Nikkahnama & E-Invites | The Paper Story',
     description:
       'Browse 220+ custom wedding invitations, heirloom Nikkahnama certificates, animated WhatsApp e-invites, wax seals & luxury gifting suites. Worldwide tracked shipping.',
+  },
+  privacy: {
+    title: 'Privacy Policy | The Paper Story',
+    description:
+      'Read how The Paper Story collects, uses, and protects your order details, contact inquiries, and cookie preferences.',
+  },
+  terms: {
+    title: 'Terms & Conditions | The Paper Story',
+    description:
+      'Terms of service, custom design proofing, advance payment policy, production lead times, and worldwide shipping terms for The Paper Story.',
   },
 }
 

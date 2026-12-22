@@ -1,10 +1,12 @@
 import React, { Suspense, lazy, useState, useEffect } from 'react'
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Outlet, useLocation, useParams } from 'react-router-dom'
 import Loader from './components/Loader'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import WhatsAppButton from './components/WhatsAppButton'
 import ScrollToTop from './components/ScrollToTop'
+import AnalyticsManager from './components/AnalyticsManager'
+import CookieBanner from './components/CookieBanner'
 import HomePage from './pages/HomePage'
 import AboutPage from './pages/AboutPage'
 import ShopPage from './pages/ShopPage'
@@ -13,11 +15,16 @@ import ContactPage from './pages/ContactPage'
 import CartPage from './pages/CartPage'
 import ShippingPage from './pages/ShippingPage'
 import ProductDetailPage from './pages/ProductDetailPage'
+import NotFoundPage from './pages/NotFoundPage'
+import { isCountryOrLocaleRoute } from './config/locales'
 import { CartProvider } from './context/CartContext'
 import { pingSupabaseKeepAlive } from './utils/supabase'
 
 // Lazy-loaded heavy routes (keeps storefront JS fast for mobile visitors & search crawlers)
 const InvoicePage = lazy(() => import('./pages/InvoicePage'))
+const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'))
+const TermsPage = lazy(() => import('./pages/TermsPage'))
+const ThankYouPage = lazy(() => import('./pages/ThankYouPage'))
 import { AdminDataProvider } from './admin/AdminDataContext'
 import { AdminAuthProvider, AdminAuthGuard } from './admin/AdminAuthGuard'
 const AdminLayout = lazy(() => import('./admin/AdminLayout'))
@@ -190,6 +197,14 @@ class AdminRootErrorBoundary extends React.Component {
   }
 }
 
+function LocaleRouteGuard() {
+  const { country } = useParams()
+  if (!isCountryOrLocaleRoute(country)) {
+    return <NotFoundPage />
+  }
+  return <Outlet />
+}
+
 function AppContent() {
   const location = useLocation()
   const isAdminRoute = location.pathname.startsWith('/admin')
@@ -238,6 +253,7 @@ function AppContent() {
 
   return (
     <>
+      <AnalyticsManager />
       {showLoader && (
         <Loader
           quick={false}
@@ -259,31 +275,41 @@ function AppContent() {
           <Route path="/cart" element={<CartPage />} />
           <Route path="/shipping" element={<ShippingPage />} />
           <Route path="/invoice" element={<InvoicePage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/thank-you" element={<ThankYouPage />} />
           <Route path="/product/:code" element={<ProductDetailPage />} />
           <Route path="/p/:code" element={<ProductDetailPage />} />
           <Route path="/design/:code" element={<ProductDetailPage />} />
 
-          {/* Regional / Country SEO routes: /us, /uk, /pk, /ae, /ca, /au, /en-us, /en-gb, /en-pk, etc. */}
-          <Route path="/:country" element={<HomePage />} />
-          <Route path="/:country/about" element={<AboutPage />} />
-          <Route path="/:country/shop" element={<ShopPage />} />
-          <Route path="/:country/shop/:category/:subcategory/:type" element={<ShopCategoryPage />} />
-          <Route path="/:country/shop/:category/:subcategory" element={<ShopCategoryPage />} />
-          <Route path="/:country/shop/:category" element={<ShopCategoryPage />} />
-          <Route path="/:country/contact" element={<ContactPage />} />
-          <Route path="/:country/cart" element={<CartPage />} />
-          <Route path="/:country/shipping" element={<ShippingPage />} />
-          <Route path="/:country/invoice" element={<InvoicePage />} />
-          <Route path="/:country/product/:code" element={<ProductDetailPage />} />
-          <Route path="/:country/p/:code" element={<ProductDetailPage />} />
-          <Route path="/:country/design/:code" element={<ProductDetailPage />} />
+          {/* Regional / Country SEO routes guarded so unknown URLs render custom 404 */}
+          <Route path="/:country" element={<LocaleRouteGuard />}>
+            <Route index element={<HomePage />} />
+            <Route path="about" element={<AboutPage />} />
+            <Route path="shop" element={<ShopPage />} />
+            <Route path="shop/:category/:subcategory/:type" element={<ShopCategoryPage />} />
+            <Route path="shop/:category/:subcategory" element={<ShopCategoryPage />} />
+            <Route path="shop/:category" element={<ShopCategoryPage />} />
+            <Route path="contact" element={<ContactPage />} />
+            <Route path="cart" element={<CartPage />} />
+            <Route path="shipping" element={<ShippingPage />} />
+            <Route path="invoice" element={<InvoicePage />} />
+            <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="terms" element={<TermsPage />} />
+            <Route path="thank-you" element={<ThankYouPage />} />
+            <Route path="product/:code" element={<ProductDetailPage />} />
+            <Route path="p/:code" element={<ProductDetailPage />} />
+            <Route path="design/:code" element={<ProductDetailPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
 
-          {/* Fallback catch-all to ensure no route ever renders a blank page */}
-          <Route path="*" element={<HomePage />} />
+          {/* Custom 404 page (noindex) for any unrecognized route */}
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
         </Suspense>
       </main>
       <Footer />
+      <CookieBanner />
       <WhatsAppButton />
     </>
   )

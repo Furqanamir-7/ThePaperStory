@@ -1889,7 +1889,7 @@ export const products = buildAllProducts()
 export const categories = shopCategories
 
 export function getAllSitemapPaths() {
-  const paths = new Set(['/', '/about', '/contact', '/shop', '/shipping'])
+  const paths = new Set(['/', '/about', '/contact', '/shop', '/shipping', '/privacy-policy', '/terms'])
 
   for (const cat of shopCategories) {
     paths.add(`/shop/${cat.slug}`)

@@ -102,7 +102,7 @@ const DEFAULT_REVIEWS = [
 const DEFAULT_SETTINGS = {
   storeName: 'The Paper Story',
   tagline: 'More than paper. Designed to be remembered.',
-  contactEmail: 'thepaperstory.pk@gmail.com',
+  contactEmail: 'thepaperstoryc@gmail.com',
   whatsappNumber: '+923144392928',
   currency: 'PKR',
   orderPrefix: 'TPS',
