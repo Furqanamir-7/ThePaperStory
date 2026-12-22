@@ -231,3 +231,84 @@ export function formatDisplayPrice(priceValue, locale) {
   return converted ? `${converted} (${raw})` : raw
 }
 
+export const WEDDING_INVITE_STARTING_PRICES = [
+  {
+    countryCode: 'PK',
+    localeCode: 'en-pk',
+    prefix: '/en-pk',
+    name: 'Pakistan',
+    shortName: 'Pakistan',
+    flag: '🇵🇰',
+    pkr: 310,
+    currency: 'PKR',
+  },
+  {
+    countryCode: 'EU',
+    localeCode: 'en-eu',
+    prefix: '/en-eu',
+    name: 'Europe',
+    shortName: 'Europe',
+    flag: '🇪🇺',
+    pkr: 550,
+    currency: 'EUR',
+  },
+  {
+    countryCode: 'GB',
+    localeCode: 'en-gb',
+    prefix: '/en-gb',
+    name: 'United Kingdom',
+    shortName: 'UK',
+    flag: '🇬🇧',
+    pkr: 610,
+    currency: 'GBP',
+  },
+  {
+    countryCode: 'US',
+    localeCode: 'en-us',
+    prefix: '/en-us',
+    name: 'United States',
+    shortName: 'USA',
+    flag: '🇺🇸',
+    pkr: 610,
+    currency: 'USD',
+  },
+  {
+    countryCode: 'AU',
+    localeCode: 'en-au',
+    prefix: '/en-au',
+    name: 'Australia',
+    shortName: 'Australia',
+    flag: '🇦🇺',
+    pkr: 610,
+    currency: 'AUD',
+  },
+]
+
+export function formatStartingCardCurrency(pkrAmount, currencyCode = 'PKR') {
+  const num = Number(pkrAmount)
+  if (!num || Number.isNaN(num)) return null
+  const target = String(currencyCode || 'PKR').toUpperCase()
+  if (target === 'PKR') return `PKR ${num.toLocaleString('en-PK')}`
+  const rate = CURRENCY_RATES[target] || CURRENCY_RATES.USD
+  const converted = num * rate
+  const loc = LOCALES.find((l) => l.currency === target) || DEFAULT_LOCALE
+  const formatted = converted < 20 ? converted.toFixed(2) : Math.round(converted).toLocaleString()
+  return `${loc.currencySymbol}${formatted} ${target}`
+}
+
+export function getWeddingInviteStartingPrice(countryCode) {
+  if (!countryCode) return null
+  const upper = String(countryCode).toUpperCase().trim()
+  const alias = upper === 'UK' ? 'GB' : upper === 'USA' ? 'US' : upper
+  const entry = WEDDING_INVITE_STARTING_PRICES.find((p) => p.countryCode === alias)
+  if (!entry) return null
+  const converted = formatStartingCardCurrency(entry.pkr, entry.currency)
+  const pkrLabel = `PKR ${entry.pkr.toLocaleString('en-PK')}`
+  return {
+    ...entry,
+    converted,
+    pkrLabel,
+    compactLabel: entry.currency === 'PKR' ? `${pkrLabel} / card` : `${converted} / card`,
+  }
+}
+

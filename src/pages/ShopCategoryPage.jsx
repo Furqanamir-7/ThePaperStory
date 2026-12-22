@@ -8,6 +8,7 @@ import CategoryFilterPills from '../components/CategoryFilterPills'
 import SubcategoryPills from '../components/SubcategoryPills'
 import TypePills from '../components/TypePills'
 import WebsiteInviteSlider from '../components/WebsiteInviteSlider'
+import WeddingPricingBanner from '../components/WeddingPricingBanner'
 import Seo from '../components/Seo'
 import { useStoreCatalog } from '../admin/AdminDataContext'
 import { getLocaleFromPath, localizedPath } from '../config/locales'
@@ -210,6 +211,10 @@ export default function ShopCategoryPage() {
             <TypePills category={cat} subcategory={sub} activeTypeSlug={type || null} />
           )}
         </div>
+
+        {normalizedCategory === 'wedding-invitations' && (
+          <WeddingPricingBanner countryCode={activeLocale?.country} />
+        )}
 
         {isWebsiteInvitation ? (
           <WebsiteInviteSlider

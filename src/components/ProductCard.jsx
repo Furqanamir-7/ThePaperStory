@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
-import { formatDisplayPrice, getLocaleFromPath, localizedPath } from '../config/locales'
+import { formatDisplayPrice, getLocaleFromPath, getWeddingInviteStartingPrice, localizedPath } from '../config/locales'
 
 export default function ProductCard({ product }) {
   if (!product) return null
@@ -30,6 +30,10 @@ export default function ProductCard({ product }) {
     : localizedPath(activeLocale, `/product/${encodeURIComponent(code)}`)
   const displayPrice = product.showPrice && product.price
     ? formatDisplayPrice(product.price, activeLocale)
+    : null
+  const isWeddingInvite = product.categorySlug === 'wedding-invitations'
+  const weddingStartingPrice = !displayPrice && isWeddingInvite
+    ? getWeddingInviteStartingPrice(activeLocale?.country)
     : null
   const imgAlt = `${product.name} — ${product.category || 'Bespoke Wedding Stationery'} by The Paper Story`
 
@@ -124,6 +128,12 @@ export default function ProductCard({ product }) {
         {displayPrice ? (
           <p className="mt-1 font-sans text-xs sm:text-sm font-semibold text-paperstory-maroon">
             {displayPrice}
+          </p>
+        ) : isWeddingInvite ? (
+          <p className="mt-1 font-sans text-[11px] sm:text-xs font-semibold text-paperstory-maroon">
+            {weddingStartingPrice
+              ? `From ${weddingStartingPrice.compactLabel}`
+              : 'From PKR 310 (PK) · $2.18 / £1.69 (Int\u2019l)'}
           </p>
         ) : (
           <p className="mt-1 font-sans text-[11px] sm:text-xs text-paperstory-charcoal/60 italic">

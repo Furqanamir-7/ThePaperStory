@@ -433,6 +433,10 @@ export const CATEGORY_FAQS = {
       a: 'Yes! We ship worldwide via express DHL Express and international tracked couriers. Transit time is typically 3–5 days to Dubai/UAE, 4–6 days to the UK, and 4–7 days to the USA, Canada, and Australia.',
     },
     {
+      q: 'What are the starting prices for custom wedding invitations per card?',
+      a: 'Custom wedding invitations start from PKR 310 per card in Pakistan, PKR 550 (~€1.83 EUR) per card for Europe, and PKR 610 (~£1.69 GBP / ~$2.18 USD / ~A$3.30 AUD) per card for the UK, USA, and Australia (minimum 25 cards). Final pricing depends on your chosen cardstock, foil stamping, envelopes, and add-ons.',
+    },
+    {
       q: 'What paper stocks and premium finishes do you use?',
       a: 'We craft our suites using imported premium 350–600 GSM heavy cardstocks, tactile cotton and linen textures, velvet folios, handmade deckled-edge paper, translucent vellum overlays, and metallic hot-foil stamping.',
     },

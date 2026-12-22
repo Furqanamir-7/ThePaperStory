@@ -847,9 +847,9 @@ function mergeFavoursFromTps(base) {
 
 const WEDDING_GALLERY = importedDesktopGallery?.wedding?.length
   ? importedDesktopGallery.wedding.map((design) => ({
-      ...design,
-      name: seoWeddingName(design),
-    }))
+    ...design,
+    name: seoWeddingName(design),
+  }))
   : mergeWeddingFromTps(WEDDING_GALLERY_BASE)
 function buildComprehensiveFavours() {
   const base = mergeFavoursFromTps(FAVOURS_GALLERY_BASE);
@@ -1991,7 +1991,7 @@ export function getBestSellers(catalog = products) {
     pool.find((p) => p.categorySlug === 'digital-invitations' && p.typeSlug === 'wedding' && p.designNumber === 1),
     // 3. Nikkah Certificates (2 completely distinct styles)
     pool.find((p) => p.categorySlug === 'nikkahnama' && p.name && p.name.includes('Islamic Calligraphy')) ||
-      pool.find((p) => p.categorySlug === 'nikkahnama' && p.subcategorySlug === 'printed'),
+    pool.find((p) => p.categorySlug === 'nikkahnama' && p.subcategorySlug === 'printed'),
     pool.find((p) => p.categorySlug === 'nikkahnama' && p.subcategorySlug === 'hand-painted'),
     // 4. Favours (3 completely distinct styles: Baby Gift Box, Sweet Box with Bag, and Metallic Tin)
     pool.find((p) => p.categorySlug === 'favours' && p.name && (p.name.includes('Baby Announcement') || p.name.includes('Teddy'))),
@@ -2004,7 +2004,7 @@ export function getBestSellers(catalog = products) {
     pool.find((p) => p.categorySlug === 'vinyl-stickers' && p.designNumber === 1),
     // 7. Premium Add-on / Wax Seals
     pool.find((p) => p.categorySlug === 'accessories-add-ons' && p.slug === 'gold-foiling') ||
-      pool.find((p) => p.categorySlug === 'wax-seals' && p.designNumber === 1),
+    pool.find((p) => p.categorySlug === 'wax-seals' && p.designNumber === 1),
   ].filter(Boolean)
 
   const seenIds = new Set()

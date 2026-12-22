@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { useAdminData } from '../admin/AdminDataContext'
 import { buildWhatsAppUrl, buildProductWhatsAppMessage, getProductDirectUrl } from '../utils/whatsapp'
+import { getLocaleFromPath, getWeddingInviteStartingPrice } from '../config/locales'
 import ProductMediaGallery from './ProductMediaGallery'
 import FormattedDescription from './FormattedDescription'
 import {
@@ -42,6 +43,8 @@ export default function QuickViewModal({ product, onClose }) {
       }
     : product
 
+  const location = useLocation()
+  const activeLocale = getLocaleFromPath(location.pathname)
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
   const [added, setAdded] = useState(false)
   const [copiedLink, setCopiedLink] = useState(false)
@@ -171,11 +174,33 @@ export default function QuickViewModal({ product, onClose }) {
               </h2>
 
               {/* Price */}
-              <div className="mt-3 flex items-baseline gap-2">
+              <div className="mt-3 flex flex-wrap items-baseline gap-2">
                 {product.showPrice && product.price ? (
                   <span className="font-sans text-xl sm:text-2xl font-bold text-paperstory-maroon">
                     {product.price}
                   </span>
+                ) : isWeddingInvite ? (
+                  (() => {
+                    const start = getWeddingInviteStartingPrice(activeLocale?.country)
+                    return (
+                      <div className="text-xs sm:text-sm text-paperstory-maroon font-semibold">
+                        {start ? (
+                          <span>
+                            Starting at {start.compactLabel}{' '}
+                            {start.currency !== 'PKR' && (
+                              <span className="font-mono text-xs text-paperstory-charcoal/65">
+                                ({start.pkrLabel})
+                              </span>
+                            )}
+                          </span>
+                        ) : (
+                          <span>
+                            Starting per card: PKR 310 (PK) · €1.83 (EU) · £1.69 / $2.18 / A$3.30 (UK/US/AU)
+                          </span>
+                        )}
+                      </div>
+                    )
+                  })()
                 ) : (
                   <span className="font-sans text-sm sm:text-base text-paperstory-charcoal/70 italic">
                     Price available on inquiry (Custom orders vary by quantity)

@@ -1,20 +1,20 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useInView } from '../hooks/useInView'
 import { STORE_WHATSAPP } from '../data/site'
-import { getLocaleFromPath, localizedPath } from '../config/locales'
+import { getLocaleFromPath, getWeddingInviteStartingPrice, localizedPath } from '../config/locales'
 
 const WHATSAPP_SHIPPING_URL = `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(
   'Hi! I would like to get a quote and delivery estimate for shipping custom invitations to my city.'
 )}`
 
 const REGIONS = [
-  { flag: '🇬🇧', name: 'United Kingdom', time: '4–6 days', to: '/en-gb' },
-  { flag: '🇺🇸', name: 'United States', time: '4–7 days', to: '/en-us' },
-  { flag: '🇪🇺', name: 'Europe', time: '4–7 days', to: '/en-eu' },
-  { flag: '🇦🇪', name: 'UAE & Gulf', time: '3–5 days', to: '/en-ae' },
-  { flag: '🇨🇦', name: 'Canada', time: '5–8 days', to: '/en-ca' },
-  { flag: '🇦🇺', name: 'Australia', time: '5–8 days', to: '/en-au' },
-  { flag: '🇵🇰', name: 'Pakistan', time: '2–4 days', to: '/en-pk' },
+  { flag: '🇬🇧', name: 'United Kingdom', time: '4–6 days', to: '/en-gb', countryCode: 'GB' },
+  { flag: '🇺🇸', name: 'United States', time: '4–7 days', to: '/en-us', countryCode: 'US' },
+  { flag: '🇪🇺', name: 'Europe', time: '4–7 days', to: '/en-eu', countryCode: 'EU' },
+  { flag: '🇦🇪', name: 'UAE & Gulf', time: '3–5 days', to: '/en-ae', countryCode: 'AE' },
+  { flag: '🇨🇦', name: 'Canada', time: '5–8 days', to: '/en-ca', countryCode: 'CA' },
+  { flag: '🇦🇺', name: 'Australia', time: '5–8 days', to: '/en-au', countryCode: 'AU' },
+  { flag: '🇵🇰', name: 'Pakistan', time: '2–4 days', to: '/en-pk', countryCode: 'PK' },
 ]
 
 export default function WorldwideHome() {
@@ -43,22 +43,30 @@ export default function WorldwideHome() {
 
         {/* Regional Quick Times Grid — real crawlable regional links */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 sm:gap-4 mb-8">
-          {REGIONS.map((r) => (
-            <Link
-              key={r.name}
-              to={r.to}
-              className="rounded-2xl bg-white border border-paperstory-maroon/10 p-3.5 sm:p-4 text-center shadow-xs hover:border-paperstory-maroon/40 hover:-translate-y-0.5 hover:shadow-md transition"
-              title={`Custom Wedding Invitations & Nikkahnama — ${r.name}`}
-            >
-              <div className="text-2xl mb-1.5">{r.flag}</div>
-              <div className="font-serif font-semibold text-xs sm:text-sm text-paperstory-charcoal truncate">
-                {r.name}
-              </div>
-              <div className="text-[11px] font-medium text-paperstory-maroon mt-0.5">
-                {r.time}
-              </div>
-            </Link>
-          ))}
+          {REGIONS.map((r) => {
+            const start = getWeddingInviteStartingPrice(r.countryCode)
+            return (
+              <Link
+                key={r.name}
+                to={r.to}
+                className="rounded-2xl bg-white border border-paperstory-maroon/10 p-3.5 sm:p-4 text-center shadow-xs hover:border-paperstory-maroon/40 hover:-translate-y-0.5 hover:shadow-md transition"
+                title={`Custom Wedding Invitations & Nikkahnama — ${r.name}`}
+              >
+                <div className="text-2xl mb-1.5">{r.flag}</div>
+                <div className="font-serif font-semibold text-xs sm:text-sm text-paperstory-charcoal truncate">
+                  {r.name}
+                </div>
+                <div className="text-[11px] font-medium text-paperstory-maroon mt-0.5">
+                  {r.time}
+                </div>
+                {start && (
+                  <div className="mt-1 text-[10px] font-semibold text-paperstory-charcoal/75">
+                    From {start.converted} / card
+                  </div>
+                )}
+              </Link>
+            )
+          })}
         </div>
 
         {/* CTAs */}
