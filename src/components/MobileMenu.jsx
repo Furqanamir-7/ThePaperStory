@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import BrandWordmark from './BrandWordmark'
 import { shopCategories, products } from '../data/products'
 import { useStoreCatalog } from '../admin/AdminDataContext'
-import { LOCALES, getLocaleFromPath, localizedPath } from '../config/locales'
+import { getLocaleFromPath, localizedPath } from '../config/locales'
+import { useRegionLocation } from '../context/LocationContext'
 
 const mainLinks = [
   { label: 'Home', to: '/' },
@@ -18,6 +19,7 @@ export default function MobileMenu({ open, onClose, itemCount = 0 }) {
   const navigate = useNavigate()
   const location = useLocation()
   const activeLocale = getLocaleFromPath(location.pathname)
+  const { detectedLocale } = useRegionLocation()
   const linkTo = (p) => localizedPath(activeLocale, p)
   const { products: activeProducts } = useStoreCatalog()
   const [active, setActive] = useState(false)
@@ -235,22 +237,23 @@ export default function MobileMenu({ open, onClose, itemCount = 0 }) {
                     ))}
                   </ul>
 
-                  <p className="mobile-menu-section-label">Region &amp; Currency</p>
-                  <div className="flex flex-wrap gap-1.5 px-4 pb-6">
-                    {LOCALES.map((loc) => (
-                      <Link
-                        key={loc.code}
-                        to={localizedPath(loc, location.pathname.startsWith('/product/') ? '/' : location.pathname)}
-                        onClick={onClose}
-                        className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
-                          activeLocale.code === loc.code
-                            ? 'border-paperstory-maroon bg-paperstory-maroon text-white'
-                            : 'border-paperstory-maroon/20 bg-white text-paperstory-maroon hover:bg-paperstory-wash'
-                        }`}
+                  <p className="mobile-menu-section-label">Location &amp; Currency</p>
+                  <div className="px-4 pb-6">
+                    <div className="flex items-center justify-between gap-2 rounded-xl border border-paperstory-maroon/15 bg-white px-3 py-2 text-xs text-paperstory-ink">
+                      <span className="truncate font-medium">
+                        📍 {detectedLocale?.label}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose()
+                          window.dispatchEvent(new Event('tps-open-cookie-settings'))
+                        }}
+                        className="shrink-0 font-semibold text-paperstory-maroon underline underline-offset-2 cursor-pointer"
                       >
-                        {loc.label}
-                      </Link>
-                    ))}
+                        Preferences
+                      </button>
+                    </div>
                   </div>
                 </div>
 

@@ -26,6 +26,7 @@ export default function Hero() {
         <video
           key={desktopVideo}
           src={desktopVideo}
+          poster="/hero-poster-desktop.jpg"
           autoPlay
           loop
           muted
@@ -42,6 +43,7 @@ export default function Hero() {
         <video
           key={mobileVideo}
           src={mobileVideo}
+          poster="/hero-poster-mobile.jpg"
           autoPlay
           loop
           muted

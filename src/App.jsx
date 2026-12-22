@@ -1,6 +1,5 @@
-import React, { Suspense, lazy, useState, useEffect } from 'react'
+import React, { Suspense, lazy, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Outlet, useLocation, useParams } from 'react-router-dom'
-import Loader from './components/Loader'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import WhatsAppButton from './components/WhatsAppButton'
@@ -8,19 +7,20 @@ import ScrollToTop from './components/ScrollToTop'
 import AnalyticsManager from './components/AnalyticsManager'
 import CookieBanner from './components/CookieBanner'
 import HomePage from './pages/HomePage'
-import AboutPage from './pages/AboutPage'
-import ShopPage from './pages/ShopPage'
-import ShopCategoryPage from './pages/ShopCategoryPage'
-import ContactPage from './pages/ContactPage'
-import CartPage from './pages/CartPage'
-import ShippingPage from './pages/ShippingPage'
-import ProductDetailPage from './pages/ProductDetailPage'
-import NotFoundPage from './pages/NotFoundPage'
 import { isCountryOrLocaleRoute } from './config/locales'
 import { CartProvider } from './context/CartContext'
+import { LocationProvider } from './context/LocationContext'
 import { pingSupabaseKeepAlive } from './utils/supabase'
 
-// Lazy-loaded heavy routes (keeps storefront JS fast for mobile visitors & search crawlers)
+// Lazy-loaded routes so initial storefront payload stays fast
+const AboutPage = lazy(() => import('./pages/AboutPage'))
+const ShopPage = lazy(() => import('./pages/ShopPage'))
+const ShopCategoryPage = lazy(() => import('./pages/ShopCategoryPage'))
+const ContactPage = lazy(() => import('./pages/ContactPage'))
+const CartPage = lazy(() => import('./pages/CartPage'))
+const ShippingPage = lazy(() => import('./pages/ShippingPage'))
+const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 const InvoicePage = lazy(() => import('./pages/InvoicePage'))
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'))
 const TermsPage = lazy(() => import('./pages/TermsPage'))
@@ -208,16 +208,14 @@ function LocaleRouteGuard() {
 function AppContent() {
   const location = useLocation()
   const isAdminRoute = location.pathname.startsWith('/admin')
-  const isHeadlessPrerender = typeof navigator !== 'undefined' && Boolean(navigator.webdriver)
 
-  const [loaderMode, setLoaderMode] = useState(isHeadlessPrerender ? null : 'initial')
-
-  // Automatic Supabase keepalive ping on site visits to prevent 7-day inactivity pause
+  // Automatic Supabase keepalive ping deferred so initial paint never waits
   useEffect(() => {
-    pingSupabaseKeepAlive();
+    const timer = setTimeout(() => {
+      pingSupabaseKeepAlive()
+    }, 1500)
+    return () => clearTimeout(timer)
   }, [])
-
-  const showLoader = !isAdminRoute && loaderMode !== null
 
   if (isAdminRoute) {
     return (
@@ -254,12 +252,6 @@ function AppContent() {
   return (
     <>
       <AnalyticsManager />
-      {showLoader && (
-        <Loader
-          quick={false}
-          onComplete={() => setLoaderMode(null)}
-        />
-      )}
       <Navbar />
       <main>
         <Suspense fallback={<div className="min-h-[60vh] bg-paperstory-cream" />}>
@@ -321,10 +313,12 @@ export default function App() {
       <BrowserRouter>
         <AdminAuthProvider>
           <AdminDataProvider>
-            <CartProvider>
-              <ScrollToTop />
-              <AppContent />
-            </CartProvider>
+            <LocationProvider>
+              <CartProvider>
+                <ScrollToTop />
+                <AppContent />
+              </CartProvider>
+            </LocationProvider>
           </AdminDataProvider>
         </AdminAuthProvider>
       </BrowserRouter>

@@ -223,7 +223,7 @@ export default function Footer() {
               onClick={() => window.dispatchEvent(new Event('tps-open-cookie-settings'))}
               className="hover:text-paperstory-cream hover:underline cursor-pointer"
             >
-              Cookie Preferences
+              Location &amp; Cookie Preferences
             </button>
           </div>
         </div>

@@ -4,7 +4,8 @@ import { Link, useLocation } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { useAdminData } from '../admin/AdminDataContext'
 import { buildWhatsAppUrl, buildProductWhatsAppMessage, getProductDirectUrl } from '../utils/whatsapp'
-import { getLocaleFromPath, getWeddingInviteStartingPrice } from '../config/locales'
+import { getLocaleFromPath, getWeddingInviteStartingPrice, WEDDING_INVITE_STARTING_PRICES, formatStartingCardCurrency } from '../config/locales'
+import { useRegionLocation } from '../context/LocationContext'
 import ProductMediaGallery from './ProductMediaGallery'
 import FormattedDescription from './FormattedDescription'
 import {
@@ -45,6 +46,8 @@ export default function QuickViewModal({ product, onClose }) {
 
   const location = useLocation()
   const activeLocale = getLocaleFromPath(location.pathname)
+  const { detectedCountry } = useRegionLocation()
+  const effectiveCountry = activeLocale?.country || detectedCountry
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
   const [added, setAdded] = useState(false)
   const [copiedLink, setCopiedLink] = useState(false)
@@ -181,23 +184,30 @@ export default function QuickViewModal({ product, onClose }) {
                   </span>
                 ) : isWeddingInvite ? (
                   (() => {
-                    const start = getWeddingInviteStartingPrice(activeLocale?.country)
+                    const start = getWeddingInviteStartingPrice(effectiveCountry)
+                    const allRates = WEDDING_INVITE_STARTING_PRICES.map((entry) => {
+                      const conv = entry.currency === 'PKR' ? `PKR ${entry.pkr}` : formatStartingCardCurrency(entry.pkr, entry.currency).replace(/\s+[A-Z]{3}$/, '')
+                      return `${entry.shortName}: ${conv}`
+                    }).join(' · ')
                     return (
-                      <div className="text-xs sm:text-sm text-paperstory-maroon font-semibold">
-                        {start ? (
-                          <span>
-                            Starting at {start.compactLabel}{' '}
-                            {start.currency !== 'PKR' && (
-                              <span className="font-mono text-xs text-paperstory-charcoal/65">
-                                ({start.pkrLabel})
-                              </span>
-                            )}
-                          </span>
-                        ) : (
-                          <span>
-                            Starting per card: PKR 310 (PK) · €1.83 (EU) · £1.69 / $2.18 / A$3.30 (UK/US/AU)
-                          </span>
-                        )}
+                      <div className="space-y-1 text-xs sm:text-sm text-paperstory-maroon font-semibold">
+                        <div>
+                          {start ? (
+                            <span>
+                              Starting at {start.compactLabel}{' '}
+                              {start.currency !== 'PKR' && (
+                                <span className="font-mono text-xs text-paperstory-charcoal/65">
+                                  ({start.pkrLabel})
+                                </span>
+                              )}
+                            </span>
+                          ) : (
+                            <span>Starting Prices Per Card</span>
+                          )}
+                        </div>
+                        <div className="text-[11px] font-normal text-paperstory-charcoal/75">
+                          {allRates}
+                        </div>
                       </div>
                     )
                   })()

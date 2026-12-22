@@ -71,17 +71,17 @@ export default function PrivacyPolicyPage() {
 
             <div>
               <h2 className="mb-2 font-serif text-xl font-semibold text-paperstory-maroon sm:text-2xl">
-                4. Cookies &amp; Analytics
+                4. Cookies, Location &amp; Analytics
               </h2>
               <p>
-                We use essential browser storage (`localStorage` / `sessionStorage`) to keep your shopping cart items and invoice summary working properly. When analytics tools (such as Google Analytics or Meta Pixel) are enabled, anonymized traffic statistics help us understand which designs visitors prefer. You can choose &ldquo;Essential Only&rdquo; or &ldquo;Accept&rdquo; at any time.
+                We use essential browser storage (`localStorage` / `sessionStorage`) to keep your shopping cart items and invoice summary working properly. When you allow location &amp; cookie access, we remember your region cookie (`tps_country`) and use on-device region/coordinate detection strictly to show prices in your local currency and relevant shipping estimates — exact GPS coordinates are never stored or shared. When analytics tools (Google Analytics or Meta Pixel) are enabled, anonymized statistics help us improve our collections. You can update preferences anytime below.
               </p>
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new Event('tps-open-cookie-settings'))}
                 className="mt-3 inline-flex items-center rounded-full border border-paperstory-maroon/25 bg-paperstory-wash px-4 py-1.5 text-xs font-semibold text-paperstory-maroon transition hover:bg-paperstory-maroon hover:text-white cursor-pointer"
               >
-                Manage Cookie Preferences
+                Manage Location &amp; Cookie Preferences
               </button>
             </div>
 

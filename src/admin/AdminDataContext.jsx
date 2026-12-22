@@ -536,8 +536,17 @@ export function AdminDataProvider({ children }) {
     }
   }, [pushToCloud]);
 
-  // Initial pull and periodic auto-sync
+  // Initial pull and admin-only periodic auto-sync (avoid polling & blocking storefront render)
   useEffect(() => {
+    const isAdminRoute = typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+
+    if (!isAdminRoute) {
+      const idleTimer = setTimeout(() => {
+        pullFromCloud();
+      }, 250);
+      return () => clearTimeout(idleTimer);
+    }
+
     pullFromCloud();
 
     const handleFocus = () => pullFromCloud();
@@ -555,13 +564,13 @@ export function AdminDataProvider({ children }) {
 
   // Fast 200ms debounced push to cloud when user modifies data
   useEffect(() => {
+    if (!hasUserModifiedRef.current) return;
+
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch (e) {
       console.warn('Failed saving admin data to localStorage:', e);
     }
-
-    if (!hasUserModifiedRef.current) return;
 
     if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
     syncTimerRef.current = setTimeout(() => {

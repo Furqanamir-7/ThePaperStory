@@ -12,6 +12,7 @@ import WeddingPricingBanner from '../components/WeddingPricingBanner'
 import Seo from '../components/Seo'
 import { useStoreCatalog } from '../admin/AdminDataContext'
 import { getLocaleFromPath, localizedPath } from '../config/locales'
+import { useRegionLocation } from '../context/LocationContext'
 import {
   getCategoryBySlug,
   getProductsByCategory,
@@ -35,6 +36,7 @@ export default function ShopCategoryPage() {
   const { category, subcategory, type } = useParams()
   const location = useLocation()
   const activeLocale = getLocaleFromPath(location.pathname)
+  const { detectedCountry } = useRegionLocation()
   const countryInfo = activeLocale?.country ? getCountrySeo(activeLocale.country) : null
   const [searchParams, setSearchParams] = useSearchParams()
   const codeParam = searchParams.get('code') || searchParams.get('item') || searchParams.get('design')
@@ -213,7 +215,7 @@ export default function ShopCategoryPage() {
         </div>
 
         {normalizedCategory === 'wedding-invitations' && (
-          <WeddingPricingBanner countryCode={activeLocale?.country} />
+          <WeddingPricingBanner countryCode={activeLocale?.country || detectedCountry} />
         )}
 
         {isWebsiteInvitation ? (

@@ -11,6 +11,7 @@ import FormattedDescription from '../components/FormattedDescription'
 import Seo from '../components/Seo'
 import { buildProductSchema, buildBreadcrumbSchema, getCountrySeo } from '../utils/seo'
 import { formatDisplayPrice, getLocaleFromPath, getWeddingInviteStartingPrice, WEDDING_INVITE_STARTING_PRICES, formatStartingCardCurrency, localizedPath } from '../config/locales'
+import { useRegionLocation } from '../context/LocationContext'
 import {
   getProductCode,
   getProductDescription,
@@ -24,6 +25,8 @@ export default function ProductDetailPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const activeLocale = getLocaleFromPath(location.pathname)
+  const { detectedCountry } = useRegionLocation()
+  const effectiveCountry = activeLocale?.country || detectedCountry
   const countryInfo = activeLocale?.country ? getCountrySeo(activeLocale.country) : null
   const linkTo = (p) => localizedPath(activeLocale, p)
   const { addItem } = useCart()
@@ -521,7 +524,7 @@ export default function ProductDetailPage() {
                   ) : isWeddingInvite ? (
                     <div className="rounded-xl bg-paperstory-wash border border-paperstory-maroon/20 p-3.5 space-y-2.5">
                       {(() => {
-                        const activeStart = getWeddingInviteStartingPrice(activeLocale?.country)
+                        const activeStart = getWeddingInviteStartingPrice(effectiveCountry)
                         return (
                           <>
                             <div className="flex flex-wrap items-center justify-between gap-2">

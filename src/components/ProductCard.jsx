@@ -1,7 +1,13 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
-import { formatDisplayPrice, getLocaleFromPath, getWeddingInviteStartingPrice, localizedPath } from '../config/locales'
+import { formatDisplayPrice, getLocaleFromPath, getWeddingInviteStartingPrice, WEDDING_INVITE_STARTING_PRICES, formatStartingCardCurrency, localizedPath } from '../config/locales'
+import { useRegionLocation } from '../context/LocationContext'
+
+const ALL_COUNTRY_START_LINE = WEDDING_INVITE_STARTING_PRICES.map((entry) => {
+  const conv = entry.currency === 'PKR' ? `PKR ${entry.pkr}` : formatStartingCardCurrency(entry.pkr, entry.currency).replace(/\s+[A-Z]{3}$/, '')
+  return `${entry.shortName}: ${conv}`
+}).join(' · ')
 
 export default function ProductCard({ product }) {
   if (!product) return null
@@ -10,6 +16,8 @@ export default function ProductCard({ product }) {
   const { addItem } = useCart()
   const location = useLocation()
   const activeLocale = getLocaleFromPath(location.pathname)
+  const { detectedCountry } = useRegionLocation()
+  const effectiveCountry = activeLocale?.country || detectedCountry
 
   const primaryImg = product.image || (product.images && product.images[0]) || '/wedding-invites/cover.jpg'
   const isVideo = typeof primaryImg === 'string' && /\.(mp4|webm|mov)(\?.*)?$/i.test(primaryImg)
@@ -33,7 +41,7 @@ export default function ProductCard({ product }) {
     : null
   const isWeddingInvite = product.categorySlug === 'wedding-invitations'
   const weddingStartingPrice = !displayPrice && isWeddingInvite
-    ? getWeddingInviteStartingPrice(activeLocale?.country)
+    ? getWeddingInviteStartingPrice(effectiveCountry)
     : null
   const imgAlt = `${product.name} — ${product.category || 'Bespoke Wedding Stationery'} by The Paper Story`
 
@@ -130,11 +138,16 @@ export default function ProductCard({ product }) {
             {displayPrice}
           </p>
         ) : isWeddingInvite ? (
-          <p className="mt-1 font-sans text-[11px] sm:text-xs font-semibold text-paperstory-maroon">
-            {weddingStartingPrice
-              ? `From ${weddingStartingPrice.compactLabel}`
-              : 'From PKR 310 (PK) · $2.18 / £1.69 (Int\u2019l)'}
-          </p>
+          <div className="mt-1 space-y-0.5">
+            <p className="font-sans text-[11px] sm:text-xs font-bold text-paperstory-maroon">
+              {weddingStartingPrice
+                ? `Starting ${weddingStartingPrice.compactLabel}`
+                : 'Starting Prices / Card'}
+            </p>
+            <p className="font-sans text-[10px] leading-snug text-paperstory-charcoal/75">
+              {ALL_COUNTRY_START_LINE}
+            </p>
+          </div>
         ) : (
           <p className="mt-1 font-sans text-[11px] sm:text-xs text-paperstory-charcoal/60 italic">
             Price on Request
@@ -145,7 +158,10 @@ export default function ProductCard({ product }) {
   )
 
   return (
-    <article className="group relative flex h-full flex-col justify-between overflow-hidden rounded-xl sm:rounded-2xl bg-white border border-paperstory-maroon/10 p-2 sm:p-3 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-paperstory-maroon/25">
+    <article
+      style={{ contentVisibility: 'auto', containIntrinsicSize: '260px 380px' }}
+      className="group relative flex h-full flex-col justify-between overflow-hidden rounded-xl sm:rounded-2xl bg-white border border-paperstory-maroon/10 p-2 sm:p-3 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-paperstory-maroon/25"
+    >
       {isExternal ? (
         <a href={productHref} target="_blank" rel="noopener noreferrer" className="block focus:outline-none">
           {mediaAndMeta}
