@@ -2,9 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 const ASPECT_OPTIONS = [
-  { id: '4:5', label: '4:5 Storefront Card', ratio: 4 / 5, outW: 1200, outH: 1500 },
-  { id: '1:1', label: '1:1 Square', ratio: 1, outW: 1200, outH: 1200 },
-  { id: 'original', label: 'Original Ratio', ratio: null, outW: 1400, outH: null },
+  { id: '4:5', label: '4:5 Storefront Card', ratio: 4 / 5, outW: 1000, outH: 1250 },
+  { id: '1:1', label: '1:1 Square', ratio: 1, outW: 1000, outH: 1000 },
+  { id: 'original', label: 'Original Ratio', ratio: null, outW: 1100, outH: null },
 ];
 
 const BG_OPTIONS = [
@@ -167,11 +167,11 @@ export default function ImageCropZoomModal({
       if (!outH) {
         const aspect = rotatedW / Math.max(1, rotatedH);
         if (aspect >= 1) {
-          outW = 1400;
-          outH = Math.round(1400 / aspect);
+          outW = 1100;
+          outH = Math.round(1100 / aspect);
         } else {
-          outH = 1400;
-          outW = Math.round(1400 * aspect);
+          outH = 1100;
+          outW = Math.round(1100 * aspect);
         }
       }
 
@@ -231,7 +231,7 @@ export default function ImageCropZoomModal({
       );
       ctx.restore();
 
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.80);
       await onSaveImage(index, dataUrl);
       onClose();
     } catch (err) {

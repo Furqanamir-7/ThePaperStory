@@ -10,8 +10,15 @@ export function absoluteUrl(path = '/') {
   return `${SITE_URL}${normalized}`
 }
 
-export function absoluteImageUrl(image) {
+export function absoluteImageUrl(image, fallbackCode = null, version = null) {
   if (!image) return DEFAULT_OG_IMAGE
+  if (typeof image === 'string' && image.startsWith('data:image/')) {
+    if (fallbackCode) {
+      const v = encodeURIComponent(version || '1')
+      return `${SITE_URL}/api/og-image?code=${encodeURIComponent(fallbackCode)}&v=${v}`
+    }
+    return DEFAULT_OG_IMAGE
+  }
   if (image.startsWith('http')) return image
   return absoluteUrl(image)
 }
@@ -307,11 +314,14 @@ export function buildBreadcrumbSchema(items) {
 }
 
 export function buildProductSchema(product, pagePath, currencyCode = 'PKR', specs = []) {
+  const code = product.code || product.sku || String(product.id)
   const rawImages = (product.images && product.images.length > 0 ? product.images : [product.image])
     .filter((img) => img && !/\.(mp4|webm|mov)(\?.*)?$/i.test(String(img)))
-  const imageList = (rawImages.length > 0 ? rawImages : [DEFAULT_OG_IMAGE]).map(absoluteImageUrl)
+  const mappedImages = (rawImages.length > 0 ? rawImages : [DEFAULT_OG_IMAGE]).map((img) =>
+    absoluteImageUrl(img, code, product.updatedAt)
+  )
+  const imageList = mappedImages
   const price = parsePriceNumber(product.price)
-  const code = product.code || product.sku || String(product.id)
 
   const schema = {
     '@context': 'https://schema.org',

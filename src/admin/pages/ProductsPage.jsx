@@ -19,8 +19,8 @@ function rotateImageSrc(src, degrees = 90) {
         let targetWidth = swap ? naturalHeight : naturalWidth;
         let targetHeight = swap ? naturalWidth : naturalHeight;
 
-        // Scale down very large camera images to max 1600px to maintain crisp clarity without overflowing localStorage
-        const maxDim = 1600;
+        // Scale down very large camera images cleanly so localStorage and Supabase sync stay fast
+        const maxDim = 1000;
         if (Math.max(targetWidth, targetHeight) > maxDim) {
           const scale = maxDim / Math.max(targetWidth, targetHeight);
           targetWidth = Math.round(targetWidth * scale);
@@ -42,7 +42,7 @@ function rotateImageSrc(src, degrees = 90) {
           swap ? targetWidth : targetHeight
         );
 
-        const rotatedData = canvas.toDataURL('image/jpeg', 0.88);
+        const rotatedData = canvas.toDataURL('image/jpeg', 0.80);
         resolve(rotatedData);
       } catch (err) {
         reject(err);
@@ -185,6 +185,25 @@ export default function ProductsPage() {
     const targetIdx = idx + delta;
     if (idx === -1 || targetIdx < 0 || targetIdx >= filteredProducts.length) return;
     handleReorderDrop(p.id, filteredProducts[targetIdx].id);
+  };
+
+  const handleJumpPosition = (p, currentIdx) => {
+    const input = window.prompt(
+      `Move "${p.name}" (${p.sku || p.code || `#${currentIdx + 1}`}) to which position? (1 to ${filteredProducts.length})`,
+      String(currentIdx + 1)
+    );
+    if (!input) return;
+    const pos = Math.round(Number(input));
+    if (!Number.isFinite(pos) || pos < 1 || pos > filteredProducts.length) return;
+    const target = filteredProducts[pos - 1];
+    if (!target || target.id === p.id) return;
+    handleReorderDrop(p.id, target.id);
+  };
+
+  const autoScrollDuringDrag = (clientY) => {
+    if (typeof window === 'undefined' || !clientY) return;
+    if (clientY < 100) window.scrollBy(0, -16);
+    else if (clientY > window.innerHeight - 100) window.scrollBy(0, 16);
   };
 
   // Modal State
@@ -346,6 +365,11 @@ export default function ProductsPage() {
 
     const payload = {
       ...formData,
+      code: formData.sku || editingProduct?.code || '',
+      image:
+        Array.isArray(formData.images) && formData.images.length > 0
+          ? formData.images[0]
+          : editingProduct?.image || '',
       cardSize: sizeSpec ? sizeSpec.value : '',
       cardStock: cardSpec ? cardSpec.value : '',
       envelopeStock: envSpec ? envSpec.value : '',
@@ -911,6 +935,7 @@ export default function ProductsPage() {
             return (
               <div
                 key={p.id}
+                data-product-card-id={p.id}
                 className="admin-card"
                 draggable
                 onDragStart={(e) => {
@@ -922,6 +947,7 @@ export default function ProductsPage() {
                 onDragOver={(e) => {
                   e.preventDefault();
                   e.dataTransfer.dropEffect = 'move';
+                  autoScrollDuringDrag(e.clientY);
                   if (dragOverProductId !== p.id) setDragOverProductId(p.id);
                 }}
                 onDragLeave={() => {
@@ -956,7 +982,36 @@ export default function ProductsPage() {
                   title="Drag card to reorder or click to edit"
                 >
                   <img src={cover} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} />
-                  <span
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleJumpPosition(p, idx);
+                    }}
+                    onTouchStart={(e) => {
+                      draggedProductIdRef.current = p.id;
+                      setDraggedProductId(p.id);
+                    }}
+                    onTouchMove={(e) => {
+                      const t = e.touches?.[0];
+                      if (!t) return;
+                      autoScrollDuringDrag(t.clientY);
+                      const el = document.elementFromPoint(t.clientX, t.clientY)?.closest('[data-product-card-id]');
+                      const targetId = el?.getAttribute('data-product-card-id');
+                      if (targetId && targetId !== p.id && dragOverProductId !== targetId) {
+                        setDragOverProductId(targetId);
+                      }
+                    }}
+                    onTouchEnd={() => {
+                      const targetId = dragOverProductId;
+                      if (draggedProductIdRef.current && targetId && targetId !== draggedProductIdRef.current) {
+                        handleReorderDrop(draggedProductIdRef.current, targetId);
+                      } else {
+                        draggedProductIdRef.current = null;
+                        setDraggedProductId(null);
+                        setDragOverProductId(null);
+                      }
+                    }}
                     style={{
                       position: 'absolute',
                       top: '10px',
@@ -966,18 +1021,21 @@ export default function ProductsPage() {
                       gap: '5px',
                       background: 'rgba(166, 35, 65, 0.92)',
                       color: '#fff',
-                      padding: '3px 8px',
+                      padding: '3px 9px',
+                      border: 'none',
                       borderRadius: '9999px',
                       fontSize: '11px',
                       fontWeight: '700',
                       whiteSpace: 'nowrap',
                       boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
+                      cursor: 'grab',
+                      touchAction: 'none',
                     }}
-                    title="Drag card to change position"
+                    title="Drag card (desktop/mobile) or tap to set position #"
                   >
                     <span>⋮⋮</span>
                     <span>#{idx + 1}{p.sku && !String(p.sku).toUpperCase().startsWith('TPS-ACC') ? ` · ${p.sku}` : ''}</span>
-                  </span>
+                  </button>
                   <span className={`admin-badge ${p.status === 'Active' ? 'admin-badge-success' : 'admin-badge-neutral'}`} style={{ position: 'absolute', top: '10px', right: '10px' }}>
                     {p.status}
                   </span>

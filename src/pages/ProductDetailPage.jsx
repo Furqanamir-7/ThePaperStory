@@ -266,6 +266,12 @@ export default function ProductDetailPage() {
     ? formatDisplayPrice(product.price, activeLocale)
     : null
 
+  const primaryRawImage = images?.[0] || product.image
+  const metaImageUrl =
+    typeof primaryRawImage === 'string' && primaryRawImage.startsWith('data:image/')
+      ? `https://www.thepaperstory.store/api/og-image?code=${encodeURIComponent(productCode)}&v=${encodeURIComponent(product.updatedAt || '1')}`
+      : primaryRawImage
+
   const productJsonLd = [
     buildProductSchema(product, pagePath, 'PKR', specsList),
     buildBreadcrumbSchema([
@@ -283,7 +289,7 @@ export default function ProductDetailPage() {
         description={productDescriptionMeta}
         keywords={productKeywords}
         path={pagePath}
-        image={images?.[0] || product.image}
+        image={metaImageUrl}
         jsonLd={productJsonLd}
         includeAlternates={false}
       />

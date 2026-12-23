@@ -574,7 +574,7 @@ export function AdminDataProvider({ children }) {
     };
   }, [pullFromCloud]);
 
-  // Fast 200ms debounced push to cloud when user modifies data
+  // Immediate localStorage persist + fast 200ms debounced push to cloud when user modifies data
   useEffect(() => {
     if (!hasUserModifiedRef.current) return;
 
@@ -585,8 +585,9 @@ export function AdminDataProvider({ children }) {
     }
 
     if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+    const snapshot = data;
     syncTimerRef.current = setTimeout(() => {
-      pushToCloud(data);
+      pushToCloud(snapshot);
       hasUserModifiedRef.current = false;
     }, 200);
 
@@ -642,11 +643,20 @@ export function AdminDataProvider({ children }) {
 
   const updateProduct = (id, updates) => {
     hasUserModifiedRef.current = true;
+    const now = new Date().toISOString();
     setData((prev) => ({
       ...prev,
-      products: prev.products.map((p) =>
-        p.id === id ? { ...p, ...updates, updatedAt: new Date().toISOString() } : p
-      ),
+      products: prev.products.map((p) => {
+        if (p.id !== id) return p;
+        const syncedUpdates = { ...updates };
+        if (Array.isArray(syncedUpdates.images) && syncedUpdates.images.length > 0 && !syncedUpdates.image) {
+          syncedUpdates.image = syncedUpdates.images[0];
+        }
+        if (syncedUpdates.sku && !syncedUpdates.code) {
+          syncedUpdates.code = syncedUpdates.sku;
+        }
+        return { ...p, ...syncedUpdates, updatedAt: now };
+      }),
     }));
   };
 
@@ -715,11 +725,21 @@ export function AdminDataProvider({ children }) {
 
         seqCounter += 1;
         const nextCode = `${prefixMatch[1]}${String(seqCounter).padStart(2, '0')}`;
-        if (nextCode === currentCode && item.designNumber === seqCounter && item.sortOrder === idx) {
+        const nextName =
+          item.name && /\bDesign\s+\d+\b/i.test(item.name)
+            ? item.name.replace(/\bDesign\s+\d+\b/i, `Design ${seqCounter}`)
+            : item.name;
+        if (
+          nextCode === currentCode &&
+          item.designNumber === seqCounter &&
+          item.sortOrder === idx &&
+          nextName === item.name
+        ) {
           return baseItem;
         }
         return {
           ...baseItem,
+          name: nextName,
           code: nextCode,
           sku: nextCode,
           designNumber: seqCounter,
