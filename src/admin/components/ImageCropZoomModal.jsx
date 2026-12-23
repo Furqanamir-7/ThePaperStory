@@ -43,6 +43,9 @@ export default function ImageCropZoomModal({
   const stageRef = useRef(null);
   const [stageSize, setStageSize] = useState({ w: 320, h: 400 });
   const dragRef = useRef(null);
+  const pointersRef = useRef(new Map());
+  const pinchRef = useRef(null);
+  const touchPinchRef = useRef(null);
 
   // Measure the preview stage cleanly (both on window resize and aspect-ratio switches)
   useEffect(() => {
@@ -129,12 +132,47 @@ export default function ImageCropZoomModal({
     if (isVideo) return;
     e.preventDefault();
     const delta = e.deltaY > 0 ? -0.08 : 0.08;
-    setZoom((z) => Math.min(3.5, Math.max(0.35, Number((z + delta).toFixed(2)))));
+    setZoom((z) => Math.min(4.5, Math.max(0.35, Number((z + delta).toFixed(2)))));
+  };
+
+  const getPinchMetrics = () => {
+    const pts = Array.from(pointersRef.current.values());
+    if (pts.length < 2) return null;
+    const dx = pts[1].x - pts[0].x;
+    const dy = pts[1].y - pts[0].y;
+    return {
+      dist: Math.max(10, Math.hypot(dx, dy)),
+      midX: (pts[0].x + pts[1].x) / 2,
+      midY: (pts[0].y + pts[1].y) / 2,
+    };
   };
 
   const handlePointerDown = (e) => {
     if (isVideo) return;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    } catch {
+      // Synthetic or cancelled pointers may not support capture
+    }
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointersRef.current.size >= 2) {
+      const metrics = getPinchMetrics();
+      if (metrics) {
+        dragRef.current = null;
+        pinchRef.current = {
+          startDist: metrics.dist,
+          startZoom: zoom,
+          startMidX: metrics.midX,
+          startMidY: metrics.midY,
+          originX: offset.x,
+          originY: offset.y,
+        };
+      }
+      return;
+    }
+
+    pinchRef.current = null;
     dragRef.current = {
       id: e.pointerId,
       startX: e.clientX,
@@ -145,6 +183,23 @@ export default function ImageCropZoomModal({
   };
 
   const handlePointerMove = (e) => {
+    if (touchPinchRef.current) return;
+    if (!pointersRef.current.has(e.pointerId)) return;
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointersRef.current.size >= 2 && pinchRef.current) {
+      const metrics = getPinchMetrics();
+      if (!metrics) return;
+      const ratio = metrics.dist / Math.max(10, pinchRef.current.startDist);
+      const nextZoom = Math.min(4.5, Math.max(0.35, Number((pinchRef.current.startZoom * ratio).toFixed(2))));
+      setZoom(nextZoom);
+      setOffset({
+        x: pinchRef.current.originX + (metrics.midX - pinchRef.current.startMidX),
+        y: pinchRef.current.originY + (metrics.midY - pinchRef.current.startMidY),
+      });
+      return;
+    }
+
     if (!dragRef.current || dragRef.current.id !== e.pointerId) return;
     setOffset({
       x: dragRef.current.originX + (e.clientX - dragRef.current.startX),
@@ -153,8 +208,58 @@ export default function ImageCropZoomModal({
   };
 
   const handlePointerUp = (e) => {
-    if (dragRef.current && dragRef.current.id === e.pointerId) {
-      dragRef.current = null;
+    pointersRef.current.delete(e.pointerId);
+    if (pointersRef.current.size >= 2) return;
+
+    pinchRef.current = null;
+    if (pointersRef.current.size === 1) {
+      const [remainingId, remainingPt] = pointersRef.current.entries().next().value;
+      dragRef.current = {
+        id: remainingId,
+        startX: remainingPt.x,
+        startY: remainingPt.y,
+        originX: offset.x,
+        originY: offset.y,
+      };
+      return;
+    }
+    dragRef.current = null;
+  };
+
+  const handleTouchStartStage = (e) => {
+    if (isVideo || e.touches.length < 2) return;
+    const [t1, t2] = [e.touches[0], e.touches[1]];
+    const dist = Math.max(10, Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY));
+    dragRef.current = null;
+    pinchRef.current = null;
+    touchPinchRef.current = {
+      startDist: dist,
+      startZoom: zoom,
+      startMidX: (t1.clientX + t2.clientX) / 2,
+      startMidY: (t1.clientY + t2.clientY) / 2,
+      originX: offset.x,
+      originY: offset.y,
+    };
+  };
+
+  const handleTouchMoveStage = (e) => {
+    if (isVideo || !touchPinchRef.current || e.touches.length < 2) return;
+    const [t1, t2] = [e.touches[0], e.touches[1]];
+    const dist = Math.max(10, Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY));
+    const midX = (t1.clientX + t2.clientX) / 2;
+    const midY = (t1.clientY + t2.clientY) / 2;
+    const ratio = dist / Math.max(10, touchPinchRef.current.startDist);
+    const nextZoom = Math.min(4.5, Math.max(0.35, Number((touchPinchRef.current.startZoom * ratio).toFixed(2))));
+    setZoom(nextZoom);
+    setOffset({
+      x: touchPinchRef.current.originX + (midX - touchPinchRef.current.startMidX),
+      y: touchPinchRef.current.originY + (midY - touchPinchRef.current.startMidY),
+    });
+  };
+
+  const handleTouchEndStage = (e) => {
+    if (e.touches.length < 2) {
+      touchPinchRef.current = null;
     }
   };
 
@@ -332,6 +437,10 @@ export default function ImageCropZoomModal({
                   onPointerMove={handlePointerMove}
                   onPointerUp={handlePointerUp}
                   onPointerCancel={handlePointerUp}
+                  onTouchStart={handleTouchStartStage}
+                  onTouchMove={handleTouchMoveStage}
+                  onTouchEnd={handleTouchEndStage}
+                  onTouchCancel={handleTouchEndStage}
                   style={{
                     position: 'relative',
                     width: frameRatio >= 1 ? 'min(100%, 340px)' : 'min(100%, 290px)',
@@ -433,7 +542,7 @@ export default function ImageCropZoomModal({
                   <input
                     type="range"
                     min="0.35"
-                    max="3.5"
+                    max="4.5"
                     step="0.02"
                     value={zoom}
                     onChange={(e) => setZoom(parseFloat(e.target.value))}
@@ -442,7 +551,7 @@ export default function ImageCropZoomModal({
                   />
                   <button
                     type="button"
-                    onClick={() => setZoom((z) => Math.min(3.5, Number((z + 0.1).toFixed(2))))}
+                    onClick={() => setZoom((z) => Math.min(4.5, Number((z + 0.1).toFixed(2))))}
                     className="admin-btn admin-btn-secondary"
                     style={{ padding: '4px 10px', fontSize: '14px', fontWeight: '700' }}
                     title="Zoom In"
@@ -453,6 +562,24 @@ export default function ImageCropZoomModal({
 
                 {/* Preset Framing & Rotate Controls */}
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', justifyContent: 'center' }}>
+                  {[1.5, 2, 2.5, 3].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setZoom(preset)}
+                      className="admin-btn admin-btn-secondary"
+                      style={{
+                        fontSize: '11px',
+                        padding: '4px 8px',
+                        fontWeight: '700',
+                        borderColor: Math.abs(zoom - preset) < 0.08 ? 'var(--admin-brand)' : undefined,
+                        color: Math.abs(zoom - preset) < 0.08 ? 'var(--admin-brand)' : undefined,
+                      }}
+                      title={`Zoom ${preset}×`}
+                    >
+                      {preset}×
+                    </button>
+                  ))}
                   <button
                     type="button"
                     onClick={() => { setZoom(1); setOffset({ x: 0, y: 0 }); }}

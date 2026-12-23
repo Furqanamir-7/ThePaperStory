@@ -649,7 +649,7 @@ export function AdminDataProvider({ children }) {
       products: prev.products.map((p) => {
         if (p.id !== id) return p;
         const syncedUpdates = { ...updates };
-        if (Array.isArray(syncedUpdates.images) && syncedUpdates.images.length > 0 && !syncedUpdates.image) {
+        if (Array.isArray(syncedUpdates.images) && syncedUpdates.images.length > 0) {
           syncedUpdates.image = syncedUpdates.images[0];
         }
         if (syncedUpdates.sku && !syncedUpdates.code) {

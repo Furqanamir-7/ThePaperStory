@@ -156,7 +156,7 @@ export default function MobileMenu({ open, onClose, itemCount = 0 }) {
                       className="flex items-center gap-3 p-2 rounded-xl hover:bg-paperstory-wash transition border border-transparent hover:border-paperstory-maroon/10"
                     >
                       <img
-                        src={item.image || item.images?.[0] || '/wedding-invites/cover.jpg'}
+                        src={item.images?.[0] || item.image || '/wedding-invites/cover.jpg'}
                         alt={item.name}
                         className="w-10 h-12 object-cover rounded-md shrink-0 bg-white border border-paperstory-maroon/10"
                       />

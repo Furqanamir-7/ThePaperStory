@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useAdminData } from '../AdminDataContext';
 import { useAdminToast } from '../AdminLayout';
 import ImageCropZoomModal from '../components/ImageCropZoomModal';
+import { uploadDataUrlMediaToSupabase } from '../../utils/supabase';
 
 // Helper to rotate an image via client-side canvas
 function rotateImageSrc(src, degrees = 90) {
@@ -98,23 +99,34 @@ export default function ProductsPage() {
 
   const handleSaveZoomedImage = async (targetIdx, dataUrl) => {
     if (!cropZoomState) return;
+    const storedUrl = await uploadDataUrlMediaToSupabase(dataUrl);
     if (cropZoomState.isForm) {
+      const nextImages = [...(formData.images || [])];
+      nextImages[targetIdx] = storedUrl;
       setFormData((prev) => {
-        const nextImages = [...(prev.images || [])];
-        nextImages[targetIdx] = dataUrl;
-        return { ...prev, images: nextImages };
+        const imgs = [...(prev.images || [])];
+        imgs[targetIdx] = storedUrl;
+        return { ...prev, images: imgs };
       });
-      showToast(`Image #${targetIdx + 1} zoomed & framed! Click "Save Changes" to publish.`);
+      if (editingProduct?.id) {
+        updateProduct(editingProduct.id, {
+          images: nextImages,
+          image: nextImages[0] || storedUrl,
+        });
+        showToast(`Saved zoomed photo #${targetIdx + 1} across the web ✓`);
+      } else {
+        showToast(`Image #${targetIdx + 1} zoomed & framed! Click "Save Product" to publish.`);
+      }
       return;
     }
 
     const p = cropZoomState.product;
     if (!p) return;
     const nextImages = p.images && p.images.length > 0 ? [...p.images] : (p.image ? [p.image] : []);
-    nextImages[targetIdx] = dataUrl;
+    nextImages[targetIdx] = storedUrl;
     updateProduct(p.id, {
       images: nextImages,
-      image: nextImages[0] || dataUrl,
+      image: nextImages[0] || storedUrl,
     });
     showToast(`Saved zoomed photo #${targetIdx + 1} for "${p.sku || p.name}" ✓`);
   };
@@ -286,11 +298,11 @@ export default function ProductsPage() {
     const initialSpecs = Array.isArray(p.specifications) && p.specifications.length > 0
       ? p.specifications.map((s) => ({ label: s.label || '', value: s.value || '' }))
       : [
-          p.cardSize ? { label: 'Card Size', value: p.cardSize } : null,
-          p.cardStock ? { label: 'Invitation Card / Material', value: p.cardStock } : null,
-          p.envelopeStock ? { label: 'Envelope Stock', value: p.envelopeStock } : null,
-          p.printTechnique ? { label: 'Printing Technique', value: p.printTechnique } : null,
-        ].filter(Boolean);
+        p.cardSize ? { label: 'Card Size', value: p.cardSize } : null,
+        p.cardStock ? { label: 'Invitation Card / Material', value: p.cardStock } : null,
+        p.envelopeStock ? { label: 'Envelope Stock', value: p.envelopeStock } : null,
+        p.printTechnique ? { label: 'Printing Technique', value: p.printTechnique } : null,
+      ].filter(Boolean);
 
     setFormData({
       name: p.name || '',
@@ -426,11 +438,18 @@ export default function ProductsPage() {
     if (!src) return;
     setRotatingIdx(idx);
     try {
-      const rotated = await rotateImageSrc(src, 90);
+      const rotatedRaw = await rotateImageSrc(src, 90);
+      const rotated = await uploadDataUrlMediaToSupabase(rotatedRaw);
       const reordered = [...formData.images];
       reordered[idx] = rotated;
       setFormData((prev) => ({ ...prev, images: reordered }));
-      showToast(`Image #${idx + 1} rotated 90° clockwise`);
+      if (editingProduct?.id) {
+        updateProduct(editingProduct.id, {
+          images: reordered,
+          image: reordered[0] || rotated,
+        });
+      }
+      showToast(`Image #${idx + 1} rotated 90° clockwise ✓`);
     } catch (err) {
       console.error('Failed to rotate image:', err);
       alert('Could not rotate image. Please ensure the image is accessible.');
@@ -447,10 +466,11 @@ export default function ProductsPage() {
     }
     setRotatingProductId(p.id);
     try {
-      const rotated = await rotateImageSrc(images[0], 90);
+      const rotatedRaw = await rotateImageSrc(images[0], 90);
+      const rotated = await uploadDataUrlMediaToSupabase(rotatedRaw);
       images[0] = rotated;
       updateProduct(p.id, { images, image: rotated });
-      showToast(`Rotated cover photo for "${p.sku || p.name}"`);
+      showToast(`Rotated cover photo for "${p.sku || p.name}" ✓`);
     } catch (err) {
       console.error('Failed to rotate cover image:', err);
       alert('Could not rotate cover photo.');
@@ -1268,79 +1288,79 @@ export default function ProductsPage() {
                   </div>
                 ) : (
                   <>
-                <div className="admin-form-row-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
-                  <div className="admin-form-group">
-                    <label className="admin-label">Product Name *</label>
-                    <input
-                      type="text"
-                      className="admin-input"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      required
-                    />
-                  </div>
+                    <div className="admin-form-row-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                      <div className="admin-form-group">
+                        <label className="admin-label">Product Name *</label>
+                        <input
+                          type="text"
+                          className="admin-input"
+                          value={formData.name}
+                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                          required
+                        />
+                      </div>
 
-                  <div className="admin-form-group">
-                    <label className="admin-label">SKU / Code</label>
-                    <input
-                      type="text"
-                      className="admin-input"
-                      value={formData.sku}
-                      onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
-                    />
-                  </div>
-                </div>
+                      <div className="admin-form-group">
+                        <label className="admin-label">SKU / Code</label>
+                        <input
+                          type="text"
+                          className="admin-input"
+                          value={formData.sku}
+                          onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
+                        />
+                      </div>
+                    </div>
 
-                <div className="admin-form-row-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px', marginBottom: '16px' }}>
-                  <div className="admin-form-group">
-                    <label className="admin-label">Category</label>
-                    <select
-                      className="admin-select"
-                      value={formData.category}
-                      onChange={(e) => {
-                        const cat = categories.find((c) => c.name === e.target.value);
-                        setFormData({ ...formData, category: e.target.value, categoryId: cat?.id || '' });
-                      }}
-                    >
-                      {categories.map((c) => (
-                        <option key={c.id} value={c.name}>{c.name}</option>
-                      ))}
-                    </select>
-                  </div>
+                    <div className="admin-form-row-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                      <div className="admin-form-group">
+                        <label className="admin-label">Category</label>
+                        <select
+                          className="admin-select"
+                          value={formData.category}
+                          onChange={(e) => {
+                            const cat = categories.find((c) => c.name === e.target.value);
+                            setFormData({ ...formData, category: e.target.value, categoryId: cat?.id || '' });
+                          }}
+                        >
+                          {categories.map((c) => (
+                            <option key={c.id} value={c.name}>{c.name}</option>
+                          ))}
+                        </select>
+                      </div>
 
-                  <div className="admin-form-group">
-                    <label className="admin-label">Price</label>
-                    <input
-                      type="text"
-                      className="admin-input"
-                      value={formData.price}
-                      onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                    />
-                  </div>
+                      <div className="admin-form-group">
+                        <label className="admin-label">Price</label>
+                        <input
+                          type="text"
+                          className="admin-input"
+                          value={formData.price}
+                          onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                        />
+                      </div>
 
-                  <div className="admin-form-group">
-                    <label className="admin-label">Minimum Order Quantity</label>
-                    <input
-                      type="number"
-                      min="1"
-                      className="admin-input"
-                      placeholder="25"
-                      value={formData.minQuantity || 25}
-                      onChange={(e) => setFormData({ ...formData, minQuantity: parseInt(e.target.value, 10) || 25 })}
-                    />
-                  </div>
-                </div>
+                      <div className="admin-form-group">
+                        <label className="admin-label">Minimum Order Quantity</label>
+                        <input
+                          type="number"
+                          min="1"
+                          className="admin-input"
+                          placeholder="25"
+                          value={formData.minQuantity || 25}
+                          onChange={(e) => setFormData({ ...formData, minQuantity: parseInt(e.target.value, 10) || 25 })}
+                        />
+                      </div>
+                    </div>
 
-                {/* Description */}
-                <div className="admin-form-group">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                    <label className="admin-label" style={{ margin: 0 }}>Description &amp; Specifications</label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFormData((prev) => ({
-                          ...prev,
-                          description: `## ABOUT THIS DESIGN
+                    {/* Description */}
+                    <div className="admin-form-group">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                        <label className="admin-label" style={{ margin: 0 }}>Description &amp; Specifications</label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFormData((prev) => ({
+                              ...prev,
+                              description: `## ABOUT THIS DESIGN
 
 This invitation takes inspiration from Mughal art, featuring peacocks, floral details, and traditional patterns. The pink, green, and maroon colours create a rich and elegant look, while the illustrated borders and matching envelope bring the entire design together.
 
@@ -1384,344 +1404,344 @@ Personalise your invitation with additional finishes and decorative details, inc
 - Other embellishments
 
 **Note:** Available customisation options may vary depending on the design.`
-                        }));
-                        showToast('Standard description template inserted!');
-                      }}
-                      className="admin-btn admin-btn-outline"
-                      style={{ fontSize: '11px', padding: '3px 8px' }}
-                    >
-                      Insert Standard Template
-                    </button>
-                  </div>
-                  <textarea
-                    rows="8"
-                    className="admin-textarea"
-                    placeholder="Enter design details, paper quality, card size, print techniques..."
-                    value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    style={{ fontFamily: 'inherit', lineHeight: '1.5' }}
-                  />
-                  <span style={{ fontSize: '11px', color: 'var(--admin-muted)' }}>
-                    Line breaks and paragraphs will be displayed on the product page exactly as formatted here.
-                  </span>
-                </div>
-
-                {/* Structured Specifications Grid */}
-                <div style={{ background: 'var(--admin-bg)', border: '1px solid var(--admin-border)', borderRadius: '8px', padding: '14px', marginBottom: '16px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                    <div>
-                      <h4 style={{ margin: 0, fontSize: '13px', fontWeight: '700', color: 'var(--admin-ink)' }}>
-                        Product Specifications
-                      </h4>
-                      <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'var(--admin-muted)' }}>
-                        Add, edit, or remove headings (Card Size, Material, Envelope Stock, etc.) displayed on the product page.
-                      </p>
+                            }));
+                            showToast('Standard description template inserted!');
+                          }}
+                          className="admin-btn admin-btn-outline"
+                          style={{ fontSize: '11px', padding: '3px 8px' }}
+                        >
+                          Insert Standard Template
+                        </button>
+                      </div>
+                      <textarea
+                        rows="8"
+                        className="admin-textarea"
+                        placeholder="Enter design details, paper quality, card size, print techniques..."
+                        value={formData.description}
+                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                        style={{ fontFamily: 'inherit', lineHeight: '1.5' }}
+                      />
+                      <span style={{ fontSize: '11px', color: 'var(--admin-muted)' }}>
+                        Line breaks and paragraphs will be displayed on the product page exactly as formatted here.
+                      </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const current = Array.isArray(formData.specifications) ? formData.specifications : [];
-                        setFormData({
-                          ...formData,
-                          specifications: [...current, { label: '', value: '' }],
-                        });
-                      }}
-                      className="admin-btn admin-btn-secondary"
-                      style={{ padding: '4px 10px', fontSize: '11px', height: 'auto', whiteSpace: 'nowrap' }}
-                    >
-                      + Add Heading
-                    </button>
-                  </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px' }}>
-                    {(Array.isArray(formData.specifications) ? formData.specifications : []).map((spec, idx) => (
-                      <div
-                        key={idx}
-                        style={{
-                          display: 'grid',
-                          gridTemplateColumns: '1.2fr 1.8fr auto',
-                          gap: '8px',
-                          alignItems: 'center',
-                          background: '#fff',
-                          padding: '6px 8px',
-                          borderRadius: '6px',
-                          border: '1px solid var(--admin-border)',
-                        }}
-                      >
+                    {/* Structured Specifications Grid */}
+                    <div style={{ background: 'var(--admin-bg)', border: '1px solid var(--admin-border)', borderRadius: '8px', padding: '14px', marginBottom: '16px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                         <div>
-                          <input
-                            type="text"
-                            className="admin-input"
-                            placeholder="Heading (e.g. Card Size)"
-                            value={spec.label || ''}
-                            onChange={(e) => {
-                              const updated = [...formData.specifications];
-                              updated[idx] = { ...updated[idx], label: e.target.value };
-                              setFormData({ ...formData, specifications: updated });
-                            }}
-                            style={{ fontSize: '12px', padding: '6px 8px' }}
-                          />
-                        </div>
-                        <div>
-                          <input
-                            type="text"
-                            className="admin-input"
-                            placeholder="Value (e.g. 5 × 7 inches)"
-                            value={spec.value || ''}
-                            onChange={(e) => {
-                              const updated = [...formData.specifications];
-                              updated[idx] = { ...updated[idx], value: e.target.value };
-                              setFormData({ ...formData, specifications: updated });
-                            }}
-                            style={{ fontSize: '12px', padding: '6px 8px' }}
-                          />
+                          <h4 style={{ margin: 0, fontSize: '13px', fontWeight: '700', color: 'var(--admin-ink)' }}>
+                            Product Specifications
+                          </h4>
+                          <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'var(--admin-muted)' }}>
+                            Add, edit, or remove headings (Card Size, Material, Envelope Stock, etc.) displayed on the product page.
+                          </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => {
-                            const updated = formData.specifications.filter((_, i) => i !== idx);
-                            setFormData({ ...formData, specifications: updated });
+                            const current = Array.isArray(formData.specifications) ? formData.specifications : [];
+                            setFormData({
+                              ...formData,
+                              specifications: [...current, { label: '', value: '' }],
+                            });
                           }}
-                          title="Remove this heading"
-                          style={{
-                            background: 'transparent',
-                            border: 'none',
-                            color: '#e11d48',
-                            cursor: 'pointer',
-                            fontSize: '16px',
-                            fontWeight: 'bold',
-                            lineHeight: 1,
-                            padding: '4px 6px',
-                          }}
+                          className="admin-btn admin-btn-secondary"
+                          style={{ padding: '4px 10px', fontSize: '11px', height: 'auto', whiteSpace: 'nowrap' }}
                         >
-                          ✕
+                          + Add Heading
                         </button>
                       </div>
-                    ))}
-                    {(!formData.specifications || formData.specifications.length === 0) && (
-                      <p style={{ margin: '6px 0', fontSize: '11px', color: 'var(--admin-muted)', fontStyle: 'italic' }}>
-                        No specifications added. Click "+ Add Heading" to add specification rows.
-                      </p>
-                    )}
-                  </div>
-                </div>
 
-                {/* Instagram Reel URL */}
-                <div className="admin-form-group">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                    <label className="admin-label" style={{ margin: 0 }}>
-                      Instagram Reel URL <span style={{ fontWeight: 'normal', color: 'var(--admin-muted)' }}>(Optional)</span>
-                    </label>
-                    <span style={{ fontSize: '11px', color: 'var(--admin-muted)' }}>
-                      Displays "Watch on Instagram" button on design
-                    </span>
-                  </div>
-                  <div style={{ position: 'relative' }}>
-                    <input
-                      type="url"
-                      className="admin-input"
-                      placeholder="https://www.instagram.com/reel/..."
-                      value={formData.instagramUrl}
-                      onChange={(e) => setFormData({ ...formData, instagramUrl: e.target.value })}
-                      style={{ paddingLeft: '38px' }}
-                    />
-                    <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', fontSize: '15px' }}>
-                      📸
-                    </span>
-                  </div>
-                  {formData.instagramUrl && (
-                    <div style={{ marginTop: '4px', fontSize: '11px', color: 'var(--admin-brand)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span>✓ Reel active</span>
-                      <a
-                        href={formData.instagramUrl.startsWith('http') ? formData.instagramUrl : `https://${formData.instagramUrl}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{ color: 'var(--admin-brand)', textDecoration: 'underline' }}
-                      >
-                        Test Reel Link ↗
-                      </a>
-                    </div>
-                  )}
-                </div>
-
-                {/* Direct Website Link Preview */}
-                {(formData.sku || formData.slug) && (
-                  <div style={{ background: 'var(--admin-bg)', border: '1px solid var(--admin-border)', borderRadius: '8px', padding: '10px 14px', marginBottom: '16px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px' }}>
-                      <span style={{ fontWeight: '600', color: 'var(--admin-ink)' }}>🔗 Direct Design Link:</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const directUrl = `https://www.thepaperstory.store/product/${formData.sku || formData.slug}`;
-                          navigator.clipboard.writeText(directUrl);
-                          showToast('Direct link copied to clipboard!');
-                        }}
-                        style={{ background: 'none', border: 'none', color: 'var(--admin-brand)', fontWeight: '600', cursor: 'pointer', fontSize: '12px', textDecoration: 'underline' }}
-                      >
-                        Copy Link
-                      </button>
-                    </div>
-                    <code style={{ display: 'block', marginTop: '4px', fontSize: '11px', color: 'var(--admin-muted)', wordBreak: 'break-all' }}>
-                      https://www.thepaperstory.store/product/{formData.sku || formData.slug}
-                    </code>
-                  </div>
-                )}
-
-                {/* IMAGE MANAGER (Core Requirement) */}
-                <div style={{ marginTop: '24px', borderTop: '1px solid var(--admin-border)', paddingTop: '16px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                    <div>
-                      <h4 style={{ margin: 0, fontSize: '15px', fontWeight: '700' }}>Product Images ({formData.images.length})</h4>
-                      <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--admin-muted)' }}>
-                        First image is automatically used as the <strong>Cover Badge</strong> photo on the website. Use arrows to reorder, or <strong>⟳ 90°</strong> to rotate any photo.
-                      </p>
-                    </div>
-                    <button type="button" onClick={addImageUrl} className="admin-btn admin-btn-secondary" style={{ fontSize: '12px' }}>
-                      + Add Image Path
-                    </button>
-                  </div>
-
-                  {/* Images Thumbnails Grid */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '12px' }}>
-                    {formData.images.map((imgUrl, idx) => (
-                      <div
-                        key={idx}
-                        style={{
-                          borderRadius: '8px',
-                          border: idx === 0 ? '2px solid var(--admin-brand)' : '1px solid var(--admin-border)',
-                          overflow: 'hidden',
-                          backgroundColor: '#FAFAF9',
-                          position: 'relative'
-                        }}
-                      >
-                        <div
-                          onClick={() => openImageZoom({
-                            sources: formData.images,
-                            startIndex: idx,
-                            title: `${formData.name || 'Product'} — Photo #${idx + 1}`,
-                            isForm: true,
-                          })}
-                          title="Click to zoom in / out & save"
-                          style={{ position: 'relative', height: '140px', cursor: 'zoom-in' }}
-                        >
-                          <img src={imgUrl} alt={`Upload ${idx + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                          {idx === 0 && (
-                            <span className="admin-badge admin-badge-brand" style={{ position: 'absolute', top: '4px', left: '4px', fontSize: '10px', padding: '2px 6px' }}>
-                              ★ Cover
-                            </span>
-                          )}
-                          <span style={{ position: 'absolute', bottom: '4px', right: '4px', background: 'rgba(0,0,0,0.65)', color: '#fff', fontSize: '10px', padding: '2px 6px', borderRadius: '4px' }}>
-                            🔍 #{idx + 1}
-                          </span>
-                        </div>
-
-                        {/* Image Action buttons */}
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 6px', background: '#fff', borderTop: '1px solid var(--admin-border)' }}>
-                          <button
-                            type="button"
-                            onClick={() => moveImage(idx, idx - 1)}
-                            disabled={idx === 0}
-                            style={{ border: 'none', background: 'none', cursor: idx === 0 ? 'default' : 'pointer', opacity: idx === 0 ? 0.3 : 1, padding: '2px 4px' }}
-                            title="Move left (set earlier)"
-                          >
-                            ◀
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openImageZoom({
-                              sources: formData.images,
-                              startIndex: idx,
-                              title: `${formData.name || 'Product'} — Photo #${idx + 1}`,
-                              isForm: true,
-                            })}
-                            style={{ border: 'none', background: 'none', cursor: 'zoom-in', fontSize: '12px', padding: '2px 4px' }}
-                            title="Zoom in / out & save"
-                          >
-                            🔍
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => rotateImage(idx)}
-                            disabled={rotatingIdx === idx}
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px' }}>
+                        {(Array.isArray(formData.specifications) ? formData.specifications : []).map((spec, idx) => (
+                          <div
+                            key={idx}
                             style={{
-                              border: '1px solid #E5E7EB',
-                              borderRadius: '4px',
-                              background: '#F9FAFB',
-                              cursor: rotatingIdx === idx ? 'wait' : 'pointer',
-                              fontSize: '11px',
-                              padding: '2px 5px',
-                              display: 'inline-flex',
+                              display: 'grid',
+                              gridTemplateColumns: '1.2fr 1.8fr auto',
+                              gap: '8px',
                               alignItems: 'center',
-                              gap: '2px',
-                              color: 'var(--admin-brand)',
-                              fontWeight: '600'
+                              background: '#fff',
+                              padding: '6px 8px',
+                              borderRadius: '6px',
+                              border: '1px solid var(--admin-border)',
                             }}
-                            title="Rotate 90° clockwise"
                           >
-                            {rotatingIdx === idx ? '⏳' : '⟳ 90°'}
-                          </button>
+                            <div>
+                              <input
+                                type="text"
+                                className="admin-input"
+                                placeholder="Heading (e.g. Card Size)"
+                                value={spec.label || ''}
+                                onChange={(e) => {
+                                  const updated = [...formData.specifications];
+                                  updated[idx] = { ...updated[idx], label: e.target.value };
+                                  setFormData({ ...formData, specifications: updated });
+                                }}
+                                style={{ fontSize: '12px', padding: '6px 8px' }}
+                              />
+                            </div>
+                            <div>
+                              <input
+                                type="text"
+                                className="admin-input"
+                                placeholder="Value (e.g. 5 × 7 inches)"
+                                value={spec.value || ''}
+                                onChange={(e) => {
+                                  const updated = [...formData.specifications];
+                                  updated[idx] = { ...updated[idx], value: e.target.value };
+                                  setFormData({ ...formData, specifications: updated });
+                                }}
+                                style={{ fontSize: '12px', padding: '6px 8px' }}
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const updated = formData.specifications.filter((_, i) => i !== idx);
+                                setFormData({ ...formData, specifications: updated });
+                              }}
+                              title="Remove this heading"
+                              style={{
+                                background: 'transparent',
+                                border: 'none',
+                                color: '#e11d48',
+                                cursor: 'pointer',
+                                fontSize: '16px',
+                                fontWeight: 'bold',
+                                lineHeight: 1,
+                                padding: '4px 6px',
+                              }}
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ))}
+                        {(!formData.specifications || formData.specifications.length === 0) && (
+                          <p style={{ margin: '6px 0', fontSize: '11px', color: 'var(--admin-muted)', fontStyle: 'italic' }}>
+                            No specifications added. Click "+ Add Heading" to add specification rows.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Instagram Reel URL */}
+                    <div className="admin-form-group">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                        <label className="admin-label" style={{ margin: 0 }}>
+                          Instagram Reel URL <span style={{ fontWeight: 'normal', color: 'var(--admin-muted)' }}>(Optional)</span>
+                        </label>
+                        <span style={{ fontSize: '11px', color: 'var(--admin-muted)' }}>
+                          Displays "Watch on Instagram" button on design
+                        </span>
+                      </div>
+                      <div style={{ position: 'relative' }}>
+                        <input
+                          type="url"
+                          className="admin-input"
+                          placeholder="https://www.instagram.com/reel/..."
+                          value={formData.instagramUrl}
+                          onChange={(e) => setFormData({ ...formData, instagramUrl: e.target.value })}
+                          style={{ paddingLeft: '38px' }}
+                        />
+                        <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', fontSize: '15px' }}>
+                          📸
+                        </span>
+                      </div>
+                      {formData.instagramUrl && (
+                        <div style={{ marginTop: '4px', fontSize: '11px', color: 'var(--admin-brand)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span>✓ Reel active</span>
+                          <a
+                            href={formData.instagramUrl.startsWith('http') ? formData.instagramUrl : `https://${formData.instagramUrl}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ color: 'var(--admin-brand)', textDecoration: 'underline' }}
+                          >
+                            Test Reel Link ↗
+                          </a>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Direct Website Link Preview */}
+                    {(formData.sku || formData.slug) && (
+                      <div style={{ background: 'var(--admin-bg)', border: '1px solid var(--admin-border)', borderRadius: '8px', padding: '10px 14px', marginBottom: '16px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px' }}>
+                          <span style={{ fontWeight: '600', color: 'var(--admin-ink)' }}>🔗 Direct Design Link:</span>
                           <button
                             type="button"
-                            onClick={() => replaceImage(idx)}
-                            style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: '12px', padding: '2px 4px' }}
-                            title="Replace URL"
+                            onClick={() => {
+                              const directUrl = `https://www.thepaperstory.store/product/${formData.sku || formData.slug}`;
+                              navigator.clipboard.writeText(directUrl);
+                              showToast('Direct link copied to clipboard!');
+                            }}
+                            style={{ background: 'none', border: 'none', color: 'var(--admin-brand)', fontWeight: '600', cursor: 'pointer', fontSize: '12px', textDecoration: 'underline' }}
                           >
-                            🔄
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => moveImage(idx, idx + 1)}
-                            disabled={idx === formData.images.length - 1}
-                            style={{ border: 'none', background: 'none', cursor: idx === formData.images.length - 1 ? 'default' : 'pointer', opacity: idx === formData.images.length - 1 ? 0.3 : 1, padding: '2px 4px' }}
-                            title="Move right (set later)"
-                          >
-                            ▶
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => removeImage(idx)}
-                            style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--admin-danger)', padding: '2px 4px' }}
-                            title="Delete"
-                          >
-                            ✕
+                            Copy Link
                           </button>
                         </div>
+                        <code style={{ display: 'block', marginTop: '4px', fontSize: '11px', color: 'var(--admin-muted)', wordBreak: 'break-all' }}>
+                          https://www.thepaperstory.store/product/{formData.sku || formData.slug}
+                        </code>
                       </div>
-                    ))}
-                  </div>
-                </div>
+                    )}
 
-                {/* Toggles */}
-                <div style={{ display: 'flex', gap: '24px', marginTop: '20px', borderTop: '1px solid var(--admin-border)', paddingTop: '16px' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', cursor: 'pointer' }}>
-                    <input
-                      type="checkbox"
-                      checked={formData.featured}
-                      onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
-                      style={{ accentColor: 'var(--admin-brand)' }}
-                    />
-                    Featured Collection
-                  </label>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', cursor: 'pointer' }}>
-                    <input
-                      type="checkbox"
-                      checked={formData.isNew}
-                      onChange={(e) => setFormData({ ...formData, isNew: e.target.checked })}
-                      style={{ accentColor: 'var(--admin-brand)' }}
-                    />
-                    New Arrival
-                  </label>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', cursor: 'pointer' }}>
-                    <input
-                      type="checkbox"
-                      checked={formData.status === 'Active'}
-                      onChange={(e) => setFormData({ ...formData, status: e.target.checked ? 'Active' : 'Draft' })}
-                      style={{ accentColor: 'var(--admin-brand)' }}
-                    />
-                    Active Status (Visible on site)
-                  </label>
-                </div>
-                </>
+                    {/* IMAGE MANAGER (Core Requirement) */}
+                    <div style={{ marginTop: '24px', borderTop: '1px solid var(--admin-border)', paddingTop: '16px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                        <div>
+                          <h4 style={{ margin: 0, fontSize: '15px', fontWeight: '700' }}>Product Images ({formData.images.length})</h4>
+                          <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--admin-muted)' }}>
+                            First image is automatically used as the <strong>Cover Badge</strong> photo on the website. Use arrows to reorder, or <strong>⟳ 90°</strong> to rotate any photo.
+                          </p>
+                        </div>
+                        <button type="button" onClick={addImageUrl} className="admin-btn admin-btn-secondary" style={{ fontSize: '12px' }}>
+                          + Add Image Path
+                        </button>
+                      </div>
+
+                      {/* Images Thumbnails Grid */}
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '12px' }}>
+                        {formData.images.map((imgUrl, idx) => (
+                          <div
+                            key={idx}
+                            style={{
+                              borderRadius: '8px',
+                              border: idx === 0 ? '2px solid var(--admin-brand)' : '1px solid var(--admin-border)',
+                              overflow: 'hidden',
+                              backgroundColor: '#FAFAF9',
+                              position: 'relative'
+                            }}
+                          >
+                            <div
+                              onClick={() => openImageZoom({
+                                sources: formData.images,
+                                startIndex: idx,
+                                title: `${formData.name || 'Product'} — Photo #${idx + 1}`,
+                                isForm: true,
+                              })}
+                              title="Click to zoom in / out & save"
+                              style={{ position: 'relative', height: '140px', cursor: 'zoom-in' }}
+                            >
+                              <img src={imgUrl} alt={`Upload ${idx + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                              {idx === 0 && (
+                                <span className="admin-badge admin-badge-brand" style={{ position: 'absolute', top: '4px', left: '4px', fontSize: '10px', padding: '2px 6px' }}>
+                                  ★ Cover
+                                </span>
+                              )}
+                              <span style={{ position: 'absolute', bottom: '4px', right: '4px', background: 'rgba(0,0,0,0.65)', color: '#fff', fontSize: '10px', padding: '2px 6px', borderRadius: '4px' }}>
+                                🔍 #{idx + 1}
+                              </span>
+                            </div>
+
+                            {/* Image Action buttons */}
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 6px', background: '#fff', borderTop: '1px solid var(--admin-border)' }}>
+                              <button
+                                type="button"
+                                onClick={() => moveImage(idx, idx - 1)}
+                                disabled={idx === 0}
+                                style={{ border: 'none', background: 'none', cursor: idx === 0 ? 'default' : 'pointer', opacity: idx === 0 ? 0.3 : 1, padding: '2px 4px' }}
+                                title="Move left (set earlier)"
+                              >
+                                ◀
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openImageZoom({
+                                  sources: formData.images,
+                                  startIndex: idx,
+                                  title: `${formData.name || 'Product'} — Photo #${idx + 1}`,
+                                  isForm: true,
+                                })}
+                                style={{ border: 'none', background: 'none', cursor: 'zoom-in', fontSize: '12px', padding: '2px 4px' }}
+                                title="Zoom in / out & save"
+                              >
+                                🔍
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => rotateImage(idx)}
+                                disabled={rotatingIdx === idx}
+                                style={{
+                                  border: '1px solid #E5E7EB',
+                                  borderRadius: '4px',
+                                  background: '#F9FAFB',
+                                  cursor: rotatingIdx === idx ? 'wait' : 'pointer',
+                                  fontSize: '11px',
+                                  padding: '2px 5px',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '2px',
+                                  color: 'var(--admin-brand)',
+                                  fontWeight: '600'
+                                }}
+                                title="Rotate 90° clockwise"
+                              >
+                                {rotatingIdx === idx ? '⏳' : '⟳ 90°'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => replaceImage(idx)}
+                                style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: '12px', padding: '2px 4px' }}
+                                title="Replace URL"
+                              >
+                                🔄
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => moveImage(idx, idx + 1)}
+                                disabled={idx === formData.images.length - 1}
+                                style={{ border: 'none', background: 'none', cursor: idx === formData.images.length - 1 ? 'default' : 'pointer', opacity: idx === formData.images.length - 1 ? 0.3 : 1, padding: '2px 4px' }}
+                                title="Move right (set later)"
+                              >
+                                ▶
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => removeImage(idx)}
+                                style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--admin-danger)', padding: '2px 4px' }}
+                                title="Delete"
+                              >
+                                ✕
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Toggles */}
+                    <div style={{ display: 'flex', gap: '24px', marginTop: '20px', borderTop: '1px solid var(--admin-border)', paddingTop: '16px' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', cursor: 'pointer' }}>
+                        <input
+                          type="checkbox"
+                          checked={formData.featured}
+                          onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
+                          style={{ accentColor: 'var(--admin-brand)' }}
+                        />
+                        Featured Collection
+                      </label>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', cursor: 'pointer' }}>
+                        <input
+                          type="checkbox"
+                          checked={formData.isNew}
+                          onChange={(e) => setFormData({ ...formData, isNew: e.target.checked })}
+                          style={{ accentColor: 'var(--admin-brand)' }}
+                        />
+                        New Arrival
+                      </label>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', cursor: 'pointer' }}>
+                        <input
+                          type="checkbox"
+                          checked={formData.status === 'Active'}
+                          onChange={(e) => setFormData({ ...formData, status: e.target.checked ? 'Active' : 'Draft' })}
+                          style={{ accentColor: 'var(--admin-brand)' }}
+                        />
+                        Active Status (Visible on site)
+                      </label>
+                    </div>
+                  </>
                 )}
               </div>
 

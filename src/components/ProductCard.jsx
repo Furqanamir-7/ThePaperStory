@@ -19,7 +19,7 @@ export default function ProductCard({ product }) {
   const { detectedCountry } = useRegionLocation()
   const effectiveCountry = activeLocale?.country || detectedCountry
 
-  const primaryImg = product.image || (product.images && product.images[0]) || '/wedding-invites/cover.jpg'
+  const primaryImg = (product.images && product.images[0]) || product.image || '/wedding-invites/cover.jpg'
   const isVideo = typeof primaryImg === 'string' && /\.(mp4|webm|mov)(\?.*)?$/i.test(primaryImg)
 
   const handleQuickAdd = (e) => {

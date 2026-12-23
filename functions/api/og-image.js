@@ -15,14 +15,27 @@ function matchProduct(products, rawCode) {
   })
 }
 
-async function fetchLiveCatalog(env) {
+function decodeBase64DataUrl(dataUrl) {
+  if (typeof dataUrl !== 'string') return null
+  const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/)
+  if (!match) return null
+  const mimeType = match[1]
+  const binaryStr = atob(match[2])
+  const bytes = new Uint8Array(binaryStr.length)
+  for (let i = 0; i < binaryStr.length; i++) {
+    bytes[i] = binaryStr.charCodeAt(i)
+  }
+  return { mimeType, bytes }
+}
+
+async function fetchRowData(env, id) {
   const baseUrl = env?.VITE_SUPABASE_URL || env?.SUPABASE_URL || SUPABASE_URL
   const apiKey = env?.VITE_SUPABASE_ANON_KEY || env?.SUPABASE_ANON_KEY || SUPABASE_ANON_KEY
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 7000)
   try {
     const res = await fetch(
-      `${baseUrl}/rest/v1/store_catalog?id=eq.live_store_catalog&select=data`,
+      `${baseUrl}/rest/v1/store_catalog?id=eq.${encodeURIComponent(id)}&select=data`,
       {
         headers: {
           apikey: apiKey,
@@ -48,25 +61,35 @@ export async function onRequest(context) {
     return Response.redirect(`${SITE_URL}/og-image.png`, 302)
   }
 
-  const catalog = await fetchLiveCatalog(context.env)
+  const catalog = await fetchRowData(context.env, 'live_store_catalog')
   const product = matchProduct(catalog?.products, code)
   const firstImg = product?.images?.[0] || product?.image || ''
 
   if (typeof firstImg === 'string' && firstImg.startsWith('data:image/')) {
-    const match = firstImg.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/)
-    if (match) {
-      const mimeType = match[1]
-      const b64 = match[2]
-      const binaryStr = atob(b64)
-      const bytes = new Uint8Array(binaryStr.length)
-      for (let i = 0; i < binaryStr.length; i++) {
-        bytes[i] = binaryStr.charCodeAt(i)
-      }
-      return new Response(bytes, {
+    const decoded = decodeBase64DataUrl(firstImg)
+    if (decoded) {
+      return new Response(decoded.bytes, {
         status: 200,
         headers: {
-          'Content-Type': mimeType,
+          'Content-Type': decoded.mimeType,
           'Cache-Control': 'public, max-age=300, stale-while-revalidate=600',
+        },
+      })
+    }
+  }
+
+  const mediaMatch = typeof firstImg === 'string'
+    ? firstImg.match(/\/api\/media\?id=([a-zA-Z0-9_-]+)/)
+    : null
+  if (mediaMatch && /^media_[a-zA-Z0-9_-]{4,80}$/.test(mediaMatch[1])) {
+    const mediaRow = await fetchRowData(context.env, mediaMatch[1])
+    const decoded = decodeBase64DataUrl(mediaRow?.dataUrl)
+    if (decoded) {
+      return new Response(decoded.bytes, {
+        status: 200,
+        headers: {
+          'Content-Type': decoded.mimeType,
+          'Cache-Control': 'public, max-age=31536000, immutable',
         },
       })
     }

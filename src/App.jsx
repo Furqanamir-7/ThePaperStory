@@ -7,6 +7,8 @@ import ScrollToTop from './components/ScrollToTop'
 import AnalyticsManager from './components/AnalyticsManager'
 import CookieBanner from './components/CookieBanner'
 import HomePage from './pages/HomePage'
+import ShopCategoryPage from './pages/ShopCategoryPage'
+import ProductDetailPage from './pages/ProductDetailPage'
 import { isCountryOrLocaleRoute } from './config/locales'
 import { CartProvider } from './context/CartContext'
 import { LocationProvider } from './context/LocationContext'
@@ -15,11 +17,9 @@ import { pingSupabaseKeepAlive } from './utils/supabase'
 // Lazy-loaded routes so initial storefront payload stays fast
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const ShopPage = lazy(() => import('./pages/ShopPage'))
-const ShopCategoryPage = lazy(() => import('./pages/ShopCategoryPage'))
 const ContactPage = lazy(() => import('./pages/ContactPage'))
 const CartPage = lazy(() => import('./pages/CartPage'))
 const ShippingPage = lazy(() => import('./pages/ShippingPage'))
-const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 const InvoicePage = lazy(() => import('./pages/InvoicePage'))
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'))
@@ -254,7 +254,7 @@ function AppContent() {
       <AnalyticsManager />
       <Navbar />
       <main>
-        <Suspense fallback={<div className="min-h-[60vh] bg-paperstory-cream" />}>
+        <Suspense fallback={<div className="min-h-[60vh] bg-paperstory-cream flex items-center justify-center"><div className="w-8 h-8 rounded-full border-2 border-paperstory-maroon/20 border-t-paperstory-maroon animate-spin" /></div>}>
           <Routes>
           {/* Base routes */}
           <Route path="/" element={<HomePage />} />

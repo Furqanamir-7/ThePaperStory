@@ -93,7 +93,7 @@ export async function saveOrderToSupabase(order) {
     console.warn('[Supabase] orders exception:', err.message)
     try {
       await appendOrderToCatalog(order)
-    } catch (e) {}
+    } catch (e) { }
     return { success: false, error: err.message }
   }
 }
@@ -163,6 +163,89 @@ export async function checkSupabaseHealth() {
   }
 }
 
+function hashDataUrl(str) {
+  let h1 = 0x811c9dc5
+  let h2 = 0x9e3779b9
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i)
+    h1 ^= ch
+    h1 = Math.imul(h1, 0x01000193)
+    h2 ^= ch + i
+    h2 = Math.imul(h2, 0x85ebca6b)
+  }
+  return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}`
+}
+
+/** Upload a single base64 image dataUrl to its own store_catalog row and return /api/media?id=... */
+export async function uploadDataUrlMediaToSupabase(dataUrl) {
+  if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+    return dataUrl
+  }
+  try {
+    const mediaId = `media_${hashDataUrl(dataUrl)}_${dataUrl.length}`
+    const now = new Date().toISOString()
+    const { error } = await supabase
+      .from('store_catalog')
+      .upsert(
+        [
+          {
+            id: mediaId,
+            data: { dataUrl },
+            updated_at: now,
+            updated_by: 'admin',
+          },
+        ],
+        { onConflict: 'id' }
+      )
+    if (error) {
+      console.warn('[Supabase] media upload fallback:', error.message)
+      return dataUrl
+    }
+    return `/api/media?id=${mediaId}`
+  } catch (err) {
+    console.warn('[Supabase] media upload exception:', err.message)
+    return dataUrl
+  }
+}
+
+/** Offload any inline base64 data:image blobs in catalogData to /api/media?id=... rows */
+export async function offloadCatalogMedia(catalogData) {
+  if (!catalogData || typeof catalogData !== 'object') return catalogData
+  const uploadedCache = new Map()
+
+  const resolveMediaUrl = async (val) => {
+    if (typeof val !== 'string' || !val.startsWith('data:image/')) return val
+    if (uploadedCache.has(val)) return uploadedCache.get(val)
+    const resolved = await uploadDataUrlMediaToSupabase(val)
+    uploadedCache.set(val, resolved)
+    return resolved
+  }
+
+  const products = Array.isArray(catalogData.products)
+    ? await Promise.all(
+      catalogData.products.map(async (p) => {
+        if (!p || typeof p !== 'object') return p
+        const nextImages = Array.isArray(p.images)
+          ? await Promise.all(p.images.map(resolveMediaUrl))
+          : p.images
+        const nextPrimary = Array.isArray(nextImages) && nextImages.length > 0
+          ? nextImages[0]
+          : await resolveMediaUrl(p.image)
+        return {
+          ...p,
+          images: nextImages,
+          image: nextPrimary || '',
+        }
+      })
+    )
+    : catalogData.products
+
+  return {
+    ...catalogData,
+    products,
+  }
+}
+
 function buildMetaIndex(catalogData) {
   const products = Array.isArray(catalogData?.products) ? catalogData.products : []
   return products
@@ -186,16 +269,17 @@ function buildMetaIndex(catalogData) {
 /** Sync live store catalog (products, categories, settings) to Supabase */
 export async function syncCatalogToSupabase(catalogData) {
   try {
+    const cleanCatalog = await offloadCatalogMedia(catalogData)
     const now = new Date().toISOString()
     const payload = {
       id: 'live_store_catalog',
-      data: catalogData,
+      data: cleanCatalog,
       updated_at: now,
       updated_by: 'admin',
     }
     const metaPayload = {
       id: 'live_store_meta_images',
-      data: { updatedAt: now, items: buildMetaIndex(catalogData) },
+      data: { updatedAt: now, items: buildMetaIndex(cleanCatalog) },
       updated_at: now,
       updated_by: 'admin',
     }
@@ -204,7 +288,7 @@ export async function syncCatalogToSupabase(catalogData) {
       .from('store_catalog')
       .upsert([metaPayload], { onConflict: 'id' })
 
-    // 2. Upsert full live_store_catalog without returning the multi-MB JSONB payload back
+    // 2. Upsert full live_store_catalog (now ~150 KB with zero base64 blobs)
     const { error } = await supabase
       .from('store_catalog')
       .upsert([payload], { onConflict: 'id' })

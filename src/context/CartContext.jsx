@@ -23,7 +23,7 @@ function productToCartItem(product, quantity = 1) {
     subcategorySlug: product.subcategorySlug,
     price: product.price,
     priceNote: product.priceNote ?? null,
-    image: product.image,
+    image: product.images?.[0] || product.image,
     quantity: Math.max(1, Number(quantity) || 1),
   }
 }
