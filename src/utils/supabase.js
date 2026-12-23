@@ -163,24 +163,56 @@ export async function checkSupabaseHealth() {
   }
 }
 
+function buildMetaIndex(catalogData) {
+  const products = Array.isArray(catalogData?.products) ? catalogData.products : []
+  return products
+    .filter((p) => p && (p.code || p.sku || p.id))
+    .map((p) => {
+      const firstImg = (Array.isArray(p.images) && p.images[0]) || p.image || ''
+      const cleanImg = typeof firstImg === 'string' && firstImg.startsWith('data:image/') ? '__data__' : firstImg
+      return {
+        id: p.id || '',
+        code: p.code || '',
+        sku: p.sku || '',
+        slug: p.slug || '',
+        name: p.name || '',
+        category: p.category || '',
+        updatedAt: p.updatedAt || '',
+        image: cleanImg,
+      }
+    })
+}
+
 /** Sync live store catalog (products, categories, settings) to Supabase */
 export async function syncCatalogToSupabase(catalogData) {
   try {
+    const now = new Date().toISOString()
     const payload = {
       id: 'live_store_catalog',
       data: catalogData,
-      updated_at: new Date().toISOString(),
+      updated_at: now,
       updated_by: 'admin',
     }
-    const { data, error } = await supabase
+    const metaPayload = {
+      id: 'live_store_meta_images',
+      data: { updatedAt: now, items: buildMetaIndex(catalogData) },
+      updated_at: now,
+      updated_by: 'admin',
+    }
+    // 1. Always upsert tiny (~18 KB) edge meta-image index independently so it succeeds in <100ms
+    await supabase
+      .from('store_catalog')
+      .upsert([metaPayload], { onConflict: 'id' })
+
+    // 2. Upsert full live_store_catalog without returning the multi-MB JSONB payload back
+    const { error } = await supabase
       .from('store_catalog')
       .upsert([payload], { onConflict: 'id' })
-      .select()
     if (error) {
       console.warn('[Supabase] catalog upsert note:', error.message)
       return { success: false, error: error.message }
     }
-    return { success: true, data }
+    return { success: true }
   } catch (err) {
     return { success: false, error: err.message }
   }

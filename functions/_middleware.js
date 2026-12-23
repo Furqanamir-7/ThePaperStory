@@ -7,7 +7,7 @@ const PRODUCT_PATH_RE = /^\/(?:(?:en-[a-z]{2}|uk|us|pk|ae|ca|au|eu)\/)?(?:produc
 
 function resolveMetaImageUrl(rawImg, code, updatedAt) {
   if (!rawImg || typeof rawImg !== 'string') return null
-  if (rawImg.startsWith('data:image/')) {
+  if (rawImg === '__data__' || rawImg.startsWith('data:image/')) {
     const v = encodeURIComponent(updatedAt || '1')
     return `${SITE_URL}/api/og-image?code=${encodeURIComponent(code)}&v=${v}`
   }
@@ -17,40 +17,63 @@ function resolveMetaImageUrl(rawImg, code, updatedAt) {
   return `${SITE_URL}${normalized}`
 }
 
+function findMatchingItem(list, clean) {
+  if (!Array.isArray(list)) return null
+  return list.find((p) => {
+    const pCode = String(p.code || '').toLowerCase()
+    const pSku = String(p.sku || '').toLowerCase()
+    const pId = String(p.id || '').toLowerCase()
+    const pSlug = String(p.slug || '').toLowerCase()
+    return pCode === clean || pSku === clean || pId === clean || pSlug === clean
+  })
+}
+
 async function fetchProductMeta(env, rawCode) {
   const baseUrl = env?.VITE_SUPABASE_URL || env?.SUPABASE_URL || SUPABASE_URL
   const apiKey = env?.VITE_SUPABASE_ANON_KEY || env?.SUPABASE_ANON_KEY || SUPABASE_ANON_KEY
   const clean = decodeURIComponent(String(rawCode || '')).trim().toLowerCase()
   if (!clean) return null
 
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 2200)
+  const headers = {
+    apikey: apiKey,
+    Authorization: `Bearer ${apiKey}`,
+  }
+
+  // 1. Fast ~18 KB lookup row (sub-150ms)
+  const metaCtrl = new AbortController()
+  const metaTimer = setTimeout(() => metaCtrl.abort(), 3000)
+  try {
+    const res = await fetch(
+      `${baseUrl}/rest/v1/store_catalog?id=eq.live_store_meta_images&select=data`,
+      { headers, signal: metaCtrl.signal }
+    )
+    if (res.ok) {
+      const rows = await res.json()
+      const items = rows?.[0]?.data?.items
+      const match = findMatchingItem(items, clean)
+      if (match) return match
+    }
+  } catch (e) {
+    // fallback to full catalog below
+  } finally {
+    clearTimeout(metaTimer)
+  }
+
+  // 2. Fallback to full catalog if meta index isn't seeded yet
+  const fullCtrl = new AbortController()
+  const fullTimer = setTimeout(() => fullCtrl.abort(), 5000)
   try {
     const res = await fetch(
       `${baseUrl}/rest/v1/store_catalog?id=eq.live_store_catalog&select=data`,
-      {
-        headers: {
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-        },
-        signal: controller.signal,
-      }
+      { headers, signal: fullCtrl.signal }
     )
     if (!res.ok) return null
     const rows = await res.json()
-    const products = rows?.[0]?.data?.products
-    if (!Array.isArray(products)) return null
-    return products.find((p) => {
-      const pCode = String(p.code || '').toLowerCase()
-      const pSku = String(p.sku || '').toLowerCase()
-      const pId = String(p.id || '').toLowerCase()
-      const pSlug = String(p.slug || '').toLowerCase()
-      return pCode === clean || pSku === clean || pId === clean || pSlug === clean
-    })
+    return findMatchingItem(rows?.[0]?.data?.products, clean)
   } catch (e) {
     return null
   } finally {
-    clearTimeout(timer)
+    clearTimeout(fullTimer)
   }
 }
 

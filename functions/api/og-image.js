@@ -19,7 +19,7 @@ async function fetchLiveCatalog(env) {
   const baseUrl = env?.VITE_SUPABASE_URL || env?.SUPABASE_URL || SUPABASE_URL
   const apiKey = env?.VITE_SUPABASE_ANON_KEY || env?.SUPABASE_ANON_KEY || SUPABASE_ANON_KEY
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 3500)
+  const timer = setTimeout(() => controller.abort(), 7000)
   try {
     const res = await fetch(
       `${baseUrl}/rest/v1/store_catalog?id=eq.live_store_catalog&select=data`,
