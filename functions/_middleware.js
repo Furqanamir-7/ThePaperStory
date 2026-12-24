@@ -1,9 +1,73 @@
+import { seoMiddleware } from "../lib/seo-middleware.js";
+
 const SUPABASE_URL = 'https://cldmkkbrovisonhgugvl.supabase.co'
 const SUPABASE_ANON_KEY =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsZG1ra2Jyb3Zpc29uaGd1Z3ZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzODQwODUsImV4cCI6MjEwODk2MDA4NX0.Bk6Xk5MC-X6fmxbrDepYdfIbCDcZKtM_cL2ieeu-6bg'
 const SITE_URL = 'https://www.thepaperstory.store'
 
 const PRODUCT_PATH_RE = /^\/(?:(?:en-[a-z]{2}|uk|us|pk|ae|ca|au|eu)\/)?(?:product|p|design)\/([^/?#]+)\/?$/i
+
+// A malformed code such as "50%" must not crash the page
+function safeDecode(value) {
+  const text = String(value || '')
+  try {
+    return decodeURIComponent(text)
+  } catch {
+    return text
+  }
+}
+
+function escapeAttr(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+}
+
+function productTitle(product) {
+  return product.name
+    ? `${product.name} — Bespoke ${product.category || 'Stationery'} | The Paper Story`
+    : null
+}
+
+// The URL has no prerendered page. If the product is live in Supabase, either
+// redirect to its main URL or serve the app with this product's own tags.
+async function handleMissingProduct(context, url, rawCode, notFound) {
+  const { request, env } = context
+  const product = await fetchProductMeta(env, rawCode)
+  const code = product && String(product.code || product.sku || '')
+  if (!code) return notFound
+
+  const path = `/product/${encodeURIComponent(code)}`
+  const isMainUrl = /^\/product\//.test(url.pathname) && safeDecode(rawCode) === code
+  if (!isMainUrl) return Response.redirect(new URL(path + url.search, url).href, 301)
+
+  const shell = await env.ASSETS.fetch(new Request(new URL('/app-shell', url), { method: request.method }))
+  if (!shell.ok) return notFound
+
+  const title = productTitle(product) || 'The Paper Story'
+  const image =
+    resolveMetaImageUrl(product.images?.[0] || product.image, code, product.updatedAt) || `${SITE_URL}/og-image.png`
+  const tags = [
+    `<link rel="canonical" href="${escapeAttr(SITE_URL + path)}">`,
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:url" content="${escapeAttr(SITE_URL + path)}">`,
+    `<meta property="og:title" content="${escapeAttr(title)}">`,
+    `<meta property="og:image" content="${escapeAttr(image)}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta name="twitter:title" content="${escapeAttr(title)}">`,
+    `<meta name="twitter:image" content="${escapeAttr(image)}">`,
+  ].join('')
+
+  return new HTMLRewriter()
+    .on('title', { element: (el) => { el.setInnerContent(title) } })
+    .on('meta[name="robots"]', {
+      element: (el) => { el.setAttribute('content', 'index,follow,max-image-preview:large') },
+    })
+    .on('head', { element: (el) => { el.append(tags, { html: true }) } })
+    .transform(shell)
+}
 
 function resolveMetaImageUrl(rawImg, code, updatedAt) {
   if (!rawImg || typeof rawImg !== 'string') return null
@@ -17,9 +81,21 @@ function resolveMetaImageUrl(rawImg, code, updatedAt) {
   return `${SITE_URL}${normalized}`
 }
 
-function findMatchingItem(list, clean) {
+// Hidden, draft and deleted products must never be served or redirected to
+function isPublicProduct(p, deletedIds) {
+  if (!p || p.hidden === true || p.isHidden === true || p.deleted === true) return false
+  if (['draft', 'hidden', 'archived', 'inactive', 'deleted'].includes(String(p.status || '').trim().toLowerCase())) {
+    return false
+  }
+  return ![p.id, p.code, p.sku].some((v) => v != null && deletedIds.has(String(v).toLowerCase()))
+}
+
+function findMatchingItem(data, list, clean) {
   if (!Array.isArray(list)) return null
+  const deleted = Array.isArray(data?.deletedProductIds) ? data.deletedProductIds : []
+  const deletedIds = new Set(deleted.map((v) => String(v).toLowerCase()))
   return list.find((p) => {
+    if (!isPublicProduct(p, deletedIds)) return false
     const pCode = String(p.code || '').toLowerCase()
     const pSku = String(p.sku || '').toLowerCase()
     const pId = String(p.id || '').toLowerCase()
@@ -31,7 +107,7 @@ function findMatchingItem(list, clean) {
 async function fetchProductMeta(env, rawCode) {
   const baseUrl = env?.VITE_SUPABASE_URL || env?.SUPABASE_URL || SUPABASE_URL
   const apiKey = env?.VITE_SUPABASE_ANON_KEY || env?.SUPABASE_ANON_KEY || SUPABASE_ANON_KEY
-  const clean = decodeURIComponent(String(rawCode || '')).trim().toLowerCase()
+  const clean = safeDecode(rawCode).trim().toLowerCase()
   if (!clean) return null
 
   const headers = {
@@ -49,8 +125,8 @@ async function fetchProductMeta(env, rawCode) {
     )
     if (res.ok) {
       const rows = await res.json()
-      const items = rows?.[0]?.data?.items
-      const match = findMatchingItem(items, clean)
+      const data = rows?.[0]?.data
+      const match = findMatchingItem(data, data?.items, clean)
       if (match) return match
     }
   } catch (e) {
@@ -69,7 +145,8 @@ async function fetchProductMeta(env, rawCode) {
     )
     if (!res.ok) return null
     const rows = await res.json()
-    return findMatchingItem(rows?.[0]?.data?.products, clean)
+    const data = rows?.[0]?.data
+    return findMatchingItem(data, data?.products, clean)
   } catch (e) {
     return null
   } finally {
@@ -77,7 +154,7 @@ async function fetchProductMeta(env, rawCode) {
   }
 }
 
-export async function onRequest(context) {
+async function existing(context) {
   const { request, next, env } = context
   const url = new URL(request.url)
 
@@ -92,13 +169,18 @@ export async function onRequest(context) {
     return Response.redirect(target.toString(), 301)
   }
 
-  if (request.method !== 'GET') return next()
+  if (request.method !== 'GET' && request.method !== 'HEAD') return next()
 
   const match = url.pathname.match(PRODUCT_PATH_RE)
   const queryCode = url.searchParams.get('code') || url.searchParams.get('item') || url.searchParams.get('design')
   if (!match && !queryCode) return next()
 
   const response = await next()
+  if (response.status === 404 && match) return handleMissingProduct(context, url, match[1], response)
+
+  // Preserve non-200 status codes & headers (e.g. 301, 308, 404) untouched
+  if (response.status !== 200 || request.method === 'HEAD') return response
+
   const contentType = response.headers.get('content-type') || ''
   if (!contentType.includes('text/html')) return response
 
@@ -109,9 +191,7 @@ export async function onRequest(context) {
   const productCode = product.code || product.sku || rawCode
   const firstImg = product.images?.[0] || product.image
   const metaImage = resolveMetaImageUrl(firstImg, productCode, product.updatedAt)
-  const metaTitle = product.name
-    ? `${product.name} — Bespoke ${product.category || 'Stationery'} | The Paper Story`
-    : null
+  const metaTitle = productTitle(product)
 
   if (!metaImage && !metaTitle) return response
 
@@ -156,3 +236,5 @@ export async function onRequest(context) {
 
   return rewriter.transform(response)
 }
+
+export const onRequest = [existing, seoMiddleware];

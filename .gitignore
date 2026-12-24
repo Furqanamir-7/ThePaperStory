@@ -1,4 +1,4 @@
-﻿node_modules
+node_modules
 dist
 .vercel
 *.log
@@ -13,3 +13,4 @@ scripts/*.cjs
 .vercel
 
 public/IMG_7290.MP4
+.wrangler/

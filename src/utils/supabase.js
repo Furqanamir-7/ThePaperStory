@@ -248,8 +248,26 @@ export async function offloadCatalogMedia(catalogData) {
 
 function buildMetaIndex(catalogData) {
   const products = Array.isArray(catalogData?.products) ? catalogData.products : []
+  const deletedSet = new Set(
+    (Array.isArray(catalogData?.deletedProductIds) ? catalogData.deletedProductIds : []).map((x) =>
+      String(x).toUpperCase()
+    )
+  )
   return products
-    .filter((p) => p && (p.code || p.sku || p.id))
+    .filter((p) => {
+      if (!p || !(p.code || p.sku || p.id)) return false
+      const pId = String(p.id || '').toUpperCase()
+      const pCode = String(p.code || '').toUpperCase()
+      const pSku = String(p.sku || '').toUpperCase()
+      if (deletedSet.has(pId) || (pCode && deletedSet.has(pCode)) || (pSku && deletedSet.has(pSku))) {
+        return false
+      }
+      if (p.hidden === true || p.isHidden === true) return false
+      if (p.status && /^(draft|hidden|archived|inactive)$/i.test(String(p.status).trim())) {
+        return false
+      }
+      return true
+    })
     .map((p) => {
       const firstImg = (Array.isArray(p.images) && p.images[0]) || p.image || ''
       const cleanImg = typeof firstImg === 'string' && firstImg.startsWith('data:image/') ? '__data__' : firstImg
