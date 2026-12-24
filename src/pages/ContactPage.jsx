@@ -22,7 +22,7 @@ export default function ContactPage() {
   const navigate = useNavigate()
   const activeLocale = getLocaleFromPath(location.pathname)
   const countryInfo = activeLocale?.country ? getCountrySeo(activeLocale.country) : null
-  const canonicalPath = localizedPath(activeLocale, '/contact')
+  const canonicalPath = '/contact'
 
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' })
   const [fieldErrors, setFieldErrors] = useState({})
@@ -102,6 +102,7 @@ export default function ContactPage() {
             : PAGE_SEO.contact.description
         }
         path={canonicalPath}
+        includeAlternates={false}
       />
       <PageHeader title="Contact Us" subtitle="Reach out for orders, custom quotes, or any questions." breadcrumb="Home / Contact" />
       {countryInfo && <CountryBanner countryCode={activeLocale.country} />}

@@ -1,14 +1,14 @@
 import { Link, useLocation } from 'react-router-dom'
 import { shopCategories, INSTAGRAM_URL } from '../data/products'
 import { STORE_EMAIL, STORE_LOCATION } from '../data/site'
-import { LOCALES, getLocaleFromPath, localizedPath } from '../config/locales'
+import { LOCALES, getLocaleFromPath, isRegionalHubPath, localizedPath } from '../config/locales'
 import BrandWordmark from './BrandWordmark'
 
 export default function Footer() {
   const location = useLocation()
   const currentPath = location.pathname || '/'
   const activeLocale = getLocaleFromPath(currentPath)
-  const linkTo = (p) => localizedPath(activeLocale, p)
+  const linkTo = (p) => (isRegionalHubPath(p) ? localizedPath(activeLocale, p) : p)
   return (
     <footer className="bg-paperstory-maroon-deep pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-paperstory-cream sm:pb-0">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
@@ -188,7 +188,7 @@ export default function Footer() {
                 {LOCALES.map((loc) => (
                   <Link
                     key={loc.code}
-                    to={localizedPath(loc, currentPath.startsWith('/product/') ? '/' : currentPath)}
+                    to={localizedPath(loc, isRegionalHubPath(currentPath) ? currentPath : '/')}
                     className="hover:text-paperstory-cream hover:underline transition"
                     title={`The Paper Story - ${loc.label}`}
                   >

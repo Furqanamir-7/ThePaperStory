@@ -2,10 +2,11 @@ import { writeFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { getAllSitemapPaths, products, shopCategories } from '../src/data/products.js'
-import { alternatesFor, LOCALES, localeUrl } from '../src/config/locales.js'
+import { alternatesFor, LOCALES, REGIONAL_HUB_BASE_PATHS, localeUrl } from '../src/config/locales.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const SITE_URL = 'https://www.thepaperstory.store'
+const BUILD_DATE = new Date().toISOString().slice(0, 10)
 
 const xmlEscape = (str = '') =>
   String(str)
@@ -61,27 +62,20 @@ const priorityForPath = (path) => {
   if (path === '/') return '1.0'
   if (LOCALES.some((l) => l.prefix && path === l.prefix)) return '0.95'
   if (path === '/shop' || path.endsWith('/shop')) return '0.9'
+  if (path === '/shop/wedding-invitations' || path.endsWith('/shop/wedding-invitations')) return '0.9'
   if (path === '/shipping' || path.endsWith('/shipping')) return '0.85'
   if (path.startsWith('/shop/') && path.split('/').length === 3) return '0.85'
+  if (path.startsWith('/product/')) return '0.8'
+  if (path === '/privacy-policy' || path === '/terms') return '0.3'
   if (path.includes('/shop/')) return '0.8'
   return '0.75'
 }
-
-// Regional hub base paths get full reciprocal hreflang alternates AND dedicated <url> entries
-const regionalBasePaths = new Set([
-  '/',
-  '/about',
-  '/contact',
-  '/shop',
-  '/shipping',
-  ...shopCategories.map((c) => `/shop/${c.slug}`),
-])
 
 const basePaths = getAllSitemapPaths().sort((a, b) => a.localeCompare(b))
 const entryMap = new Map()
 
 for (const basePath of basePaths) {
-  const isHub = regionalBasePaths.has(basePath)
+  const isHub = REGIONAL_HUB_BASE_PATHS.has(basePath)
   entryMap.set(basePath, { loc: `${SITE_URL}${basePath}`, basePath, isHub })
 
   if (isHub) {
@@ -124,6 +118,7 @@ const urls = entries
 
     return `  <url>
     <loc>${xmlEscape(loc)}</loc>
+    <lastmod>${BUILD_DATE}</lastmod>
 ${alternateTags}${imageTags}    <changefreq>weekly</changefreq>
     <priority>${priorityForPath(relPath)}</priority>
   </url>`

@@ -1892,13 +1892,22 @@ export function getAllSitemapPaths() {
   const paths = new Set(['/', '/about', '/contact', '/shop', '/shipping', '/privacy-policy', '/terms'])
 
   for (const cat of shopCategories) {
-    paths.add(`/shop/${cat.slug}`)
+    const catCount = getProductsByCategory(cat.slug, null, null, products).length
+    if (catCount > 0) {
+      paths.add(`/shop/${cat.slug}`)
+    }
 
     for (const sub of cat.subcategories || []) {
-      paths.add(`/shop/${cat.slug}/${sub.slug}`)
+      const subCount = getProductsByCategory(cat.slug, sub.slug, null, products).length
+      if (subCount > 0 || sub.slug === 'website-invitation') {
+        paths.add(`/shop/${cat.slug}/${sub.slug}`)
+      }
 
       for (const type of sub.types || []) {
-        paths.add(`/shop/${cat.slug}/${sub.slug}/${type.slug}`)
+        const typeCount = getProductsByCategory(cat.slug, sub.slug, type.slug, products).length
+        if (typeCount > 0) {
+          paths.add(`/shop/${cat.slug}/${sub.slug}/${type.slug}`)
+        }
       }
     }
   }

@@ -1,7 +1,7 @@
 import { useLocation } from 'react-router-dom'
 import PillsBar from './PillsBar'
 import { shopCategories } from '../data/products'
-import { getLocaleFromPath, localizedPath } from '../config/locales'
+import { getLocaleFromPath, isRegionalHubPath, localizedPath } from '../config/locales'
 
 const PRODUCTS_HASH = '#shop-products'
 
@@ -15,12 +15,16 @@ export default function CategoryFilterPills({ activeSlug = null }) {
       to: localizedPath(activeLocale, '/shop'),
       active: activeSlug === null,
     },
-    ...shopCategories.map((cat) => ({
-      key: cat.id,
-      label: cat.shortLabel,
-      to: `${localizedPath(activeLocale, `/shop/${cat.slug}`)}${PRODUCTS_HASH}`,
-      active: activeSlug === cat.slug,
-    })),
+    ...shopCategories.map((cat) => {
+      const catPath = `/shop/${cat.slug}`
+      const target = isRegionalHubPath(catPath) ? localizedPath(activeLocale, catPath) : catPath
+      return {
+        key: cat.id,
+        label: cat.shortLabel,
+        to: `${target}${PRODUCTS_HASH}`,
+        active: activeSlug === cat.slug,
+      }
+    }),
   ]
 
   return <PillsBar items={items} ariaLabel="Filter by category" />

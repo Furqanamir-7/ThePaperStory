@@ -11,7 +11,7 @@ import WebsiteInviteSlider from '../components/WebsiteInviteSlider'
 import WeddingPricingBanner from '../components/WeddingPricingBanner'
 import Seo from '../components/Seo'
 import { useStoreCatalog } from '../admin/AdminDataContext'
-import { getLocaleFromPath, localizedPath } from '../config/locales'
+import { getLocaleFromPath, isRegionalHubPath, localizedPath } from '../config/locales'
 import { useRegionLocation } from '../context/LocationContext'
 import {
   getCategoryBySlug,
@@ -147,7 +147,8 @@ export default function ShopCategoryPage() {
   const gridTitle = occasion ? occasion.label : sub ? sub.label : cat.label
   const gridSubtitle = sub?.tagline || cat.description || null
   const basePath = shopPath(normalizedCategory, normalizedSub, type || null)
-  const pagePath = localizedPath(activeLocale, basePath)
+  const isHub = !sub && !occasion && isRegionalHubPath(basePath)
+  const pagePath = isHub ? localizedPath(activeLocale, basePath) : basePath
   const seo = categorySeo(cat, sub, occasion, activeLocale?.country)
   const breadcrumbItems = [
     { name: 'Home', path: localizedPath(activeLocale, '/') },
@@ -185,8 +186,9 @@ export default function ShopCategoryPage() {
       : []),
   ]
 
-  // Only emit cross-country hreflang alternates for main category hubs (which are included in sitemap)
-  const isCategoryHub = !sub && !occasion
+  // Only emit cross-country hreflang alternates for main regional hubs in sitemap
+  const isCategoryHub = isHub
+  const isEmptyCategory = !isWebsiteInvitation && categoryProducts.length === 0
 
   return (
     <>
@@ -195,6 +197,7 @@ export default function ShopCategoryPage() {
         description={seo.description}
         path={pagePath}
         jsonLd={structuredData}
+        noindex={isEmptyCategory}
         includeAlternates={isCategoryHub}
       />
       <PageHeader
@@ -249,7 +252,7 @@ export default function ShopCategoryPage() {
               <Link to={localizedPath(activeLocale, '/shop/wedding-invitations')} className="rounded-full bg-paperstory-wash px-3 py-1 font-medium text-paperstory-maroon hover:bg-paperstory-maroon hover:text-white transition">Wedding Cards</Link>
               <Link to={localizedPath(activeLocale, '/shop/nikkahnama')} className="rounded-full bg-paperstory-wash px-3 py-1 font-medium text-paperstory-maroon hover:bg-paperstory-maroon hover:text-white transition">Nikkahnama</Link>
               <Link to={localizedPath(activeLocale, '/shop/digital-invitations')} className="rounded-full bg-paperstory-wash px-3 py-1 font-medium text-paperstory-maroon hover:bg-paperstory-maroon hover:text-white transition">Digital E-Invites</Link>
-              <Link to={localizedPath(activeLocale, '/shop/accessories-add-ons')} className="rounded-full bg-paperstory-wash px-3 py-1 font-medium text-paperstory-maroon hover:bg-paperstory-maroon hover:text-white transition">Wax Seals &amp; Ribbons</Link>
+              <Link to="/shop/accessories-add-ons" className="rounded-full bg-paperstory-wash px-3 py-1 font-medium text-paperstory-maroon hover:bg-paperstory-maroon hover:text-white transition">Wax Seals &amp; Ribbons</Link>
               <Link to={localizedPath(activeLocale, '/shop/favours')} className="rounded-full bg-paperstory-wash px-3 py-1 font-medium text-paperstory-maroon hover:bg-paperstory-maroon hover:text-white transition">Wedding Favours</Link>
               <Link to={localizedPath(activeLocale, '/shipping')} className="rounded-full bg-paperstory-wash px-3 py-1 font-medium text-paperstory-maroon hover:bg-paperstory-maroon hover:text-white transition">Worldwide Delivery Guide</Link>
             </div>

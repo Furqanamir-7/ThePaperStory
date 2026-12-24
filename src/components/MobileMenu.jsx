@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import BrandWordmark from './BrandWordmark'
 import { shopCategories, products } from '../data/products'
 import { useStoreCatalog } from '../admin/AdminDataContext'
-import { getLocaleFromPath, localizedPath } from '../config/locales'
+import { getLocaleFromPath, isRegionalHubPath, localizedPath } from '../config/locales'
 import { useRegionLocation } from '../context/LocationContext'
 
 const mainLinks = [
@@ -20,7 +20,7 @@ export default function MobileMenu({ open, onClose, itemCount = 0 }) {
   const location = useLocation()
   const activeLocale = getLocaleFromPath(location.pathname)
   const { detectedLocale } = useRegionLocation()
-  const linkTo = (p) => localizedPath(activeLocale, p)
+  const linkTo = (p) => (isRegionalHubPath(p) ? localizedPath(activeLocale, p) : p)
   const { products: activeProducts } = useStoreCatalog()
   const [active, setActive] = useState(false)
   const [mounted, setMounted] = useState(false)

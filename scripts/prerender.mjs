@@ -171,8 +171,8 @@ async function main() {
           html = `<!doctype html>\n${html}`
         }
 
-        const decodedPath = decodeURIComponent(routePath).replace(/^\/+/, '')
-        const outFile = decodedPath ? join(DIST_DIR, decodedPath, 'index.html') : join(DIST_DIR, 'index.html')
+        const decodedPath = decodeURIComponent(routePath).replace(/^\/+|\/+$/g, '')
+        const outFile = decodedPath ? join(DIST_DIR, `${decodedPath}.html`) : join(DIST_DIR, 'index.html')
         mkdirSync(dirname(outFile), { recursive: true })
         writeFileSync(outFile, html, 'utf8')
         completed++

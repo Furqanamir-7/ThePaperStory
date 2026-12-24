@@ -79,9 +79,21 @@ async function fetchProductMeta(env, rawCode) {
 
 export async function onRequest(context) {
   const { request, next, env } = context
+  const url = new URL(request.url)
+
+  // Consolidate apex domain (thepaperstory.store) onto canonical www.thepaperstory.store
+  if (
+    url.hostname === 'thepaperstory.store' &&
+    (request.method === 'GET' || request.method === 'HEAD') &&
+    !url.pathname.startsWith('/api/')
+  ) {
+    const target = new URL(url.href)
+    target.hostname = 'www.thepaperstory.store'
+    return Response.redirect(target.toString(), 301)
+  }
+
   if (request.method !== 'GET') return next()
 
-  const url = new URL(request.url)
   const match = url.pathname.match(PRODUCT_PATH_RE)
   const queryCode = url.searchParams.get('code') || url.searchParams.get('item') || url.searchParams.get('design')
   if (!match && !queryCode) return next()

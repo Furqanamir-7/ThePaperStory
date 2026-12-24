@@ -35,7 +35,7 @@ export default function ProductCard({ product }) {
   const isExternal = Boolean(product.externalUrl)
   const productHref = isExternal
     ? product.externalUrl
-    : localizedPath(activeLocale, `/product/${encodeURIComponent(code)}`)
+    : `/product/${encodeURIComponent(code)}`
   const displayPrice = product.showPrice && product.price
     ? formatDisplayPrice(product.price, activeLocale)
     : null

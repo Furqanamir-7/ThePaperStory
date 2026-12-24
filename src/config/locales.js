@@ -1,5 +1,18 @@
 export const SITE_URL = 'https://www.thepaperstory.store'
 
+/** Base routes that genuinely serve distinct country-localized hubs and appear in sitemap.xml with hreflang */
+export const REGIONAL_HUB_BASE_PATHS = new Set([
+  '/',
+  '/shop',
+  '/shipping',
+  '/shop/wedding-invitations',
+  '/shop/digital-invitations',
+  '/shop/nikkahnama',
+  '/shop/favours',
+  '/shop/gifting-envelopes-tags',
+  '/shop/ramadan-eid-gifts',
+])
+
 export const LOCALES = [
   {
     code: 'en',
@@ -163,6 +176,11 @@ export function localeUrl(locale, path = '/') {
     return prefix ? `${SITE_URL}${prefix}` : `${SITE_URL}/`
   }
   return `${SITE_URL}${prefix}${basePath}`
+}
+
+/** Check if a path belongs to the localized international hub set. */
+export function isRegionalHubPath(path = '/') {
+  return REGIONAL_HUB_BASE_PATHS.has(stripLocalePrefix(path))
 }
 
 /** hreflang map for one page: every locale with a valid ISO hreflang plus x-default. */

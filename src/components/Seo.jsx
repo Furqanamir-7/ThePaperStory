@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { DEFAULT_OG_IMAGE, absoluteImageUrl, absoluteUrl } from '../utils/seo'
-import { alternatesFor, getLocaleFromPath, ogLocaleFor } from '../config/locales'
+import { alternatesFor, getLocaleFromPath, isRegionalHubPath, ogLocaleFor } from '../config/locales'
 
 const DEFAULT_KEYWORDS =
   'custom wedding invitations, wedding cards Pakistan, luxury Nikkahnama certificate, digital wedding invites WhatsApp, custom wax seals, wedding favours, bespoke packaging, Pakistani wedding cards UK USA UAE, Urdu calligraphy wedding cards'
@@ -76,7 +76,7 @@ export default function Seo({
     // Replace existing hreflang alternate tags cleanly so stale alternates never persist across routes
     document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove())
 
-    if (includeAlternates && !noindex) {
+    if (includeAlternates && !noindex && isRegionalHubPath(path)) {
       try {
         const alternates = alternatesFor(path)
         Object.entries(alternates).forEach(([lang, href]) => {

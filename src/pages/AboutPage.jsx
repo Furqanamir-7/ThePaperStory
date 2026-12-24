@@ -85,7 +85,7 @@ export default function AboutPage() {
   const location = useLocation()
   const activeLocale = getLocaleFromPath(location.pathname)
   const countryInfo = activeLocale?.country ? getCountrySeo(activeLocale.country) : null
-  const canonicalPath = localizedPath(activeLocale, '/about')
+  const canonicalPath = '/about'
 
   return (
     <>
@@ -93,6 +93,7 @@ export default function AboutPage() {
         title={countryInfo ? `About The Paper Story — Delivering to ${countryInfo.name}` : PAGE_SEO.about.title}
         description={countryInfo ? `${PAGE_SEO.about.description} ${countryInfo.transitTime}.` : PAGE_SEO.about.description}
         path={canonicalPath}
+        includeAlternates={false}
       />
       <PageHeader
         title="Our Story"
