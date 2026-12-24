@@ -1,11 +1,9 @@
 import { useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import MobileMenu from './MobileMenu'
 import BrandWordmark from './BrandWordmark'
-import { LOCALES, getLocaleFromPath, localizedPath } from '../config/locales'
-import { getLocaleFromPath, isRegionalHubPath, localizedPath } from '../config/locales'
+import { LOCALES, getLocaleFromPath, isRegionalHubPath, localizedPath } from '../config/locales'
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)

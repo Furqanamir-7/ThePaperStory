@@ -183,13 +183,20 @@ export function isRegionalHubPath(path = '/') {
   return REGIONAL_HUB_BASE_PATHS.has(stripLocalePrefix(path))
 }
 
-/** hreflang map for one page: every locale with a valid ISO hreflang plus x-default. */
+const EU_HREFLANG_CODES = ['IE', 'DE', 'FR', 'NL', 'BE', 'AT', 'IT', 'ES']
+
+/** hreflang map for one page: every locale with a valid ISO hreflang (including EU countries -> /en-eu) plus x-default. */
 export function alternatesFor(path = '/') {
   const basePath = stripLocalePrefix(path)
   const map = {}
   for (const l of LOCALES) {
     if (l.hreflang) {
       map[l.hreflang] = localeUrl(l, basePath)
+    } else if (l.code === 'en-eu') {
+      const euHref = localeUrl(l, basePath)
+      for (const cc of EU_HREFLANG_CODES) {
+        map[`en-${cc}`] = euHref
+      }
     }
   }
   map['x-default'] = localeUrl(DEFAULT_LOCALE, basePath)

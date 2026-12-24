@@ -6,7 +6,6 @@ import { alternatesFor, LOCALES, REGIONAL_HUB_BASE_PATHS, localeUrl } from '../s
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const SITE_URL = 'https://www.thepaperstory.store'
-const BUILD_DATE = new Date().toISOString().slice(0, 10)
 
 const xmlEscape = (str = '') =>
   String(str)
@@ -39,10 +38,7 @@ for (const p of products) {
   if (imgs.length) {
     imagesByPath.set(
       pPath,
-      imgs.map((loc, idx) => ({
-        loc,
-        title: `${p.name} — ${p.category || 'Bespoke Stationery'}${imgs.length > 1 ? ` (${idx + 1})` : ''} | The Paper Story`,
-      }))
+      imgs.map((loc) => ({ loc }))
     )
   }
 }
@@ -51,24 +47,9 @@ for (const c of shopCategories) {
   if (c.image && isImageFile(c.image)) {
     const abs = toAbsImage(c.image)
     if (abs) {
-      imagesByPath.set(`/shop/${c.slug}`, [
-        { loc: abs, title: `${c.label} — Custom Collection | The Paper Story` },
-      ])
+      imagesByPath.set(`/shop/${c.slug}`, [{ loc: abs }])
     }
   }
-}
-
-const priorityForPath = (path) => {
-  if (path === '/') return '1.0'
-  if (LOCALES.some((l) => l.prefix && path === l.prefix)) return '0.95'
-  if (path === '/shop' || path.endsWith('/shop')) return '0.9'
-  if (path === '/shop/wedding-invitations' || path.endsWith('/shop/wedding-invitations')) return '0.9'
-  if (path === '/shipping' || path.endsWith('/shipping')) return '0.85'
-  if (path.startsWith('/shop/') && path.split('/').length === 3) return '0.85'
-  if (path.startsWith('/product/')) return '0.8'
-  if (path === '/privacy-policy' || path === '/terms') return '0.3'
-  if (path.includes('/shop/')) return '0.8'
-  return '0.75'
 }
 
 const basePaths = getAllSitemapPaths().sort((a, b) => a.localeCompare(b))
@@ -110,7 +91,6 @@ const urls = entries
           .map(
             (img) => `    <image:image>
       <image:loc>${xmlEscape(img.loc)}</image:loc>
-      <image:title>${xmlEscape(img.title)}</image:title>
     </image:image>`
           )
           .join('\n') + '\n'
@@ -118,10 +98,7 @@ const urls = entries
 
     return `  <url>
     <loc>${xmlEscape(loc)}</loc>
-    <lastmod>${BUILD_DATE}</lastmod>
-${alternateTags}${imageTags}    <changefreq>weekly</changefreq>
-    <priority>${priorityForPath(relPath)}</priority>
-  </url>`
+${alternateTags}${imageTags}  </url>`
   })
   .join('\n')
 
