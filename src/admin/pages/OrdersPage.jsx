@@ -1,16 +1,33 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useAdminData } from '../AdminDataContext';
 import { useAdminToast } from '../AdminLayout';
 import InvoiceModal from '../../components/InvoiceModal';
 
 export default function OrdersPage() {
-  const { orders, updateOrderStatus, addOrder, deleteOrder, products = [] } = useAdminData();
+  const {
+    orders,
+    inquiries = [],
+    ordersLoading,
+    ordersError,
+    refreshOrders,
+    updateOrderStatus,
+    addOrder,
+    deleteOrder,
+    updateInquiryStatus,
+    deleteInquiry,
+  } = useAdminData();
   const showToast = useAdminToast();
 
+  const [activeTab, setActiveTab] = useState('orders');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [isInvoiceOpen, setIsInvoiceOpen] = useState(false);
+  const [isSavingOrder, setIsSavingOrder] = useState(false);
+
+  useEffect(() => {
+    refreshOrders?.();
+  }, [refreshOrders]);
 
   // Manual Order Creation Modal State
   const [isAddOrderOpen, setIsAddOrderOpen] = useState(false);
@@ -67,26 +84,31 @@ export default function OrdersPage() {
     setTrackingInput(o.trackingNumber || '');
   };
 
-  const handleStatusUpdate = () => {
+  const handleStatusUpdate = async () => {
     if (!selectedOrder) return;
-    updateOrderStatus(selectedOrder.id, statusInput, {
+    setIsSavingOrder(true);
+    const res = await updateOrderStatus(selectedOrder.id, statusInput, {
       courier: courierInput,
       trackingNumber: trackingInput,
     });
-    setSelectedOrder((prev) => ({
-      ...prev,
-      status: statusInput,
-      courier: courierInput,
-      trackingNumber: trackingInput,
-    }));
-    showToast(`Order status updated to ${statusInput}`);
+    setIsSavingOrder(false);
+    if (res?.success && res.order) {
+      setSelectedOrder(res.order);
+      showToast(`Order status updated to ${statusInput}`);
+    } else {
+      showToast(res?.error || 'Could not update order in Supabase', 'error');
+    }
   };
 
-  const handleDelete = (id, number) => {
+  const handleDelete = async (id, number) => {
     if (window.confirm(`Delete order ${number}?`)) {
-      deleteOrder(id);
-      setSelectedOrder(null);
-      showToast('Order removed');
+      const res = await deleteOrder(id);
+      if (res?.success) {
+        setSelectedOrder(null);
+        showToast('Order removed');
+      } else {
+        showToast(res?.error || 'Could not delete order', 'error');
+      }
     }
   };
 
@@ -228,14 +250,14 @@ export default function OrdersPage() {
     });
   };
 
-  const handleCreateOrderSubmit = (e) => {
+  const handleCreateOrderSubmit = async (e) => {
     e.preventDefault();
     if (!newOrder.customerName.trim()) {
       alert('Please enter a customer name.');
       return;
     }
-    if (!newOrder.phone.trim()) {
-      alert('Please enter a customer phone or WhatsApp number.');
+    if (newOrder.phone.trim().length < 5) {
+      alert('Please enter a valid customer phone or WhatsApp number (at least 5 characters).');
       return;
     }
 
@@ -259,11 +281,17 @@ export default function OrdersPage() {
       createdAt: new Date().toISOString(),
     };
 
-    const createdOrder = addOrder(finalOrder);
+    setIsSavingOrder(true);
+    const res = await addOrder(finalOrder);
+    setIsSavingOrder(false);
+    if (!res?.success || !res.order) {
+      alert(res?.error || 'Could not save order to Supabase. Please check your connection and inputs.');
+      return;
+    }
     setIsAddOrderOpen(false);
     setNewOrder(initialNewOrderState());
-    showToast(`Order ${finalOrder.number} created successfully!`);
-    setSelectedOrder(createdOrder || finalOrder);
+    showToast(`Order ${res.order.number} saved to Supabase!`);
+    setSelectedOrder(res.order);
     setIsInvoiceOpen(true);
   };
 
@@ -308,7 +336,15 @@ export default function OrdersPage() {
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            onClick={() => refreshOrders?.()}
+            disabled={ordersLoading}
+            className="admin-btn admin-btn-secondary"
+          >
+            {ordersLoading ? 'Refreshing...' : '↻ Refresh'}
+          </button>
           <button
             onClick={() => {
               setNewOrder(initialNewOrderState());
@@ -324,6 +360,110 @@ export default function OrdersPage() {
           </button>
         </div>
       </div>
+
+      {ordersError && (
+        <div role="alert" style={{ padding: '12px 16px', marginBottom: '16px', borderRadius: '10px', backgroundColor: '#FFEBEE', border: '1px solid #FFCDD2', color: '#B3261E', fontSize: '13px' }}>
+          ⚠️ {ordersError}
+        </div>
+      )}
+
+      {/* Orders vs Inquiries Tab Toggle */}
+      <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
+        <button
+          type="button"
+          onClick={() => setActiveTab('orders')}
+          className={`admin-btn ${activeTab === 'orders' ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
+          style={{ padding: '7px 14px', fontSize: '13px' }}
+        >
+          📦 Orders ({orders.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('inquiries')}
+          className={`admin-btn ${activeTab === 'inquiries' ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
+          style={{ padding: '7px 14px', fontSize: '13px' }}
+        >
+          💬 Inquiries ({inquiries.length})
+        </button>
+      </div>
+
+      {activeTab === 'inquiries' ? (
+        <div className="admin-card" style={{ padding: 0, overflow: 'hidden', marginBottom: '20px' }}>
+          <div className="admin-table-container">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Inquiry #</th>
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th>Product / Details</th>
+                  <th>Status</th>
+                  <th style={{ textAlign: 'right' }}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {inquiries.length === 0 ? (
+                  <tr>
+                    <td colSpan="6" style={{ textAlign: 'center', padding: '32px', color: 'var(--admin-muted)' }}>
+                      No customer inquiries recorded in Supabase yet.
+                    </td>
+                  </tr>
+                ) : (
+                  inquiries.map((inq) => (
+                    <tr key={inq.id}>
+                      <td style={{ fontWeight: '700', color: 'var(--admin-brand)' }}>{inq.inquiry_number}</td>
+                      <td style={{ fontSize: '12px', color: 'var(--admin-muted)' }}>
+                        {inq.created_at ? new Date(inq.created_at).toLocaleDateString() : '-'}
+                      </td>
+                      <td>
+                        <div style={{ fontWeight: '600' }}>{inq.customer_name}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--admin-muted)' }}>{inq.customer_phone}</div>
+                        {inq.customer_email && <div style={{ fontSize: '11px', color: 'var(--admin-muted)' }}>{inq.customer_email}</div>}
+                      </td>
+                      <td style={{ maxWidth: '300px' }}>
+                        <div style={{ fontWeight: '600', fontSize: '13px' }}>{inq.product_name || inq.product_category || 'General Inquiry'}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--admin-muted)', whiteSpace: 'pre-wrap' }}>{inq.details || '-'}</div>
+                      </td>
+                      <td>
+                        <select
+                          className="admin-select"
+                          style={{ padding: '4px 8px', fontSize: '12px' }}
+                          value={inq.inquiry_status || 'new'}
+                          onChange={async (e) => {
+                            const res = await updateInquiryStatus?.(inq.id, e.target.value);
+                            if (res?.success) showToast('Inquiry status updated');
+                          }}
+                        >
+                          <option value="new">New</option>
+                          <option value="contacted">Contacted</option>
+                          <option value="quoted">Quoted</option>
+                          <option value="closed">Closed</option>
+                        </select>
+                      </td>
+                      <td style={{ textAlign: 'right' }}>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (window.confirm(`Delete inquiry ${inq.inquiry_number}?`)) {
+                              const res = await deleteInquiry?.(inq.id);
+                              if (res?.success) showToast('Inquiry removed');
+                            }
+                          }}
+                          className="admin-btn admin-btn-danger"
+                          style={{ padding: '5px 10px', fontSize: '12px' }}
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : (
+        <>
 
       {/* Filter / Search Bar */}
       <div className="admin-card" style={{ padding: '16px 20px', marginBottom: '20px' }}>
@@ -517,6 +657,8 @@ export default function OrdersPage() {
           </div>
         </div>
       </div>
+        </>
+      )}
 
       {/* Manual Order Creation Modal */}
       {isAddOrderOpen && (

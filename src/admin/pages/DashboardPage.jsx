@@ -141,27 +141,32 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Orders by Status Donut */}
+        {/* Orders by Status */}
         <div className="admin-card">
           <h3 style={{ margin: '0 0 16px', fontSize: '16px', fontWeight: '700' }}>Orders by Status</h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '16px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="admin-badge admin-badge-warning">Processing</span>
-              <span style={{ fontWeight: '700', fontSize: '14px' }}>1 order</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="admin-badge admin-badge-brand">Confirmed</span>
-              <span style={{ fontWeight: '700', fontSize: '14px' }}>1 order</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="admin-badge admin-badge-success">Delivered</span>
-              <span style={{ fontWeight: '700', fontSize: '14px' }}>14 orders</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="admin-badge admin-badge-neutral">Completed</span>
-              <span style={{ fontWeight: '700', fontSize: '14px' }}>22 orders</span>
-            </div>
-          </div>
+          {(() => {
+            const countBy = (st) => orders.filter((o) => String(o.status || '').toLowerCase() === st).length;
+            return (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '16px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span className="admin-badge admin-badge-brand">Pending</span>
+                  <span style={{ fontWeight: '700', fontSize: '14px' }}>{countBy('pending')} orders</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span className="admin-badge admin-badge-warning">Processing</span>
+                  <span style={{ fontWeight: '700', fontSize: '14px' }}>{countBy('processing')} orders</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span className="admin-badge admin-badge-brand">Confirmed</span>
+                  <span style={{ fontWeight: '700', fontSize: '14px' }}>{countBy('confirmed')} orders</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span className="admin-badge admin-badge-success">Delivered</span>
+                  <span style={{ fontWeight: '700', fontSize: '14px' }}>{countBy('delivered')} orders</span>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </div>
 

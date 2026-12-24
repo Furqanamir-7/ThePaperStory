@@ -13,6 +13,50 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   },
 })
 
+const ADMIN_REMEMBER_KEY = 'tps_admin_remember_me'
+
+const adminAuthStorage = {
+  getItem(key) {
+    try {
+      const remembered = typeof window !== 'undefined' && window.localStorage?.getItem(ADMIN_REMEMBER_KEY) === 'true'
+      if (remembered) {
+        return window.localStorage.getItem(key) ?? window.sessionStorage?.getItem(key) ?? null
+      }
+      return window.sessionStorage?.getItem(key) ?? window.localStorage?.getItem(key) ?? null
+    } catch {
+      return null
+    }
+  },
+  setItem(key, value) {
+    try {
+      const remembered = typeof window !== 'undefined' && window.localStorage?.getItem(ADMIN_REMEMBER_KEY) === 'true'
+      if (remembered) {
+        window.localStorage.setItem(key, value)
+        window.sessionStorage?.removeItem(key)
+      } else {
+        window.sessionStorage?.setItem(key, value)
+        window.localStorage.removeItem(key)
+      }
+    } catch { }
+  },
+  removeItem(key) {
+    try {
+      window.localStorage?.removeItem(key)
+      window.sessionStorage?.removeItem(key)
+    } catch { }
+  },
+}
+
+export const supabaseAdmin = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    storageKey: 'tps_sb_admin_auth',
+    storage: adminAuthStorage,
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: false,
+  },
+})
+
 function trimLimit(val, maxLen) {
   const str = String(val ?? '').trim()
   return str.length > maxLen ? str.slice(0, maxLen) : str
@@ -162,7 +206,9 @@ export async function uploadDataUrlMediaToSupabase(dataUrl) {
   try {
     const mediaId = `media_${hashDataUrl(dataUrl)}_${dataUrl.length}`
     const now = new Date().toISOString()
-    const { error } = await supabase
+    const { data: sess } = await supabaseAdmin.auth.getSession()
+    const client = sess?.session ? supabaseAdmin : supabase
+    const { error } = await client
       .from('store_catalog')
       .upsert(
         [
@@ -170,7 +216,7 @@ export async function uploadDataUrlMediaToSupabase(dataUrl) {
             id: mediaId,
             data: { dataUrl },
             updated_at: now,
-            updated_by: 'admin',
+            updated_by: sess?.session?.user?.email || 'admin',
           },
         ],
         { onConflict: 'id' }
@@ -262,36 +308,326 @@ function buildMetaIndex(catalogData) {
     })
 }
 
-/** Sync live store catalog (products, categories, settings) to Supabase */
+/** Sync live store catalog (products, categories, settings) to Supabase as authenticated admin */
 export async function syncCatalogToSupabase(catalogData) {
   try {
-    const cleanCatalog = await offloadCatalogMedia(catalogData)
+    const { data: sessionData } = await supabaseAdmin.auth.getSession()
+    if (!sessionData?.session) {
+      return { success: false, error: 'Admin sign-in required to save changes.' }
+    }
+
+    const cleanCatalogRaw = await offloadCatalogMedia(catalogData)
+    const { orders: _omitOrders, ...cleanCatalog } = cleanCatalogRaw || {}
     const now = new Date().toISOString()
+    const updatedBy = sessionData.session.user?.email || 'admin'
     const payload = {
       id: 'live_store_catalog',
       data: cleanCatalog,
       updated_at: now,
-      updated_by: 'admin',
+      updated_by: updatedBy,
     }
     const metaPayload = {
       id: 'live_store_meta_images',
       data: { updatedAt: now, items: buildMetaIndex(cleanCatalog) },
       updated_at: now,
-      updated_by: 'admin',
+      updated_by: updatedBy,
     }
     // 1. Always upsert tiny (~18 KB) edge meta-image index independently so it succeeds in <100ms
-    await supabase
+    await supabaseAdmin
       .from('store_catalog')
       .upsert([metaPayload], { onConflict: 'id' })
 
-    // 2. Upsert full live_store_catalog (now ~150 KB with zero base64 blobs)
-    const { error } = await supabase
+    // 2. Upsert full live_store_catalog (now ~150 KB with zero base64 blobs and zero customer orders)
+    const { error } = await supabaseAdmin
       .from('store_catalog')
       .upsert([payload], { onConflict: 'id' })
     if (error) {
       console.warn('[Supabase] catalog upsert note:', error.message)
       return { success: false, error: error.message }
     }
+    return { success: true }
+  } catch (err) {
+    return { success: false, error: err.message }
+  }
+}
+
+const ORDER_META_RE = /\n?\[Fulfillment:\s*([^\]]+)\]\s*$/i
+
+function parseOrderNotesMeta(rawNotes = '') {
+  const str = String(rawNotes || '')
+  const match = str.match(ORDER_META_RE)
+  if (!match) return { cleanNotes: str.trim(), meta: {} }
+  const cleanNotes = str.replace(ORDER_META_RE, '').trim()
+  const meta = {}
+  match[1].split('|').forEach((part) => {
+    const idx = part.indexOf('=')
+    if (idx === -1) return
+    const k = part.slice(0, idx).trim().toLowerCase()
+    const v = part.slice(idx + 1).trim()
+    if (v) meta[k] = v
+  })
+  return { cleanNotes, meta }
+}
+
+function formatOrderNotesWithMeta(cleanNotes = '', { courier = '', trackingNumber = '', discount = '' } = {}) {
+  const base = String(cleanNotes || '').replace(ORDER_META_RE, '').trim()
+  const parts = []
+  if (courier && String(courier).trim()) parts.push(`courier=${String(courier).trim()}`)
+  if (trackingNumber && String(trackingNumber).trim()) parts.push(`tracking=${String(trackingNumber).trim()}`)
+  if (discount && String(discount).trim()) parts.push(`discount=${String(discount).trim()}`)
+  const block = parts.length ? `[Fulfillment: ${parts.join(' | ')}]` : ''
+  return trimLimit([base, block].filter(Boolean).join('\n'), 5000)
+}
+
+function normalizeAdminOrderStatus(rawStatus) {
+  const s = String(rawStatus || '').trim().toLowerCase()
+  if (!s || s === 'new' || s === 'pending') return 'Pending'
+  if (s === 'confirmed') return 'Confirmed'
+  if (s === 'processing') return 'Processing'
+  if (s === 'shipped') return 'Shipped'
+  if (s === 'delivered') return 'Delivered'
+  if (s === 'cancelled' || s === 'canceled') return 'Cancelled'
+  return rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1)
+}
+
+function formatPaymentLabel(rawMethod) {
+  const m = String(rawMethod || '').trim().toLowerCase()
+  if (!m || m === 'cod') return 'Cash on Delivery'
+  if (m === 'advance') return 'Advance / Bank Transfer'
+  return rawMethod
+}
+
+function formatPkrAmount(val) {
+  if (val == null || val === '') return ''
+  const n = toNumeric(val, null)
+  if (n == null) return String(val)
+  return `PKR ${Number(n).toLocaleString()}`
+}
+
+export function mapDbOrderRowToAdmin(row) {
+  const { cleanNotes, meta } = parseOrderNotesMeta(row.notes)
+  const rawAddr = String(row.delivery_address || '').trim()
+  const city = String(row.city || '').trim()
+  const fullAddr =
+    rawAddr && city && !rawAddr.toLowerCase().includes(city.toLowerCase())
+      ? `${rawAddr}, ${city}`
+      : rawAddr || city
+
+  const items = Array.isArray(row.items)
+    ? row.items.map((it) => ({
+      ...it,
+      productName: it.productName || it.name || 'Bespoke Order',
+      quantity: Number(it.quantity) || 1,
+      lineTotal: it.lineTotal || (it.unitPrice != null ? formatPkrAmount(it.unitPrice) : ''),
+    }))
+    : []
+
+  return {
+    id: row.id,
+    number: row.order_number,
+    customerName: row.customer_name || 'Customer',
+    email: row.customer_email || '',
+    phone: row.customer_phone || '',
+    city,
+    deliveryAddress: rawAddr,
+    shippingAddress: fullAddr,
+    notes: cleanNotes,
+    courier: meta.courier || '',
+    trackingNumber: meta.tracking || '',
+    discount: meta.discount || '',
+    items,
+    subtotal: row.subtotal != null ? formatPkrAmount(row.subtotal) : '',
+    deliveryCharges: Number(row.shipping_fee) > 0 ? formatPkrAmount(row.shipping_fee) : '',
+    delivery: Number(row.shipping_fee) > 0 ? formatPkrAmount(row.shipping_fee) : '',
+    total: formatPkrAmount(row.total_amount ?? 0) || 'PKR 0',
+    paymentMethod: formatPaymentLabel(row.payment_method),
+    paymentStatus: row.payment_status || 'pending',
+    status: normalizeAdminOrderStatus(row.order_status),
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  }
+}
+
+export async function fetchOrdersFromSupabaseAdmin() {
+  try {
+    const { data: sess } = await supabaseAdmin.auth.getSession()
+    if (!sess?.session) return { success: false, error: 'Not authenticated' }
+    const { data, error } = await supabaseAdmin
+      .from('orders')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(500)
+    if (error) {
+      return { success: false, error: error.message }
+    }
+    return {
+      success: true,
+      orders: Array.isArray(data) ? data.map(mapDbOrderRowToAdmin) : [],
+    }
+  } catch (err) {
+    return { success: false, error: err.message }
+  }
+}
+
+export async function createOrderInSupabaseAdmin(order) {
+  try {
+    const items = Array.isArray(order.items) ? order.items : []
+    const fullNotes = formatOrderNotesWithMeta(order.notes || '', {
+      courier: order.courier || '',
+      trackingNumber: order.trackingNumber || '',
+      discount: order.discount || '',
+    })
+
+    const record = {
+      order_number: trimLimit(order.number || order.orderNumber || `TPS-${Date.now().toString().slice(-6)}`, 64),
+      customer_name: trimLimit(order.customerName || order.name, 160),
+      customer_email: trimLimit(order.email || '', 254),
+      customer_phone: trimLimit(order.phone || 'Not provided', 40),
+      city: trimLimit(order.city || '', 120),
+      delivery_address: trimLimit(order.shippingAddress || order.deliveryAddress || order.address || '', 1000),
+      notes: fullNotes,
+      items,
+      subtotal: toNumeric(order.subtotal, null),
+      shipping_fee: toNumeric(order.deliveryCharges ?? order.delivery ?? order.shippingFee, 0) ?? 0,
+      total_amount: toNumeric(order.total ?? order.totalAmount, 0) ?? 0,
+      payment_method: trimLimit(order.paymentMethod || 'cod', 60),
+    }
+
+    const { data, error } = await supabaseAdmin
+      .from('orders')
+      .insert([record])
+      .select('*')
+      .single()
+
+    if (error) {
+      return { success: false, error: error.message }
+    }
+
+    const targetStatus = order.status ? String(order.status).trim().toLowerCase() : 'new'
+    const targetPayStatus = order.paymentStatus ? String(order.paymentStatus).trim() : 'pending'
+
+    // reset_public_order trigger sets payment_status='pending' and order_status='new' on INSERT,
+    // so immediately apply chosen admin statuses via UPDATE when specified.
+    if (data?.id && (targetStatus !== 'new' || targetPayStatus !== 'pending')) {
+      const { data: updated, error: updErr } = await supabaseAdmin
+        .from('orders')
+        .update({
+          order_status: targetStatus,
+          payment_status: targetPayStatus,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', data.id)
+        .select('*')
+        .single()
+      if (!updErr && updated) {
+        return { success: true, order: mapDbOrderRowToAdmin(updated) }
+      }
+    }
+
+    return { success: true, order: mapDbOrderRowToAdmin(data) }
+  } catch (err) {
+    return { success: false, error: err.message }
+  }
+}
+
+export async function updateOrderInSupabaseAdmin(id, updates = {}) {
+  try {
+    const { data: existing, error: fetchErr } = await supabaseAdmin
+      .from('orders')
+      .select('notes')
+      .eq('id', id)
+      .single()
+
+    if (fetchErr) {
+      return { success: false, error: fetchErr.message }
+    }
+
+    const { cleanNotes, meta } = parseOrderNotesMeta(existing?.notes || '')
+    const nextNotes = formatOrderNotesWithMeta(
+      updates.notes !== undefined ? updates.notes : cleanNotes,
+      {
+        courier: updates.courier !== undefined ? updates.courier : meta.courier || '',
+        trackingNumber: updates.trackingNumber !== undefined ? updates.trackingNumber : meta.tracking || '',
+        discount: updates.discount !== undefined ? updates.discount : meta.discount || '',
+      }
+    )
+
+    const patch = {
+      notes: nextNotes,
+      updated_at: new Date().toISOString(),
+    }
+    if (updates.status !== undefined) {
+      patch.order_status = trimLimit(String(updates.status).toLowerCase(), 40)
+    }
+    if (updates.paymentStatus !== undefined) {
+      patch.payment_status = trimLimit(updates.paymentStatus, 40)
+    }
+
+    const { data, error } = await supabaseAdmin
+      .from('orders')
+      .update(patch)
+      .eq('id', id)
+      .select('*')
+      .single()
+
+    if (error) {
+      return { success: false, error: error.message }
+    }
+    return { success: true, order: mapDbOrderRowToAdmin(data) }
+  } catch (err) {
+    return { success: false, error: err.message }
+  }
+}
+
+export async function deleteOrderInSupabaseAdmin(id) {
+  try {
+    const { error } = await supabaseAdmin.from('orders').delete().eq('id', id)
+    if (error) {
+      return { success: false, error: error.message }
+    }
+    return { success: true }
+  } catch (err) {
+    return { success: false, error: err.message }
+  }
+}
+
+export async function fetchInquiriesFromSupabaseAdmin() {
+  try {
+    const { data: sess } = await supabaseAdmin.auth.getSession()
+    if (!sess?.session) return { success: false, error: 'Not authenticated' }
+    const { data, error } = await supabaseAdmin
+      .from('inquiries')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(300)
+    if (error) {
+      return { success: false, error: error.message }
+    }
+    return { success: true, inquiries: Array.isArray(data) ? data : [] }
+  } catch (err) {
+    return { success: false, error: err.message }
+  }
+}
+
+export async function updateInquiryStatusInSupabaseAdmin(id, inquiry_status) {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('inquiries')
+      .update({ inquiry_status, updated_at: new Date().toISOString() })
+      .eq('id', id)
+      .select('*')
+      .single()
+    if (error) return { success: false, error: error.message }
+    return { success: true, inquiry: data }
+  } catch (err) {
+    return { success: false, error: err.message }
+  }
+}
+
+export async function deleteInquiryInSupabaseAdmin(id) {
+  try {
+    const { error } = await supabaseAdmin.from('inquiries').delete().eq('id', id)
+    if (error) return { success: false, error: error.message }
     return { success: true }
   } catch (err) {
     return { success: false, error: err.message }

@@ -1,21 +1,25 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAdminAuth } from '../AdminAuthGuard';
-import { useAdminData } from '../AdminDataContext';
+import { useAdminAuth, ADMIN_PROFILES } from '../AdminAuthGuard';
 import '../admin.css';
 
 export default function LoginPage() {
-  const [username, setUsername] = useState(() => {
-    return localStorage.getItem('tps_admin_current_user') || 'FURQAN';
+  const [selectedProfileId, setSelectedProfileId] = useState(() => {
+    const saved = localStorage.getItem('tps_admin_current_user') || '';
+    const match = ADMIN_PROFILES.find(
+      (p) => p.label.toUpperCase() === saved.toUpperCase() || p.id === saved.toUpperCase()
+    );
+    return match ? match.id : 'FURQAN';
   });
+  const [useCustomEmail, setUseCustomEmail] = useState(false);
+  const [customEmail, setCustomEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const { login, checkRateLimit, recordFailedAttempt, isAuthenticated } = useAdminAuth();
-  const { verifyAdminCredentials, verifyPassword, allowedAdmins = ['TPS', 'FURQAN', 'MAHIN'] } = useAdminData();
+  const { loginWithEmail, checkRateLimit, isAuthenticated } = useAdminAuth();
   const navigate = useNavigate();
 
   React.useEffect(() => {
@@ -24,7 +28,10 @@ export default function LoginPage() {
     }
   }, [isAuthenticated, navigate]);
 
-  const handleSubmit = (e) => {
+  const activeProfile = ADMIN_PROFILES.find((p) => p.id === selectedProfileId) || ADMIN_PROFILES[0];
+  const activeEmail = useCustomEmail ? customEmail.trim() : activeProfile.email;
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -35,8 +42,8 @@ export default function LoginPage() {
       return;
     }
 
-    if (!username) {
-      setError('Please choose an admin profile (TPS, FURQAN, or MAHIN).');
+    if (!activeEmail) {
+      setError('Please select an admin profile or enter your admin email.');
       return;
     }
 
@@ -46,21 +53,18 @@ export default function LoginPage() {
     }
 
     setIsLoading(true);
-
-    setTimeout(() => {
-      const check = verifyAdminCredentials
-        ? verifyAdminCredentials(username, password)
-        : (verifyPassword(password) ? { ok: true, username } : { ok: false, error: 'Incorrect admin password.' });
-
+    try {
+      const check = await loginWithEmail(activeEmail, password, remember);
       if (check.ok) {
-        login(check.username || username, remember);
-        navigate('/admin');
+        navigate('/admin', { replace: true });
       } else {
-        recordFailedAttempt();
-        setError(check.error || 'Incorrect admin password. Please try again.');
+        setError(check.error || 'Incorrect admin email or password. Please try again.');
         setIsLoading(false);
       }
-    }, 350);
+    } catch (err) {
+      setError(err?.message || 'Sign-in failed. Please try again.');
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -73,16 +77,16 @@ export default function LoginPage() {
       padding: '20px'
     }}>
       <div style={{
-        maxWidth: '420px',
+        maxWidth: '440px',
         width: '100%',
         backgroundColor: '#FFFFFF',
         borderRadius: '16px',
-        padding: '36px 32px',
+        padding: '36px 28px',
         boxShadow: '0 8px 30px rgba(166, 35, 65, 0.08)',
         border: '1px solid #EADBDD'
       }}>
         {/* Brand Header */}
-        <div style={{ textAlign: 'center', marginBottom: '28px' }}>
+        <div style={{ textAlign: 'center', marginBottom: '26px' }}>
           <img
             src="/logo.png"
             alt="The Paper Story"
@@ -100,12 +104,12 @@ export default function LoginPage() {
             The Paper Story
           </h1>
           <p style={{ fontSize: '13px', color: '#7A6A6E', margin: 0 }}>
-            Management Portal — Sign in to continue
+            Management Portal — Sign in with Supabase Auth
           </p>
         </div>
 
         {error && (
-          <div style={{
+          <div role="alert" style={{
             backgroundColor: '#FFEBEE',
             border: '1px solid #FFCDD2',
             color: '#B3261E',
@@ -125,50 +129,99 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit}>
           {/* Admin Profile Selector */}
           <div style={{ marginBottom: '18px' }}>
-            <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#2B1B1F', marginBottom: '8px' }}>
-              Select Admin Account
-            </label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
-              {allowedAdmins.map((user) => {
-                const isSelected = username === user;
-                return (
-                  <button
-                    key={user}
-                    type="button"
-                    onClick={() => {
-                      setUsername(user);
-                      setError('');
-                    }}
-                    style={{
-                      padding: '10px 4px',
-                      borderRadius: '10px',
-                      border: isSelected ? '2px solid #A62341' : '1px solid #EADBDD',
-                      backgroundColor: isSelected ? '#FFF5F6' : '#FFFFFF',
-                      color: isSelected ? '#A62341' : '#4B3B3F',
-                      fontWeight: isSelected ? '700' : '600',
-                      fontSize: '13px',
-                      cursor: 'pointer',
-                      transition: 'all 0.15s ease',
-                      boxShadow: isSelected ? '0 2px 8px rgba(166, 35, 65, 0.12)' : 'none',
-                    }}
-                  >
-                    👤 {user}
-                  </button>
-                );
-              })}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <label style={{ fontSize: '13px', fontWeight: '600', color: '#2B1B1F' }}>
+                Select Admin Account
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setUseCustomEmail(!useCustomEmail);
+                  setError('');
+                }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '11px',
+                  color: '#A62341',
+                  cursor: 'pointer',
+                  textDecoration: 'underline',
+                  padding: 0,
+                }}
+              >
+                {useCustomEmail ? 'Choose preset account' : 'Use other email'}
+              </button>
             </div>
+
+            {!useCustomEmail ? (
+              <>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+                  {ADMIN_PROFILES.map((profile) => {
+                    const isSelected = selectedProfileId === profile.id;
+                    return (
+                      <button
+                        key={profile.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedProfileId(profile.id);
+                          setError('');
+                        }}
+                        style={{
+                          padding: '10px 6px',
+                          borderRadius: '10px',
+                          border: isSelected ? '2px solid #A62341' : '1px solid #EADBDD',
+                          backgroundColor: isSelected ? '#FFF5F6' : '#FFFFFF',
+                          color: isSelected ? '#A62341' : '#4B3B3F',
+                          fontWeight: isSelected ? '700' : '600',
+                          fontSize: '12px',
+                          cursor: 'pointer',
+                          transition: 'all 0.15s ease',
+                          boxShadow: isSelected ? '0 2px 8px rgba(166, 35, 65, 0.12)' : 'none',
+                        }}
+                      >
+                        <div>👤 {profile.label}</div>
+                        <div style={{ fontSize: '10px', fontWeight: '400', opacity: 0.75, marginTop: '2px' }}>
+                          {profile.subtitle}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div style={{ fontSize: '11px', color: '#7A6A6E', marginTop: '8px', textAlign: 'center' }}>
+                  Signing in as <strong>{activeProfile.email}</strong>
+                </div>
+              </>
+            ) : (
+              <input
+                type="email"
+                value={customEmail}
+                onChange={(e) => setCustomEmail(e.target.value)}
+                placeholder="admin@example.com"
+                autoComplete="email"
+                style={{
+                  width: '100%',
+                  padding: '12px 14px',
+                  borderRadius: '10px',
+                  border: '1px solid #EADBDD',
+                  fontSize: '14px',
+                  outline: 'none',
+                  boxSizing: 'border-box',
+                }}
+              />
+            )}
           </div>
 
           <div style={{ marginBottom: '20px' }}>
             <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#2B1B1F', marginBottom: '8px' }}>
-              Admin Password
+              Password
             </label>
             <div style={{ position: 'relative' }}>
               <input
                 type={showPass ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter admin password"
+                placeholder="Enter password"
+                autoComplete="current-password"
                 style={{
                   width: '100%',
                   padding: '12px 42px 12px 14px',

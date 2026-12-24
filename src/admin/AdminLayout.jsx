@@ -228,9 +228,11 @@ export default function AdminLayout() {
                     ? 'Connected to Supabase live database. All edits sync in real-time across devices.'
                     : syncStatus === 'syncing'
                     ? 'Saving your edits to cloud database...'
+                    : syncStatus === 'auth-required'
+                    ? 'Admin Supabase sign-in required to save changes to cloud.'
                     : syncStatus === 'synced'
                     ? 'Cloud sync active.'
-                    : 'Supabase project is paused or offline. Edits are saved on this device. Click Supabase dashboard to restore.'
+                    : 'Supabase project is offline. Edits are saved on this device.'
                 }
                 style={{
                   display: 'inline-flex',
@@ -277,6 +279,8 @@ export default function AdminLayout() {
                     ? 'Cloud Synced'
                     : syncStatus === 'syncing'
                     ? 'Saving...'
+                    : syncStatus === 'auth-required'
+                    ? 'Sign In Needed'
                     : 'Local Mode'}
                 </span>
                 <span className="admin-show-mobile">
@@ -284,6 +288,8 @@ export default function AdminLayout() {
                     ? 'Live'
                     : syncStatus === 'syncing'
                     ? 'Saving'
+                    : syncStatus === 'auth-required'
+                    ? 'Sign In'
                     : 'Local'}
                 </span>
               </span>

@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useAdminData } from '../AdminDataContext';
+import { useAdminAuth } from '../AdminAuthGuard';
 import { useAdminToast } from '../AdminLayout';
 
 export default function SettingsPage() {
-  const { settings, updateSettings, verifyPassword, changeAdminPassword, exportAllData } = useAdminData();
+  const { settings, updateSettings, exportAllData } = useAdminData();
+  const { updatePassword, adminEmail } = useAdminAuth();
   const showToast = useAdminToast();
 
   const [storeForm, setStoreForm] = useState({
@@ -64,14 +66,11 @@ export default function SettingsPage() {
     showToast('Settings saved successfully');
   };
 
-  const handleChangePassword = (e) => {
+  const [updatingPass, setUpdatingPass] = useState(false);
+
+  const handleChangePassword = async (e) => {
     e.preventDefault();
     setPassError('');
-
-    if (!verifyPassword(currentPass)) {
-      setPassError('Current password is incorrect.');
-      return;
-    }
 
     if (!newPass || newPass.length < 6) {
       setPassError('New password must be at least 6 characters long.');
@@ -83,11 +82,19 @@ export default function SettingsPage() {
       return;
     }
 
-    changeAdminPassword(newPass);
+    setUpdatingPass(true);
+    const res = await updatePassword(currentPass, newPass);
+    setUpdatingPass(false);
+
+    if (!res?.ok) {
+      setPassError(res?.error || 'Could not update password.');
+      return;
+    }
+
     setCurrentPass('');
     setNewPass('');
     setConfirmPass('');
-    showToast('Admin password changed successfully!');
+    showToast('Supabase admin password updated!');
   };
 
   const handleCopy = (text, label) => {
@@ -622,7 +629,7 @@ export default function SettingsPage() {
           <div className="admin-card" style={{ marginBottom: '24px' }}>
             <h3 style={{ margin: '0 0 16px', fontSize: '16px', fontWeight: '700' }}>Change Admin Password</h3>
             <p style={{ margin: '0 0 16px', fontSize: '13px', color: 'var(--admin-muted)' }}>
-              Current default password is <code>TPS-786</code>. Update it to secure your portal.
+              Updates your Supabase Auth password for <strong>{adminEmail || 'your admin account'}</strong>.
             </p>
 
             {passError && (
@@ -668,8 +675,8 @@ export default function SettingsPage() {
                 />
               </div>
 
-              <button type="submit" className="admin-btn admin-btn-secondary" style={{ width: '100%' }}>
-                Update Password
+              <button type="submit" disabled={updatingPass} className="admin-btn admin-btn-secondary" style={{ width: '100%' }}>
+                {updatingPass ? 'Updating...' : 'Update Password'}
               </button>
             </form>
           </div>

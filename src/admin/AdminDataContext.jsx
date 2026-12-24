@@ -3,19 +3,24 @@ import importedGallery from '../data/imported-desktop-gallery.json';
 import { SEO_WEDDING } from '../data/seo-product-names';
 import { ACCESSORIES_ADDONS_GALLERY, products as codebaseProducts, shopCategories } from '../data/products';
 import { stripAutoAddedDetails } from '../data/product-metadata';
-import { syncCatalogToSupabase, fetchCatalogFromSupabase } from '../utils/supabase';
+import {
+  syncCatalogToSupabase,
+  fetchCatalogFromSupabase,
+  supabaseAdmin,
+  fetchOrdersFromSupabaseAdmin,
+  createOrderInSupabaseAdmin,
+  updateOrderInSupabaseAdmin,
+  deleteOrderInSupabaseAdmin,
+  fetchInquiriesFromSupabaseAdmin,
+  updateInquiryStatusInSupabaseAdmin,
+  deleteInquiryInSupabaseAdmin,
+} from '../utils/supabase';
 
 const AdminDataContext = createContext(null);
 
 const STORAGE_KEY = 'tps_admin_data_v3';
 const LEGACY_STORAGE_KEY_V2 = 'tps_admin_data_v2';
 const LEGACY_STORAGE_KEY = 'tps_admin_data_v1';
-const AUTH_KEY = 'tps_admin_session';
-const PASS_HASH_KEY = 'tps_admin_pass_hash';
-
-// Authorized admin users and authoritative password
-export const ALLOWED_ADMIN_USERS = ['TPS', 'FURQAN', 'MAHIN'];
-const DEFAULT_PASSWORD = 'TPS-123';
 
 const DEFAULT_CATEGORIES = (shopCategories || []).map((cat, idx) => ({
   id: cat.id || `cat-${idx + 1}`,
@@ -290,10 +295,8 @@ export function AdminDataProvider({ children }) {
             return updated;
           });
         }
-        // Clear any demo orders from stored local data
-        parsed.orders = (parsed.orders || []).filter(
-          (o) => o.id !== 'ord-101' && o.id !== 'ord-102'
-        );
+        // Orders are loaded from public.orders when signed in as admin (never stored in catalog localStorage)
+        parsed.orders = [];
 
         return parsed;
       }
@@ -321,8 +324,11 @@ export function AdminDataProvider({ children }) {
   });
 
   // Cloud synchronization state
-  const [syncStatus, setSyncStatus] = useState('synced'); // 'synced' | 'syncing' | 'offline'
+  const [syncStatus, setSyncStatus] = useState('synced'); // 'synced' | 'syncing' | 'offline' | 'auth-required'
   const [lastSyncedAt, setLastSyncedAt] = useState(null);
+  const [inquiries, setInquiries] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersError, setOrdersError] = useState('');
   const syncTimerRef = useRef(null);
   const isSyncingRef = useRef(false);
   const hasUserModifiedRef = useRef(false);
@@ -333,15 +339,47 @@ export function AdminDataProvider({ children }) {
     dataRef.current = data;
   }, [data]);
 
-  // Push to Supabase with API fallback
+  // Pull live orders & inquiries from protected Supabase tables (requires authenticated admin session)
+  const refreshOrders = useCallback(async () => {
+    try {
+      const { data: sessData } = await supabaseAdmin.auth.getSession();
+      if (!sessData?.session) return { success: false, error: 'Not authenticated' };
+
+      setOrdersLoading(true);
+      setOrdersError('');
+      const [ordRes, inqRes] = await Promise.all([
+        fetchOrdersFromSupabaseAdmin(),
+        fetchInquiriesFromSupabaseAdmin(),
+      ]);
+
+      if (ordRes.success) {
+        setData((prev) => ({ ...prev, orders: ordRes.orders || [] }));
+      } else {
+        setOrdersError(ordRes.error || 'Could not load orders from Supabase.');
+      }
+
+      if (inqRes.success) {
+        setInquiries(inqRes.inquiries || []);
+      }
+
+      setOrdersLoading(false);
+      return ordRes;
+    } catch (err) {
+      setOrdersLoading(false);
+      setOrdersError(err?.message || 'Could not load orders.');
+      return { success: false, error: err?.message };
+    }
+  }, []);
+
+  // Push to Supabase with API fallback (catalog only — orders live in public.orders)
   const pushToCloud = useCallback(async (currentData) => {
     try {
       setSyncStatus('syncing');
 
-      // 1. Try Supabase live sync
+      // 1. Try Supabase live sync as signed-in admin
       let sbResult = await syncCatalogToSupabase(currentData);
-      if (!sbResult.success) {
-        // Brief pause and retry once
+      if (!sbResult.success && !/sign-in|permission|42501/i.test(sbResult.error || '')) {
+        // Brief pause and retry once for transient network glitches
         await new Promise((r) => setTimeout(r, 400));
         sbResult = await syncCatalogToSupabase(currentData);
       }
@@ -352,12 +390,18 @@ export function AdminDataProvider({ children }) {
         return;
       }
 
+      if (/sign-in|permission|42501/i.test(sbResult.error || '')) {
+        setSyncStatus('auth-required');
+        return;
+      }
+
       // 2. Safe fallback to /api/admin-data (only if server returns JSON)
       try {
+        const { orders: _omit, ...catalogOnly } = currentData || {};
         const res = await fetch('/api/admin-data', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ data: currentData, updatedBy: 'admin' }),
+          body: JSON.stringify({ data: catalogOnly, updatedBy: 'admin' }),
         });
         const contentType = res.headers.get('content-type') || '';
         if (res.ok && contentType.includes('application/json')) {
@@ -505,10 +549,6 @@ export function AdminDataProvider({ children }) {
             cleanedProducts.sort((a, b) => (a.sortOrder ?? 999999) - (b.sortOrder ?? 999999));
           }
 
-          const cleanedOrders = (remote.orders || prev.orders || []).filter(
-            (o) => o.id !== 'ord-101' && o.id !== 'ord-102'
-          );
-
           // Handle categories respecting deleted list
           const rawCats = remote.categories || prev.categories || DEFAULT_CATEGORIES;
           const cleanedCats = rawCats.filter(
@@ -521,13 +561,14 @@ export function AdminDataProvider({ children }) {
             deletedProductIds: combinedDeletedProd,
             deletedCategoryIds: combinedDeletedCat,
             products: cleanedProducts,
-            orders: cleanedOrders,
+            orders: prev.orders || [],
             categories: cleanedCats,
             settings: { ...DEFAULT_SETTINGS, ...(remote.settings || prev.settings) },
           };
 
           try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+            const { orders: _omitOrders, ...forCache } = updated;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(forCache));
           } catch (e) { }
 
           return updated;
@@ -536,9 +577,11 @@ export function AdminDataProvider({ children }) {
         setSyncStatus(isFromSupabase ? 'supabase' : 'synced');
         setLastSyncedAt(new Date().toISOString());
       } else {
-        // If first boot or both returned empty, push current state so others get it
         setSyncStatus('offline');
-        await pushToCloud(dataRef.current);
+      }
+
+      if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
+        refreshOrders();
       }
     } catch (e) {
       console.warn('Could not pull from admin cloud:', e);
@@ -546,7 +589,7 @@ export function AdminDataProvider({ children }) {
     } finally {
       isSyncingRef.current = false;
     }
-  }, [pushToCloud]);
+  }, [refreshOrders]);
 
   // Initial pull and admin-only periodic auto-sync (avoid polling & blocking storefront render)
   useEffect(() => {
@@ -561,6 +604,15 @@ export function AdminDataProvider({ children }) {
 
     pullFromCloud();
 
+    const { data: authSub } = supabaseAdmin.auth.onAuthStateChange((event, sess) => {
+      if (sess?.user && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED')) {
+        refreshOrders();
+      } else if (event === 'SIGNED_OUT') {
+        setData((prev) => ({ ...prev, orders: [] }));
+        setInquiries([]);
+      }
+    });
+
     const handleFocus = () => pullFromCloud();
     window.addEventListener('focus', handleFocus);
 
@@ -569,17 +621,19 @@ export function AdminDataProvider({ children }) {
     }, 25000);
 
     return () => {
+      authSub?.subscription?.unsubscribe();
       window.removeEventListener('focus', handleFocus);
       clearInterval(interval);
     };
-  }, [pullFromCloud]);
+  }, [pullFromCloud, refreshOrders]);
 
-  // Immediate localStorage persist + fast 200ms debounced push to cloud when user modifies data
+  // Immediate localStorage persist (catalog only, zero orders) + fast 200ms debounced push to cloud
   useEffect(() => {
     if (!hasUserModifiedRef.current) return;
 
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      const { orders: _omitOrders, ...forCache } = data;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(forCache));
     } catch (e) {
       console.warn('Failed saving admin data to localStorage:', e);
     }
@@ -794,32 +848,58 @@ export function AdminDataProvider({ children }) {
     });
   };
 
-  // Orders CRUD
-  const updateOrderStatus = (id, status, extra = {}) => {
-    hasUserModifiedRef.current = true;
-    setData((prev) => ({
-      ...prev,
-      orders: prev.orders.map((o) => (o.id === id ? { ...o, status, ...extra } : o)),
-    }));
+  // Orders CRUD (live public.orders table — never saved into store_catalog)
+  const updateOrderStatus = async (id, status, extra = {}) => {
+    const res = await updateOrderInSupabaseAdmin(id, { status, ...extra });
+    if (res.success && res.order) {
+      setData((prev) => ({
+        ...prev,
+        orders: prev.orders.map((o) => (o.id === id ? res.order : o)),
+      }));
+      return res;
+    }
+    setOrdersError(res.error || 'Could not update order.');
+    return res;
   };
 
-  const addOrder = (order) => {
-    hasUserModifiedRef.current = true;
-    const newOrder = {
-      ...order,
-      id: `ord-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-    };
-    setData((prev) => ({ ...prev, orders: [newOrder, ...prev.orders] }));
-    return newOrder;
+  const addOrder = async (order) => {
+    const res = await createOrderInSupabaseAdmin(order);
+    if (res.success && res.order) {
+      setData((prev) => ({ ...prev, orders: [res.order, ...prev.orders] }));
+      return res;
+    }
+    setOrdersError(res.error || 'Could not create order in Supabase.');
+    return res;
   };
 
-  const deleteOrder = (id) => {
-    hasUserModifiedRef.current = true;
-    setData((prev) => ({
-      ...prev,
-      orders: prev.orders.filter((o) => o.id !== id),
-    }));
+  const deleteOrder = async (id) => {
+    const res = await deleteOrderInSupabaseAdmin(id);
+    if (res.success) {
+      setData((prev) => ({
+        ...prev,
+        orders: prev.orders.filter((o) => o.id !== id),
+      }));
+      return res;
+    }
+    setOrdersError(res.error || 'Could not delete order.');
+    return res;
+  };
+
+  const updateInquiryStatus = async (id, inquiry_status) => {
+    const res = await updateInquiryStatusInSupabaseAdmin(id, inquiry_status);
+    if (res.success && res.inquiry) {
+      setInquiries((prev) => prev.map((inq) => (inq.id === id ? res.inquiry : inq)));
+      return res;
+    }
+    return res;
+  };
+
+  const deleteInquiry = async (id) => {
+    const res = await deleteInquiryInSupabaseAdmin(id);
+    if (res.success) {
+      setInquiries((prev) => prev.filter((inq) => inq.id !== id));
+    }
+    return res;
   };
 
   // Reviews CRUD
@@ -926,28 +1006,6 @@ export function AdminDataProvider({ children }) {
     }));
   };
 
-  // Auth helper
-  const verifyAdminCredentials = (username, password) => {
-    const normUser = String(username || '').trim().toUpperCase();
-    if (!ALLOWED_ADMIN_USERS.includes(normUser)) {
-      return { ok: false, error: 'Unrecognized admin profile. Valid profiles: TPS, FURQAN, MAHIN.' };
-    }
-    const stored = localStorage.getItem(PASS_HASH_KEY) || DEFAULT_PASSWORD;
-    if (password !== stored) {
-      return { ok: false, error: 'Incorrect admin password. Please try again.' };
-    }
-    return { ok: true, username: normUser };
-  };
-
-  const verifyPassword = (password) => {
-    const stored = localStorage.getItem(PASS_HASH_KEY) || DEFAULT_PASSWORD;
-    return password === stored;
-  };
-
-  const changeAdminPassword = (newPassword) => {
-    localStorage.setItem(PASS_HASH_KEY, newPassword);
-  };
-
   const syncCatalogProducts = () => {
     hasUserModifiedRef.current = true;
     const freshSeeded = seedInitialProducts();
@@ -1050,6 +1108,10 @@ export function AdminDataProvider({ children }) {
     <AdminDataContext.Provider
       value={{
         ...data,
+        inquiries,
+        ordersLoading,
+        ordersError,
+        refreshOrders,
         syncStatus,
         lastSyncedAt,
         refreshAdminData: pullFromCloud,
@@ -1064,6 +1126,8 @@ export function AdminDataProvider({ children }) {
         updateOrderStatus,
         addOrder,
         deleteOrder,
+        updateInquiryStatus,
+        deleteInquiry,
         addReview,
         updateReview,
         deleteReview,
@@ -1077,10 +1141,6 @@ export function AdminDataProvider({ children }) {
         addMedia,
         deleteMedia,
         updateSettings,
-        verifyPassword,
-        verifyAdminCredentials,
-        allowedAdmins: ALLOWED_ADMIN_USERS,
-        changeAdminPassword,
         exportAllData,
         importAllData,
         syncCatalogProducts,
