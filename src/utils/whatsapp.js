@@ -34,3 +34,57 @@ export function buildProductWhatsAppMessage(product) {
   }
   return `Hey! Please tell me the price and details for ${label}${codeStr}: ${design}\n\nView Design: ${directUrl}`
 }
+
+export function buildOrderWhatsAppFallbackMessage({
+  orderNumber,
+  name,
+  phone,
+  email,
+  address,
+  city,
+  country,
+  productName,
+  items,
+  total,
+  notes,
+}) {
+  const lines = [
+    `Hi The Paper Story! I'd like to place my order directly via WhatsApp${orderNumber ? ` (${orderNumber})` : ''}:`,
+    name ? `Name: ${name}` : null,
+    phone ? `Phone: ${phone}` : null,
+    email ? `Email: ${email}` : null,
+    Array.isArray(items) && items.length > 0
+      ? `Items: ${items.map((it) => `${it.productName || it.name} x${it.quantity || 1}`).join(', ')}`
+      : productName
+        ? `Item: ${productName}`
+        : null,
+    total ? `Total: ${total}` : null,
+    address || city || country
+      ? `Delivery: ${[address, city, country].filter(Boolean).join(', ')}`
+      : null,
+    notes ? `Notes: ${notes}` : null,
+  ].filter(Boolean)
+  return lines.join('\n')
+}
+
+export function buildInquiryWhatsAppFallbackMessage({
+  inquiryNumber,
+  name,
+  phone,
+  email,
+  productName,
+  city,
+  country,
+  details,
+}) {
+  const lines = [
+    `Hi The Paper Story! I'd like to submit a custom inquiry${inquiryNumber ? ` (${inquiryNumber})` : ''}:`,
+    name ? `Name: ${name}` : null,
+    phone ? `Phone: ${phone}` : null,
+    email ? `Email: ${email}` : null,
+    productName ? `Product: ${productName}` : null,
+    city || country ? `Location: ${[city, country].filter(Boolean).join(', ')}` : null,
+    details ? `Details: ${details}` : null,
+  ].filter(Boolean)
+  return lines.join('\n')
+}

@@ -17,6 +17,7 @@ import { formatOrderTotalPkr } from '../utils/penPricing'
 import { cartItemToOrderLine, formatLineTotal } from '../utils/orderPricing'
 import { trackStoreEvent } from '../utils/analytics'
 import { getLocaleFromPath, localizedPath } from '../config/locales'
+import { buildOrderWhatsAppFallbackMessage, buildWhatsAppUrl } from '../utils/whatsapp'
 import InvoiceModal, { BANK_DETAILS } from './InvoiceModal'
 
 const emptyForm = {
@@ -141,7 +142,11 @@ export default function CartCheckoutModal({ onClose, onSuccess }) {
         productName,
         category: 'Stationary Items',
         price: totalLabel,
+        subtotal: Number(total) || 0,
+        shippingFee: 0,
+        totalAmount: Number(total) || 0,
         paymentType: 'advance',
+        paymentMethod: 'advance',
         items: orderItems,
         name: form.name,
         email: form.email,
@@ -184,7 +189,7 @@ export default function CartCheckoutModal({ onClose, onSuccess }) {
       }
       try {
         sessionStorage.setItem('tps_last_confirmation', JSON.stringify(confirmationState))
-      } catch (e) {}
+      } catch (e) { }
       trackStoreEvent('purchase', {
         transaction_id: resolvedOrderNumber,
         currency: 'PKR',
@@ -418,7 +423,31 @@ export default function CartCheckoutModal({ onClose, onSuccess }) {
 
               <p className="order-modal-fineprint">{PRIVACY_NOTICE_SHORT}</p>
 
-              {error && <p className="text-xs text-red-700">{error}</p>}
+              {error && (
+                <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800 space-y-2">
+                  <p>{error}</p>
+                  <a
+                    href={buildWhatsAppUrl(
+                      buildOrderWhatsAppFallbackMessage({
+                        name: form.name,
+                        phone: `${form.phoneCode} ${form.phone}`.trim(),
+                        email: form.email,
+                        address: [form.address, form.addressLine2, form.postalCode].filter(Boolean).join(', '),
+                        city: cityValue,
+                        country: form.country,
+                        items,
+                        total: totalLabel,
+                        notes: form.notes,
+                      })
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center rounded-full bg-[#25D366] px-4 py-1.5 text-xs font-semibold text-white hover:opacity-95 transition"
+                  >
+                    Send Order on WhatsApp →
+                  </a>
+                </div>
+              )}
 
               <button
                 type="submit"

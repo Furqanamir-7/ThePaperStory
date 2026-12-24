@@ -1,12 +1,14 @@
-﻿import nodemailer from 'nodemailer'
+import nodemailer from 'nodemailer'
 import { createClient } from '@supabase/supabase-js'
 import { formatOrderSummary, generateOrderNumber } from './order-utils.js'
 
 const OWNER_WHATSAPP = '+923144392928'
 
 const supabaseUrl = process.env.SUPABASE_URL || 'https://cldmkkbrovisonhgugvl.supabase.co'
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'sb_secret_gfFEzcrb_jC6RoFLKqZKJw_gVSkiPdQ'
-const supabase = createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false } })
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
+const supabase = supabaseKey
+  ? createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false } })
+  : null
 
 function buildTransporter() {
   const user = process.env.GMAIL_USER
@@ -87,27 +89,29 @@ export default async function handler(req, res) {
   const deliveryEstimate = order.deliveryEstimate || '5–7 business days'
 
   // 1. Record to Supabase
-  try {
-    await supabase.from('orders').insert([
-      {
-        order_number: orderNumber,
-        customer_name: order.name,
-        customer_email: order.email,
-        customer_phone: order.phone,
-        city: order.city,
-        delivery_address: order.address,
-        notes: order.notes || '',
-        items: items,
-        subtotal: order.subtotal || null,
-        shipping_fee: order.shippingFee || 0,
-        total_amount: order.price || 0,
-        payment_method: order.paymentMethod || 'cod',
-        payment_status: 'pending',
-        order_status: 'new',
-      },
-    ])
-  } catch (dbErr) {
-    console.warn('[Supabase Order Insert Warning]:', dbErr.message)
+  if (supabase) {
+    try {
+      await supabase.from('orders').insert([
+        {
+          order_number: orderNumber,
+          customer_name: order.name,
+          customer_email: order.email,
+          customer_phone: order.phone,
+          city: order.city,
+          delivery_address: order.address,
+          notes: order.notes || '',
+          items: items,
+          subtotal: Number.isFinite(Number(order.subtotal)) ? Number(order.subtotal) : null,
+          shipping_fee: Number.isFinite(Number(order.shippingFee)) ? Number(order.shippingFee) : 0,
+          total_amount: Number.isFinite(Number(order.totalAmount ?? order.price)) ? Number(order.totalAmount ?? order.price) : 0,
+          payment_method: order.paymentMethod || 'cod',
+          payment_status: 'pending',
+          order_status: 'new',
+        },
+      ])
+    } catch (dbErr) {
+      console.warn('[Supabase Order Insert Warning]:', dbErr.message)
+    }
   }
 
   // 2. Email & WhatsApp notification if configured

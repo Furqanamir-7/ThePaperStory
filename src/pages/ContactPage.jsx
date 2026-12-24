@@ -10,6 +10,7 @@ import { getCountrySeo, PAGE_SEO } from '../utils/seo'
 import { getLocaleFromPath, localizedPath } from '../config/locales'
 import { submitInquiry } from '../utils/submitInquiry'
 import { trackStoreEvent } from '../utils/analytics'
+import { buildInquiryWhatsAppFallbackMessage, buildWhatsAppUrl } from '../utils/whatsapp'
 
 const WHATSAPP_URL = `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(
   "Hi! I'd like to get in touch about The Paper Story."
@@ -36,6 +37,9 @@ export default function ContactPage() {
       errors.email = 'Please enter your email address.'
     } else if (!EMAIL_RE.test(form.email.trim())) {
       errors.email = 'Please enter a valid email address.'
+    }
+    if (form.phone.trim() && form.phone.trim().length < 5) {
+      errors.phone = 'Please enter at least 5 characters for your phone number, or leave it blank.'
     }
     if (!form.message.trim() || form.message.trim().length < 5) {
       errors.message = 'Please enter a brief message about your order or inquiry.'
@@ -195,10 +199,19 @@ export default function ContactPage() {
                   type="tel"
                   placeholder="WhatsApp / Phone Number (Optional)"
                   aria-label="WhatsApp or Phone Number"
+                  aria-invalid={Boolean(fieldErrors.phone)}
                   value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  className="w-full rounded-xl border border-paperstory-blush bg-paperstory-cream/50 px-4 py-3"
+                  onChange={(e) => {
+                    setForm({ ...form, phone: e.target.value })
+                    if (fieldErrors.phone) setFieldErrors({ ...fieldErrors, phone: '' })
+                  }}
+                  className={`w-full rounded-xl border bg-paperstory-cream/50 px-4 py-3 ${
+                    fieldErrors.phone ? 'border-red-500' : 'border-paperstory-blush'
+                  }`}
                 />
+                {fieldErrors.phone && (
+                  <p role="alert" className="mt-1 text-xs text-red-700">{fieldErrors.phone}</p>
+                )}
               </div>
 
               <div>
@@ -222,15 +235,23 @@ export default function ContactPage() {
               </div>
 
               {submitError && (
-                <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800">
-                  {submitError}{' '}
+                <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800 space-y-2">
+                  <p>{submitError}</p>
                   <a
-                    href={WHATSAPP_URL}
+                    href={buildWhatsAppUrl(
+                      buildInquiryWhatsAppFallbackMessage({
+                        name: form.name,
+                        phone: form.phone,
+                        email: form.email,
+                        productName: 'General Contact Studio',
+                        details: form.message,
+                      })
+                    )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold underline"
+                    className="inline-flex items-center justify-center rounded-full bg-[#25D366] px-4 py-1.5 text-xs font-semibold text-white hover:opacity-95 transition"
                   >
-                    Chat on WhatsApp
+                    Send Message on WhatsApp →
                   </a>
                 </div>
               )}

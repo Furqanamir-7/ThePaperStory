@@ -13,112 +13,90 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   },
 })
 
-export async function appendOrderToCatalog(order) {
-  try {
-    const adminOrder = {
-      id: `ord-${Date.now()}`,
-      number: order.orderNumber || `TPS-${Date.now().toString().slice(-6)}`,
-      customerName: order.name || order.customer?.name || order.customerName || 'Valued Client',
-      email: order.email || order.customer?.email || order.customerEmail || '',
-      phone: order.phone || order.customer?.phone || order.customerPhone || '',
-      shippingAddress: `${order.address || order.customer?.address || ''}${order.addressLine2 ? ', ' + order.addressLine2 : ''}, ${order.city || order.customer?.city || ''}, ${order.country || 'Pakistan'}`.replace(/^, /, ''),
-      city: order.city || order.customer?.city || '',
-      items: order.items || [
-        {
-          productName: order.productName || 'Bespoke Stationery Order',
-          quantity: order.quantity || 1,
-          unitPrice: order.price || 'On Request',
-          lineTotal: order.price || 'On Request',
-        },
-      ],
-      total: order.price || order.total || order.totalAmount || 'On Request',
-      paymentMethod: order.paymentType === 'cod' || order.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Bank Transfer',
-      paymentStatus: 'Advance Due (50%)',
-      status: 'Pending',
-      notes: order.notes || order.customer?.notes || '',
-      createdAt: new Date().toISOString(),
-    }
+function trimLimit(val, maxLen) {
+  const str = String(val ?? '').trim()
+  return str.length > maxLen ? str.slice(0, maxLen) : str
+}
 
-    const { data: current, error: fetchErr } = await supabase
-      .from('store_catalog')
-      .select('data')
-      .eq('id', 'live_store_catalog')
-      .maybeSingle()
-
-    if (!fetchErr && current && current.data) {
-      const currentData = current.data
-      const orders = Array.isArray(currentData.orders) ? currentData.orders : []
-      if (!orders.some((o) => o.number === adminOrder.number)) {
-        currentData.orders = [adminOrder, ...orders]
-        await supabase
-          .from('store_catalog')
-          .upsert([{ id: 'live_store_catalog', data: currentData, updated_at: new Date().toISOString(), updated_by: 'system_order' }])
-      }
-    }
-    return { success: true, order: adminOrder }
-  } catch (err) {
-    console.warn('[Supabase] catalog order fallback notice:', err)
-    return { success: false }
-  }
+function toNumeric(val, fallback = null) {
+  if (typeof val === 'number' && Number.isFinite(val)) return val
+  if (val == null || val === '') return fallback
+  const match = String(val).replace(/,/g, '').match(/(\d+(?:\.\d+)?)/)
+  if (!match) return fallback
+  const n = Number(match[1])
+  return Number.isFinite(n) ? n : fallback
 }
 
 export async function saveOrderToSupabase(order) {
   try {
+    const items = Array.isArray(order.items) ? order.items : []
+    const addressParts = [
+      order.customer?.address || order.deliveryAddress || order.address,
+      order.addressLine2,
+      order.postalCode,
+      order.country,
+    ].filter((v) => v && String(v).trim())
+
     const record = {
-      order_number: order.orderNumber,
-      customer_name: order.customer?.name || order.customerName,
-      customer_email: order.customer?.email || order.customerEmail,
-      customer_phone: order.customer?.phone || order.customerPhone,
-      city: order.customer?.city || order.city || '',
-      delivery_address: order.customer?.address || order.deliveryAddress || '',
-      notes: order.customer?.notes || order.notes || '',
-      items: order.items || [],
-      subtotal: order.subtotal || order.itemsTotal || null,
-      shipping_fee: order.shippingFee || 0,
-      total_amount: order.totalAmount || order.total || 0,
-      payment_method: order.paymentMethod || 'cod',
+      order_number: trimLimit(order.orderNumber || `TPS-${Date.now().toString().slice(-6)}`, 64),
+      customer_name: trimLimit(order.customer?.name || order.customerName || order.name, 160),
+      customer_email: trimLimit(order.customer?.email || order.customerEmail || order.email || '', 254),
+      customer_phone: trimLimit(order.customer?.phone || order.customerPhone || order.phone, 40),
+      city: trimLimit(order.customer?.city || order.city || '', 120),
+      delivery_address: trimLimit(addressParts.join(', '), 1000),
+      notes: trimLimit(order.customer?.notes || order.notes || '', 5000),
+      items,
+      subtotal: toNumeric(order.subtotal ?? order.itemsTotal, null),
+      shipping_fee: toNumeric(order.shippingFee, 0) ?? 0,
+      total_amount: toNumeric(order.totalAmount ?? order.total ?? order.price, 0) ?? 0,
+      payment_method: trimLimit(
+        order.paymentMethod || (order.paymentType === 'cod' ? 'cod' : 'advance'),
+        60
+      ),
       payment_status: 'pending',
       order_status: 'new',
     }
 
-    const { data, error } = await supabase.from('orders').insert([record]).select()
+    const { error } = await supabase.from('orders').insert([record])
     if (error) {
-      console.warn('[Supabase] Note on orders insert:', error.message)
-      // Safely append to store_catalog so order is preserved across all admin devices
-      await appendOrderToCatalog(order)
-      return { success: true, fallback: true }
+      console.warn('[Supabase] orders insert failed:', error.message)
+      return { success: false, error: error.message }
     }
-    return { success: true, data }
+    return { success: true }
   } catch (err) {
     console.warn('[Supabase] orders exception:', err.message)
-    try {
-      await appendOrderToCatalog(order)
-    } catch (e) { }
     return { success: false, error: err.message }
   }
 }
 
 export async function saveInquiryToSupabase(inquiry) {
   try {
+    const detailParts = [
+      inquiry.details || inquiry.notes || '',
+      [inquiry.address, inquiry.addressLine2, inquiry.city, inquiry.postalCode, inquiry.country]
+        .filter((v) => v && String(v).trim())
+        .join(', '),
+    ].filter((v) => v && String(v).trim())
+
     const record = {
-      inquiry_number: inquiry.inquiryNumber,
-      customer_name: inquiry.name,
-      customer_email: inquiry.email,
-      customer_phone: inquiry.phone,
-      product_category: inquiry.productCategory || inquiry.category || '',
-      product_name: inquiry.productName || inquiry.product || '',
-      event_date: inquiry.eventDate || '',
-      quantity: inquiry.quantity ? String(inquiry.quantity) : '',
-      details: inquiry.details || inquiry.notes || '',
+      inquiry_number: trimLimit(inquiry.inquiryNumber || `TPS-INQ-${Date.now().toString().slice(-6)}`, 64),
+      customer_name: trimLimit(inquiry.name, 160),
+      customer_email: trimLimit(inquiry.email || '', 254),
+      customer_phone: trimLimit(inquiry.phone || 'Not provided', 40),
+      product_category: trimLimit(inquiry.productCategory || inquiry.category || '', 160),
+      product_name: trimLimit(inquiry.productName || inquiry.product || '', 240),
+      event_date: trimLimit(inquiry.eventDate || '', 80),
+      quantity: trimLimit(inquiry.quantity ? String(inquiry.quantity) : '', 80),
+      details: trimLimit(detailParts.join('\nDelivery: '), 5000),
       inquiry_status: 'new',
     }
 
-    const { data, error } = await supabase.from('inquiries').insert([record]).select()
+    const { error } = await supabase.from('inquiries').insert([record])
     if (error) {
-      console.warn('[Supabase] Note on inquiries insert:', error.message)
+      console.warn('[Supabase] inquiries insert failed:', error.message)
       return { success: false, error: error.message }
     }
-    return { success: true, data }
+    return { success: true }
   } catch (err) {
     console.warn('[Supabase] inquiries exception:', err.message)
     return { success: false, error: err.message }
@@ -127,15 +105,15 @@ export async function saveInquiryToSupabase(inquiry) {
 
 export async function subscribeNewsletterToSupabase(email) {
   try {
-    const { data, error } = await supabase
+    const cleanEmail = trimLimit(String(email || '').trim().toLowerCase(), 254)
+    const { error } = await supabase
       .from('newsletter_subscribers')
-      .insert([{ email }])
-      .select()
+      .insert([{ email: cleanEmail }])
     if (error) {
-      console.warn('[Supabase] Note on newsletter insert:', error.message)
+      console.warn('[Supabase] newsletter insert failed:', error.message)
       return { success: false, error: error.message }
     }
-    return { success: true, data }
+    return { success: true }
   } catch (err) {
     console.warn('[Supabase] newsletter exception:', err.message)
     return { success: false, error: err.message }

@@ -13,6 +13,7 @@ import {
 import { submitInquiry } from '../utils/submitInquiry'
 import { trackStoreEvent } from '../utils/analytics'
 import { getLocaleFromPath, localizedPath } from '../config/locales'
+import { buildInquiryWhatsAppFallbackMessage, buildWhatsAppUrl } from '../utils/whatsapp'
 
 const emptyForm = {
   name: '',
@@ -120,6 +121,7 @@ export default function InquiryModal({ product, onClose }) {
         inquiryNumber: generatedInquiryNumber,
         productId: product.id,
         productName: product.name,
+        productCategory: product.category,
         category: product.category,
         name: form.name,
         email: form.email,
@@ -313,7 +315,29 @@ export default function InquiryModal({ product, onClose }) {
 
               <p className="order-modal-fineprint">{PRIVACY_NOTICE_SHORT}</p>
 
-              {error && <p className="text-xs text-red-700">{error}</p>}
+              {error && (
+                <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800 space-y-2">
+                  <p>{error}</p>
+                  <a
+                    href={buildWhatsAppUrl(
+                      buildInquiryWhatsAppFallbackMessage({
+                        name: form.name,
+                        phone: `${form.phoneCode} ${form.phone}`.trim(),
+                        email: form.email,
+                        productName: product.name,
+                        city: cityValue,
+                        country: form.country,
+                        details: form.notes,
+                      })
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center rounded-full bg-[#25D366] px-4 py-1.5 text-xs font-semibold text-white hover:opacity-95 transition"
+                  >
+                    Send Inquiry on WhatsApp →
+                  </a>
+                </div>
+              )}
 
               <button
                 type="submit"

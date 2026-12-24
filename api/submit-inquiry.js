@@ -1,12 +1,14 @@
-﻿import nodemailer from 'nodemailer'
+import nodemailer from 'nodemailer'
 import { createClient } from '@supabase/supabase-js'
 import { formatInquirySummary, generateInquiryNumber } from './order-utils.js'
 
 const OWNER_WHATSAPP = '+923144392928'
 
 const supabaseUrl = process.env.SUPABASE_URL || 'https://cldmkkbrovisonhgugvl.supabase.co'
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'sb_secret_gfFEzcrb_jC6RoFLKqZKJw_gVSkiPdQ'
-const supabase = createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false } })
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
+const supabase = supabaseKey
+  ? createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false } })
+  : null
 
 function buildTransporter() {
   const user = process.env.GMAIL_USER
@@ -69,23 +71,25 @@ export default async function handler(req, res) {
   const inquiryNumber = inquiry.inquiryNumber || generateInquiryNumber()
 
   // 1. Record to Supabase
-  try {
-    await supabase.from('inquiries').insert([
-      {
-        inquiry_number: inquiryNumber,
-        customer_name: inquiry.name,
-        customer_email: inquiry.email,
-        customer_phone: inquiry.phone,
-        product_category: inquiry.productCategory || inquiry.category || '',
-        product_name: inquiry.productName,
-        event_date: inquiry.eventDate || '',
-        quantity: inquiry.quantity ? String(inquiry.quantity) : '',
-        details: inquiry.details || '',
-        inquiry_status: 'new',
-      },
-    ])
-  } catch (dbErr) {
-    console.warn('[Supabase Inquiry Insert Warning]:', dbErr.message)
+  if (supabase) {
+    try {
+      await supabase.from('inquiries').insert([
+        {
+          inquiry_number: inquiryNumber,
+          customer_name: inquiry.name,
+          customer_email: inquiry.email,
+          customer_phone: inquiry.phone,
+          product_category: inquiry.productCategory || inquiry.category || '',
+          product_name: inquiry.productName,
+          event_date: inquiry.eventDate || '',
+          quantity: inquiry.quantity ? String(inquiry.quantity) : '',
+          details: inquiry.details || '',
+          inquiry_status: 'new',
+        },
+      ])
+    } catch (dbErr) {
+      console.warn('[Supabase Inquiry Insert Warning]:', dbErr.message)
+    }
   }
 
   // 2. Email & WhatsApp notification if configured

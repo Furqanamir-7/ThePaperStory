@@ -6,11 +6,13 @@ const DEFAULT_VERIFY_TOKEN = 'thepaperstory_whatsapp_webhook_2026'
 
 // Supabase client for recording incoming leads & orders
 const supabaseUrl = process.env.SUPABASE_URL || 'https://cldmkkbrovisonhgugvl.supabase.co'
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'sb_secret_gfFEzcrb_jC6RoFLKqZKJw_gVSkiPdQ'
-const supabase = createClient(supabaseUrl, supabaseKey, {
-  auth: { persistSession: false },
-  realtime: { transport: ws },
-})
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
+const supabase = supabaseKey
+  ? createClient(supabaseUrl, supabaseKey, {
+      auth: { persistSession: false },
+      realtime: { transport: ws },
+    })
+  : null
 
 /**
  * Helper to send an outgoing WhatsApp message via Meta Cloud API if configured
@@ -160,22 +162,24 @@ export default async function handler(req, res) {
                 const inquiryNum = `WA-${Date.now().toString().slice(-6)}`
 
                 // Record into Supabase Inquiries table
-                try {
-                  await supabase.from('inquiries').insert([
-                    {
-                      inquiry_number: inquiryNum,
-                      customer_name: senderName,
-                      customer_phone: `+${from}`,
-                      customer_email: '',
-                      product_name: detectedProduct,
-                      product_category: detectedCategory,
-                      details: messageText,
-                      inquiry_status: 'new',
-                    },
-                  ])
-                  console.log(`[Supabase Saved] Recorded WhatsApp lead ${inquiryNum}`)
-                } catch (dbErr) {
-                  console.warn('[Supabase Insert Warning]:', dbErr.message)
+                if (supabase) {
+                  try {
+                    await supabase.from('inquiries').insert([
+                      {
+                        inquiry_number: inquiryNum,
+                        customer_name: senderName,
+                        customer_phone: `+${from}`,
+                        customer_email: '',
+                        product_name: detectedProduct,
+                        product_category: detectedCategory,
+                        details: messageText,
+                        inquiry_status: 'new',
+                      },
+                    ])
+                    console.log(`[Supabase Saved] Recorded WhatsApp lead ${inquiryNum}`)
+                  } catch (dbErr) {
+                    console.warn('[Supabase Insert Warning]:', dbErr.message)
+                  }
                 }
 
                 // Optional Auto-Reply if WhatsApp Cloud API token is configured
@@ -213,18 +217,20 @@ export default async function handler(req, res) {
         const name = body.name || 'Valued Client'
         const msg = body.message || body.text || JSON.stringify(body)
 
-        try {
-          await supabase.from('inquiries').insert([
-            {
-              inquiry_number: `WA-${Date.now().toString().slice(-6)}`,
-              customer_name: name,
-              customer_phone: String(phone),
-              details: msg,
-              inquiry_status: 'new',
-            },
-          ])
-        } catch (dbErr) {
-          console.warn('[Supabase Insert Warning]:', dbErr.message)
+        if (supabase) {
+          try {
+            await supabase.from('inquiries').insert([
+              {
+                inquiry_number: `WA-${Date.now().toString().slice(-6)}`,
+                customer_name: name,
+                customer_phone: String(phone),
+                details: msg,
+                inquiry_status: 'new',
+              },
+            ])
+          } catch (dbErr) {
+            console.warn('[Supabase Insert Warning]:', dbErr.message)
+          }
         }
 
         return res.status(200).json({ success: true, message: 'Custom WhatsApp payload recorded' })
