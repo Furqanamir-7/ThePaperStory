@@ -1198,10 +1198,9 @@ const NIKKAH_GALLERY_PRODUCTS = {
       designNumber: 1,
       minQuantity: 1,
       specifications: [
-        { label: 'Certificate Size', value: 'A3 (11.7 × 16.5 inches)' },
+        { label: 'Certificate Size', value: '12 by 18 inches (Without frame)' },
         { label: 'Material', value: 'Archival Heavyweight Textured Cotton Card (360–400 GSM)' },
-        { label: 'Presentation Folder', value: 'Signature Protective Velvet Keepsake Folder' },
-        { label: 'Printing Technique', value: 'Original Hand-Painted Watercolor & Traditional Arabic Calligraphy' },
+        { label: 'Printing Technique', value: 'Digital printing' },
       ],
       images: [
         '/nikkah/hand-painted-1/01.jpg',
@@ -1233,10 +1232,9 @@ const NIKKAH_GALLERY_PRODUCTS = {
       designNumber: 2,
       minQuantity: 1,
       specifications: [
-        { label: 'Certificate Size', value: 'A3 (11.7 × 16.5 inches)' },
+        { label: 'Certificate Size', value: '12 by 18 inches (Without frame)' },
         { label: 'Material', value: '9K Archival Textured Card (350 GSM)' },
-        { label: 'Presentation Folder', value: 'Protective Luxury Keepsake Folder' },
-        { label: 'Printing Technique', value: 'High-Definition Archival Pigment Printing' },
+        { label: 'Printing Technique', value: 'Digital printing' },
       ],
       images: [
         '/nikkah/printed-1/01.jpg',
@@ -1254,10 +1252,9 @@ const NIKKAH_GALLERY_PRODUCTS = {
       designNumber: 3,
       minQuantity: 1,
       specifications: [
-        { label: 'Certificate Size', value: 'A3 (11.7 × 16.5 inches)' },
+        { label: 'Certificate Size', value: '12 by 18 inches (Without frame)' },
         { label: 'Material', value: 'Warm Off-White Cotton Felt Card (320–350 GSM)' },
-        { label: 'Presentation Folder', value: 'Sleek Signature Certificate Sleeve' },
-        { label: 'Printing Technique', value: 'Fine Line Digital Archival Print' },
+        { label: 'Printing Technique', value: 'Digital printing' },
       ],
       images: [
         '/nikkah/printed-2/01.jpg',
@@ -1272,10 +1269,9 @@ const NIKKAH_GALLERY_PRODUCTS = {
       designNumber: 4,
       minQuantity: 1,
       specifications: [
-        { label: 'Certificate Size', value: 'A3 (11.7 × 16.5 inches)' },
+        { label: 'Certificate Size', value: '12 by 18 inches (Without frame)' },
         { label: 'Material', value: 'Premium Textured Matte Card (350 GSM)' },
-        { label: 'Presentation Folder', value: 'Keepsake Hardcover Folder' },
-        { label: 'Printing Technique', value: 'Precision Archival Print with Gold Accents' },
+        { label: 'Printing Technique', value: 'Digital printing' },
       ],
       images: ['/nikkah/printed-3/01.mp4'],
     },
@@ -1286,10 +1282,9 @@ const NIKKAH_GALLERY_PRODUCTS = {
       designNumber: 5,
       minQuantity: 1,
       specifications: [
-        { label: 'Certificate Size', value: 'A3 (11.7 × 16.5 inches)' },
+        { label: 'Certificate Size', value: '12 by 18 inches (Without frame)' },
         { label: 'Material', value: 'Premium Heavy Textured Card (350 GSM)' },
-        { label: 'Presentation Folder', value: 'Deluxe Velvet Presentation Folder' },
-        { label: 'Printing Technique', value: 'High-Resolution Archival Digital Printing' },
+        { label: 'Printing Technique', value: 'Digital printing' },
       ],
       images: ['/nikkah/printed-4/01.jpg'],
     },
@@ -1300,10 +1295,9 @@ const NIKKAH_GALLERY_PRODUCTS = {
       designNumber: 6,
       minQuantity: 1,
       specifications: [
-        { label: 'Certificate Size', value: 'A3 (11.7 × 16.5 inches)' },
+        { label: 'Certificate Size', value: '12 by 18 inches (Without frame)' },
         { label: 'Material', value: 'Heavyweight Pearl Archival Stock (360 GSM)' },
-        { label: 'Presentation Folder', value: 'Luxury Golden Ribbon Keepsake Folder' },
-        { label: 'Printing Technique', value: 'Archival Print with Gilded Gold Foil Border' },
+        { label: 'Printing Technique', value: 'Digital printing' },
       ],
       images: [
         '/nikkah/printed-5/01.jpg',
@@ -1318,10 +1312,9 @@ const NIKKAH_GALLERY_PRODUCTS = {
       designNumber: 7,
       minQuantity: 1,
       specifications: [
-        { label: 'Certificate Size', value: 'A3 (11.7 × 16.5 inches)' },
+        { label: 'Certificate Size', value: '12 by 18 inches (Without frame)' },
         { label: 'Material', value: '9K Textured Archival Card (350 GSM)' },
-        { label: 'Presentation Folder', value: 'Signature Hardcover Keepsake Folder' },
-        { label: 'Printing Technique', value: 'Custom Calligraphy & Archival Pigment Print' },
+        { label: 'Printing Technique', value: 'Digital printing' },
       ],
       images: [
         '/nikkah/printed-custom/01.jpg',
@@ -1337,10 +1330,9 @@ const NIKKAH_GALLERY_PRODUCTS = {
       designNumber: 8,
       minQuantity: 1,
       specifications: [
-        { label: 'Certificate Size', value: 'A3 (11.7 × 16.5 inches)' },
+        { label: 'Certificate Size', value: '12 by 18 inches (Without frame)' },
         { label: 'Material', value: 'Antique Ivory Deckled Cotton Card (360 GSM)' },
-        { label: 'Presentation Folder', value: 'Regal Certificate Folder with Ribbon Tie' },
-        { label: 'Printing Technique', value: 'Illuminated Archival Print with Gold Accents' },
+        { label: 'Printing Technique', value: 'Digital printing' },
       ],
       images: [
         '/nikkah/calligraphy-certificate/01.jpg',
@@ -1355,10 +1347,9 @@ const NIKKAH_GALLERY_PRODUCTS = {
       designNumber: 9,
       minQuantity: 1,
       specifications: [
-        { label: 'Certificate Size', value: 'A3 (11.7 × 16.5 inches)' },
+        { label: 'Certificate Size', value: '12 by 18 inches (Without frame)' },
         { label: 'Material', value: '9K Textured Archival Cotton Card (380 GSM)' },
-        { label: 'Presentation Folder', value: 'Luxury Velvet Presentation Mount' },
-        { label: 'Printing Technique', value: 'Raised Metallic Gold Foil Stamping & Archival Print' },
+        { label: 'Printing Technique', value: 'Digital printing' },
       ],
       images: [
         '/nikkah/printed-6/01.jpg',
@@ -1496,10 +1487,9 @@ function addDesigns({
         images: galleryImages,
         description: getProductDescription(baseObj, designNum),
         specifications: specifications || (categorySlug === 'nikkahnama' ? [
-          { label: 'Certificate Size', value: 'A3 (11.7 × 16.5 inches)' },
+          { label: 'Certificate Size', value: '12 by 18 inches (Without frame)' },
           { label: 'Material', value: 'Archival Heavyweight Textured Cotton Card (360–400 GSM)' },
-          { label: 'Presentation Folder', value: 'Signature Protective Velvet Keepsake Folder' },
-          { label: 'Printing Technique', value: 'Original Hand-Painted & Traditional Islamic Calligraphy' },
+          { label: 'Printing Technique', value: 'Digital printing' },
         ] : undefined),
         minQuantity: minQuantity ?? (categorySlug === 'nikkahnama' ? 1 : 25),
         whatsIncluded: getProductWhatsIncluded(baseObj, designNum),

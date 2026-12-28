@@ -28,13 +28,13 @@ export default function WeddingPricingBanner({ countryCode = null, compact = fal
             <p className="mt-0.5 font-serif text-lg font-semibold text-paperstory-charcoal sm:text-xl">
               Starting from <span className="text-paperstory-maroon">{activePricing.converted}</span>{' '}
               <span className="font-sans text-xs font-normal text-paperstory-charcoal/65 sm:text-sm">
-                per card (min. 25 cards)
+                / Per Set (min. 25 sets)
               </span>
             </p>
           </div>
           {activePricing.currency !== 'PKR' ? (
             <span className="inline-flex w-fit items-center rounded-full border border-paperstory-maroon/20 bg-paperstory-wash px-3.5 py-1 font-mono text-xs font-semibold text-paperstory-maroon">
-              Studio Base: {activePricing.pkrLabel} / card
+              Studio Base: {activePricing.pkrLabel} / Per Set
             </span>
           ) : (
             <span className="inline-flex w-fit items-center rounded-full border border-paperstory-maroon/20 bg-paperstory-wash px-3.5 py-1 text-xs font-semibold text-paperstory-maroon">
@@ -51,10 +51,10 @@ export default function WeddingPricingBanner({ countryCode = null, compact = fal
       <div className="overflow-hidden rounded-2xl border border-paperstory-maroon/15 bg-white shadow-xs">
         <div className="border-b border-paperstory-maroon/10 bg-paperstory-wash/60 px-4 py-3.5 sm:px-6">
           <span className="inline-block text-[10px] font-bold tracking-widest text-paperstory-maroon uppercase">
-            Transparent Per-Card Rates
+            Transparent Per-Set Rates
           </span>
           <h2 className="font-serif text-lg font-semibold text-paperstory-charcoal sm:text-xl">
-            Wedding Invitations — Starting Prices Per Card
+            Wedding Invitations — Starting Prices Per Set
           </h2>
         </div>
 
@@ -79,12 +79,12 @@ export default function WeddingPricingBanner({ countryCode = null, compact = fal
                   <div className="font-sans text-sm font-bold text-paperstory-maroon sm:text-base">
                     {item.converted}
                     <span className="ml-1 text-[11px] font-medium text-paperstory-charcoal/65">
-                      / card
+                      / Per Set
                     </span>
                   </div>
                   {item.currency !== 'PKR' ? (
                     <div className="mt-0.5 font-mono text-[10px] text-paperstory-charcoal/60">
-                      ({item.pkrLabel} / card)
+                      ({item.pkrLabel} / Per Set)
                     </div>
                   ) : (
                     <div className="mt-0.5 text-[10px] text-paperstory-charcoal/60">
@@ -97,7 +97,7 @@ export default function WeddingPricingBanner({ countryCode = null, compact = fal
           </div>
 
           <p className="text-center text-[11px] leading-relaxed text-paperstory-charcoal/65 sm:text-xs">
-            Starting per-card prices apply to custom wedding invitations (min. 25 cards). Final quote depends on quantity, cardstock GSM, foil finishes &amp; add-ons.
+            Starting per-set prices apply to custom wedding invitations (min. 25 sets). Final quote depends on quantity, cardstock GSM, foil finishes &amp; add-ons.
           </p>
         </div>
       </div>

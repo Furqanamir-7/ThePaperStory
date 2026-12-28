@@ -138,6 +138,9 @@ export default function Footer() {
             <p className="mt-2.5 text-[11px] leading-relaxed text-paperstory-cream/65">
               Cash on Delivery (COD) available on selected stationery within Pakistan.
             </p>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-paperstory-cream/85 font-medium">
+              Need an urgent order? Contact us before ordering — urgency charges apply.
+            </p>
           </div>
         </div>
 

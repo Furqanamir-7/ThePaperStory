@@ -92,9 +92,7 @@
         "/wedding-invites/design-7/14.jpg",
         "/wedding-invites/design-7/15.jpg",
         "/wedding-invites/design-7/16.jpg",
-        "/wedding-invites/design-7/17.jpg",
-        "/wedding-invites/design-7/18.jpg",
-        "/wedding-invites/design-7/19.jpg"
+        "/wedding-invites/design-7/17.jpg"
       ]
     },
     {
@@ -853,6 +851,14 @@
         "/wedding-invites/design-66/04.jpg",
         "/wedding-invites/design-66/01.jpg"
       ]
+    },
+    {
+      "designNumber": 67,
+      "name": "Design 67",
+      "images": [
+        "/wedding-invites/design-67/01.jpg",
+        "/wedding-invites/design-67/02.jpg"
+      ]
     }
   ],
   "waxSeals": [
@@ -905,17 +911,6 @@
       }
     ],
     "box-favours": [
-      {
-        "name": "Customised Baby Announcement Box",
-        "images": [
-          "/favours/baby-announcement-box/01.jpg",
-          "/favours/baby-announcement-box/02.jpg",
-          "/favours/baby-announcement-box/03.jpg",
-          "/favours/baby-announcement-box/04.jpg",
-          "/favours/baby-announcement-box/05.jpg",
-          "/favours/baby-announcement-box/06.jpg"
-        ]
-      },
       {
         "name": "Customised Bid Box",
         "images": [

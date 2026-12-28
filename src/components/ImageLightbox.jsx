@@ -6,7 +6,7 @@ function isVideoSrc(src = '') {
 }
 
 const MIN_SCALE = 1
-const MAX_SCALE = 4
+const MAX_SCALE = 5
 
 export default function ImageLightbox({
   sources,
@@ -18,6 +18,7 @@ export default function ImageLightbox({
   const [index, setIndex] = useState(startIndex)
   const [scale, setScale] = useState(1)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
+  const [isDragging, setIsDragging] = useState(false)
 
   const pointerIdRef = useRef(null)
   const startRef = useRef({ x: 0, y: 0 })
@@ -25,6 +26,7 @@ export default function ImageLightbox({
   const didDragRef = useRef(false)
   const pinchRef = useRef(null)
   const stageRef = useRef(null)
+  const mediaRef = useRef(null)
 
   const current = gallery[index] || gallery[0]
   const isVideo = isVideoSrc(current)
@@ -41,6 +43,20 @@ export default function ImageLightbox({
     resetZoom()
   }
 
+  const clampOffset = (nextScale, nextOffset) => {
+    const stage = stageRef.current
+    const media = mediaRef.current
+    if (!stage || nextScale <= 1) return { x: 0, y: 0 }
+    const w = media?.offsetWidth || stage.clientWidth
+    const h = media?.offsetHeight || stage.clientHeight
+    const maxX = Math.max(0, (w * nextScale - stage.clientWidth) / 2 + 40)
+    const maxY = Math.max(0, (h * nextScale - stage.clientHeight) / 2 + 40)
+    return {
+      x: Math.max(-maxX, Math.min(maxX, nextOffset.x)),
+      y: Math.max(-maxY, Math.min(maxY, nextOffset.y)),
+    }
+  }
+
   useEffect(() => {
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -49,6 +65,21 @@ export default function ImageLightbox({
       if (event.key === 'Escape') onClose()
       if (event.key === 'ArrowLeft' && hasGallery) goTo(index - 1)
       if (event.key === 'ArrowRight' && hasGallery) goTo(index + 1)
+      if (canZoom && (event.key === '+' || event.key === '=')) {
+        setScale((prev) => {
+          const next = Math.min(MAX_SCALE, prev + 0.5)
+          setOffset((o) => clampOffset(next, o))
+          return next
+        })
+      }
+      if (canZoom && event.key === '-') {
+        setScale((prev) => {
+          const next = Math.max(MIN_SCALE, prev - 0.5)
+          setOffset((o) => clampOffset(next, o))
+          return next
+        })
+      }
+      if (canZoom && event.key === '0') resetZoom()
     }
 
     window.addEventListener('keydown', onKeyDown)
@@ -56,9 +87,9 @@ export default function ImageLightbox({
       document.body.style.overflow = previousOverflow
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [onClose, hasGallery, index])
+  }, [onClose, hasGallery, index, canZoom])
 
-  // Preload neighbors so lightbox swipe is instant
+  // Preload neighbors so lightbox navigation is instant
   useEffect(() => {
     if (!hasGallery) return
     ;[gallery[(index - 1 + gallery.length) % gallery.length], gallery[(index + 1) % gallery.length]]
@@ -70,17 +101,6 @@ export default function ImageLightbox({
       })
   }, [gallery, hasGallery, index])
 
-  const clampOffset = (nextScale, nextOffset) => {
-    const stage = stageRef.current
-    if (!stage || nextScale <= 1) return { x: 0, y: 0 }
-    const maxX = (stage.clientWidth * (nextScale - 1)) / 2
-    const maxY = (stage.clientHeight * (nextScale - 1)) / 2
-    return {
-      x: Math.max(-maxX, Math.min(maxX, nextOffset.x)),
-      y: Math.max(-maxY, Math.min(maxY, nextOffset.y)),
-    }
-  }
-
   // Non-passive wheel so preventDefault works for zoom
   useEffect(() => {
     const stage = stageRef.current
@@ -88,7 +108,7 @@ export default function ImageLightbox({
 
     const onWheel = (event) => {
       event.preventDefault()
-      const delta = event.deltaY > 0 ? -0.15 : 0.15
+      const delta = event.deltaY > 0 ? -0.25 : 0.25
       setScale((prev) => {
         const next = Math.min(MAX_SCALE, Math.max(MIN_SCALE, prev + delta))
         setOffset((currentOffset) => clampOffset(next, currentOffset))
@@ -100,12 +120,12 @@ export default function ImageLightbox({
     return () => stage.removeEventListener('wheel', onWheel)
   }, [canZoom, index])
 
-  const onDoubleClick = () => {
-    if (!canZoom) return
+  const onDoubleClick = (event) => {
+    if (!canZoom || event.target.closest?.('button')) return
     if (scale > 1) {
       resetZoom()
     } else {
-      setScale(2.2)
+      setScale(2.5)
       setOffset({ x: 0, y: 0 })
     }
   }
@@ -114,11 +134,11 @@ export default function ImageLightbox({
     if (event.target.closest?.('button')) return
     if (event.pointerType === 'touch' && event.isPrimary === false) return
 
-    // Pinch start (2 touches tracked via events on stage)
     pointerIdRef.current = event.pointerId
     startRef.current = { x: event.clientX, y: event.clientY }
     originOffsetRef.current = offset
     didDragRef.current = false
+    setIsDragging(true)
     event.currentTarget.setPointerCapture?.(event.pointerId)
   }
 
@@ -128,21 +148,24 @@ export default function ImageLightbox({
     const dx = event.clientX - startRef.current.x
     const dy = event.clientY - startRef.current.y
 
-    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
       didDragRef.current = true
     }
 
     if (scale > 1) {
-      setOffset(clampOffset(scale, {
-        x: originOffsetRef.current.x + dx,
-        y: originOffsetRef.current.y + dy,
-      }))
+      setOffset(
+        clampOffset(scale, {
+          x: originOffsetRef.current.x + dx,
+          y: originOffsetRef.current.y + dy,
+        })
+      )
       return
     }
 
     // Swipe between slides when not zoomed
     if (hasGallery && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
       pointerIdRef.current = null
+      setIsDragging(false)
       goTo(dx < 0 ? index + 1 : index - 1)
     }
   }
@@ -151,6 +174,7 @@ export default function ImageLightbox({
     if (pointerIdRef.current !== event.pointerId) return
     pointerIdRef.current = null
     pinchRef.current = null
+    setIsDragging(false)
   }
 
   const onTouchStart = (event) => {
@@ -182,7 +206,7 @@ export default function ImageLightbox({
       aria-modal="true"
       aria-label={title}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose()
+        if (event.target === event.currentTarget && !didDragRef.current) onClose()
       }}
     >
       <div className="image-lightbox-toolbar">
@@ -198,7 +222,7 @@ export default function ImageLightbox({
                 className="image-lightbox-btn"
                 onClick={() => {
                   setScale((prev) => {
-                    const next = Math.max(MIN_SCALE, prev - 0.4)
+                    const next = Math.max(MIN_SCALE, prev - 0.5)
                     setOffset((o) => clampOffset(next, o))
                     return next
                   })
@@ -211,9 +235,16 @@ export default function ImageLightbox({
               <button
                 type="button"
                 className="image-lightbox-btn"
-                onClick={resetZoom}
-                aria-label="Reset zoom"
-                title="Reset Zoom"
+                onClick={() => {
+                  if (scale > 1) {
+                    resetZoom()
+                  } else {
+                    setScale(2.5)
+                    setOffset({ x: 0, y: 0 })
+                  }
+                }}
+                aria-label={scale > 1 ? 'Reset zoom' : 'Zoom 2.5x'}
+                title={scale > 1 ? 'Reset Zoom (100%)' : 'Quick Zoom 250%'}
                 style={{ fontSize: '0.78rem', fontWeight: 600 }}
               >
                 {Math.round(scale * 100)}%
@@ -223,7 +254,7 @@ export default function ImageLightbox({
                 className="image-lightbox-btn"
                 onClick={() => {
                   setScale((prev) => {
-                    const next = Math.min(MAX_SCALE, prev + 0.4)
+                    const next = Math.min(MAX_SCALE, prev + 0.5)
                     setOffset((o) => clampOffset(next, o))
                     return next
                   })
@@ -244,6 +275,15 @@ export default function ImageLightbox({
       <div
         ref={stageRef}
         className="image-lightbox-stage"
+        style={{
+          cursor: canZoom
+            ? scale > 1
+              ? isDragging
+                ? 'grabbing'
+                : 'grab'
+              : 'zoom-in'
+            : 'default',
+        }}
         onDoubleClick={onDoubleClick}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -256,7 +296,10 @@ export default function ImageLightbox({
           <button
             type="button"
             className="image-lightbox-nav image-lightbox-nav--prev"
-            onClick={() => goTo(index - 1)}
+            onClick={(e) => {
+              e.stopPropagation()
+              goTo(index - 1)
+            }}
             aria-label="Previous"
           >
             ‹
@@ -264,9 +307,11 @@ export default function ImageLightbox({
         )}
 
         <div
+          ref={mediaRef}
           className="image-lightbox-media"
           style={{
             transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${scale})`,
+            transition: isDragging ? 'none' : 'transform 0.12s ease-out',
           }}
         >
           {isVideo ? (
@@ -297,7 +342,10 @@ export default function ImageLightbox({
           <button
             type="button"
             className="image-lightbox-nav image-lightbox-nav--next"
-            onClick={() => goTo(index + 1)}
+            onClick={(e) => {
+              e.stopPropagation()
+              goTo(index + 1)
+            }}
             aria-label="Next"
           >
             ›
@@ -307,7 +355,7 @@ export default function ImageLightbox({
 
       <p className="image-lightbox-hint">
         {canZoom
-          ? 'Pinch, scroll, or double-tap to zoom · Drag to pan'
+          ? 'Scroll, pinch, double-click, or use + / − to zoom · Drag image to move around'
           : 'Swipe or use arrows to browse'}
       </p>
     </div>,

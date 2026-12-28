@@ -10,7 +10,8 @@ import CountryBanner from '../components/CountryBanner'
 import FormattedDescription from '../components/FormattedDescription'
 import Seo from '../components/Seo'
 import { buildProductSchema, buildBreadcrumbSchema, getCountrySeo } from '../utils/seo'
-import { formatDisplayPrice, getLocaleFromPath, getWeddingInviteStartingPrice, WEDDING_INVITE_STARTING_PRICES, formatStartingCardCurrency, localizedPath } from '../config/locales'
+import { formatDisplayPrice, getLocaleFromPath, localizedPath } from '../config/locales'
+import RegionalProductPricing, { getRegionalKind } from '../components/RegionalProductPricing'
 import { useRegionLocation } from '../context/LocationContext'
 import {
   getProductCode,
@@ -207,10 +208,9 @@ export default function ProductDetailPage() {
     if (list.length === 0) {
       if (categorySlug === 'nikkahnama') {
         return [
-          { label: 'Certificate Size', value: 'A3 (11.7 × 16.5 inches)' },
+          { label: 'Certificate Size', value: '12 by 18 inches (Without frame)' },
           { label: 'Material', value: 'Archival Heavyweight Textured Cotton Card (360–400 GSM)' },
-          { label: 'Presentation Folder', value: 'Signature Protective Velvet Keepsake Folder' },
-          { label: 'Printing Technique', value: 'Original Hand-Painted & Traditional Islamic Calligraphy' },
+          { label: 'Printing Technique', value: 'Digital printing' },
         ]
       }
       return [
@@ -219,6 +219,13 @@ export default function ProductDetailPage() {
         { label: 'Envelope', value: 'Art Card (300–380 GSM)' },
         { label: 'Printing Technique', value: 'Digital Printing' },
       ]
+    }
+    if (categorySlug === 'nikkahnama') {
+      return list
+        .filter((s) => !/presentation\s*folder/i.test(s.label))
+        .map((s) =>
+          /printing\s*technique/i.test(s.label) ? { ...s, value: 'Digital printing' } : s
+        )
     }
     return list
   }, [product, categorySlug, isWeddingInvite])
@@ -273,7 +280,7 @@ export default function ProductDetailPage() {
       : primaryRawImage
 
   const productJsonLd = [
-    buildProductSchema(product, pagePath, 'PKR', specsList),
+    buildProductSchema(product, pagePath, 'PKR', categorySlug === 'accessories-add-ons' ? [] : specsList),
     buildBreadcrumbSchema([
       { name: 'Home', path: '/' },
       { name: 'Shop', path: '/shop' },
@@ -335,7 +342,7 @@ export default function ProductDetailPage() {
                 />
               </div>
               <p className="mt-3 text-center text-[11px] text-paperstory-charcoal/50 italic">
-                Pinch or scroll to zoom details • Tap full screen for high-res view
+                Click or tap image to open full-screen zoom &amp; drag preview
               </p>
             </div>
 
@@ -439,24 +446,26 @@ export default function ProductDetailPage() {
                   </div>
                 </div>
 
-                {/* 5. Product details */}
-                <div className="pt-3 border-t border-paperstory-maroon/10">
-                  <h3 className="font-serif text-xs sm:text-sm font-bold text-paperstory-maroon uppercase tracking-wider mb-2">
-                    Product Details
-                  </h3>
-                  <div className="text-xs sm:text-[13px] text-paperstory-charcoal/85 space-y-1.5 bg-paperstory-wash/40 p-3 rounded-xl border border-paperstory-maroon/10 font-sans">
-                    {specsList.map((spec, i) => (
-                      <div key={i}>
-                        <strong>{spec.label}:</strong> {spec.value}
-                      </div>
-                    ))}
-                    {product.includes && (
-                      <div className="pt-1.5 border-t border-paperstory-maroon/10 text-[11px] text-paperstory-charcoal/70">
-                        <strong>Includes:</strong> {product.includes}
-                      </div>
-                    )}
+                {/* 5. Product details (hidden on add-ons per catalog spec) */}
+                {categorySlug !== 'accessories-add-ons' && (
+                  <div className="pt-3 border-t border-paperstory-maroon/10">
+                    <h3 className="font-serif text-xs sm:text-sm font-bold text-paperstory-maroon uppercase tracking-wider mb-2">
+                      Product Details
+                    </h3>
+                    <div className="text-xs sm:text-[13px] text-paperstory-charcoal/85 space-y-1.5 bg-paperstory-wash/40 p-3 rounded-xl border border-paperstory-maroon/10 font-sans">
+                      {specsList.map((spec, i) => (
+                        <div key={i}>
+                          <strong>{spec.label}:</strong> {spec.value}
+                        </div>
+                      ))}
+                      {product.includes && (
+                        <div className="pt-1.5 border-t border-paperstory-maroon/10 text-[11px] text-paperstory-charcoal/70">
+                          <strong>Includes:</strong> {product.includes}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* 6. Production and shipping */}
                 <div className="pt-3 border-t border-paperstory-maroon/10">
@@ -471,7 +480,7 @@ export default function ProductDetailPage() {
                       <strong className="text-black font-bold">Production Time vs. Courier Delivery:</strong> Production time is different and does not include courier transit time.
                     </div>
                     <div className="pt-1.5 border-t border-paperstory-maroon/10">
-                      <strong className="text-black font-bold">Urgent Order:</strong> If you need your order earlier, contact us before placing it — we accommodate urgent orders based on schedule.
+                      <strong className="text-black font-bold">Urgent Order:</strong> If you need your order earlier, contact us before placing it — we accommodate urgent orders based on schedule. <strong className="text-paperstory-maroon">Urgency charges apply.</strong>
                     </div>
                     <div className="pt-1.5 border-t border-paperstory-maroon/10">
                       <strong className="text-black font-bold">Shipping Charges:</strong> Shipping charges are calculated separately and added to your order total. Shipping charges depends on weight, location and selected shipping method.
@@ -527,66 +536,8 @@ export default function ProductDetailPage() {
                         </span>
                       </div>
                     </div>
-                  ) : isWeddingInvite ? (
-                    <div className="rounded-xl bg-paperstory-wash border border-paperstory-maroon/20 p-3.5 space-y-2.5">
-                      {(() => {
-                        const activeStart = getWeddingInviteStartingPrice(effectiveCountry)
-                        return (
-                          <>
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="text-[11px] font-bold uppercase tracking-wider text-paperstory-maroon">
-                                {activeStart
-                                  ? `${activeStart.flag} ${activeStart.name} Starting Price`
-                                  : '💰 Starting Price Per Card'}
-                              </div>
-                              <span className="text-[10px] font-medium text-paperstory-charcoal/65">
-                                Min. 25 cards
-                              </span>
-                            </div>
-
-                            {activeStart ? (
-                              <div className="flex flex-wrap items-baseline gap-2">
-                                <span className="font-sans text-xl sm:text-2xl font-bold text-paperstory-maroon">
-                                  Starting {activeStart.compactLabel}
-                                </span>
-                                {activeStart.currency !== 'PKR' && (
-                                  <span className="font-mono text-xs text-paperstory-charcoal/70">
-                                    ({activeStart.pkrLabel} / card)
-                                  </span>
-                                )}
-                              </div>
-                            ) : (
-                              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-1">
-                                {WEDDING_INVITE_STARTING_PRICES.map((entry) => {
-                                  const conv = formatStartingCardCurrency(entry.pkr, entry.currency)
-                                  return (
-                                    <Link
-                                      key={entry.countryCode}
-                                      to={`${entry.prefix}${location.pathname.replace(/^\/en-[a-z]{2}/i, '')}`}
-                                      className="rounded-lg border border-paperstory-maroon/15 bg-white px-2.5 py-1.5 text-[11px] text-paperstory-charcoal hover:border-paperstory-maroon/40 transition"
-                                    >
-                                      <div className="flex items-center justify-between gap-1">
-                                        <span>{entry.flag} {entry.shortName}</span>
-                                        <span className="font-bold">{conv}</span>
-                                      </div>
-                                      {entry.currency !== 'PKR' && (
-                                        <div className="text-[9px] font-mono text-paperstory-charcoal/55">
-                                          PKR {entry.pkr} / card
-                                        </div>
-                                      )}
-                                    </Link>
-                                  )
-                                })}
-                              </div>
-                            )}
-
-                            <p className="text-[11px] text-paperstory-charcoal/65 font-sans">
-                              Tailored quote based on your exact quantity, cardstock GSM, foil finishes &amp; envelope liners.
-                            </p>
-                          </>
-                        )
-                      })()}
-                    </div>
+                  ) : getRegionalKind(product) ? (
+                    <RegionalProductPricing product={product} countryCode={effectiveCountry} compact={false} />
                   ) : (
                     <div className="flex items-center gap-2.5 rounded-xl bg-paperstory-wash border border-paperstory-maroon/20 p-3">
                       <span className="text-lg">💰</span>

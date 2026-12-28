@@ -20,7 +20,7 @@ export default function FaqSection({ countryCode = null }) {
     {
       question: 'How long does production take, and is it separate from courier delivery?',
       answer:
-        'Yes, production time and shipping time are separate. Our standard production time is 20–30 working days to meticulously print, foil-stamp, hand-assemble, and quality-check each piece. Courier delivery takes an additional 4–7 business days depending on your destination. If you require your order earlier, please contact us before placing it — we accommodate urgent orders based on our studio schedule.',
+        'Yes, production time and shipping time are separate. Our standard production time is 20–30 working days to meticulously print, foil-stamp, hand-assemble, and quality-check each piece. Courier delivery takes an additional 4–7 business days depending on your destination. If you require your order earlier, please contact us before placing it — we accommodate urgent orders based on our studio schedule (urgency charges apply).',
     },
     {
       question: 'Can we customize languages, calligraphy (Urdu, Arabic, English), and colors?',

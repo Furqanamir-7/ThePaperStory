@@ -333,7 +333,143 @@ export function getWeddingInviteStartingPrice(countryCode) {
     ...entry,
     converted,
     pkrLabel,
-    compactLabel: entry.currency === 'PKR' ? `${pkrLabel} / card` : `${converted} / card`,
+    compactLabel: entry.currency === 'PKR' ? `${pkrLabel} / Per Set` : `${converted} / Per Set`,
   }
 }
+
+const REGION_CURRENCY_META = [
+  { countryCode: 'PK', prefix: '/en-pk', name: 'Pakistan', shortName: 'Pakistan', flag: '🇵🇰', currency: 'PKR' },
+  { countryCode: 'GB', prefix: '/en-gb', name: 'United Kingdom', shortName: 'UK', flag: '🇬🇧', currency: 'GBP' },
+  { countryCode: 'US', prefix: '/en-us', name: 'United States', shortName: 'USA', flag: '🇺🇸', currency: 'USD' },
+  { countryCode: 'EU', prefix: '/en-eu', name: 'Europe', shortName: 'Europe', flag: '🇪🇺', currency: 'EUR' },
+  { countryCode: 'AE', prefix: '/en-ae', name: 'UAE', shortName: 'UAE', flag: '🇦🇪', currency: 'AED' },
+  { countryCode: 'CA', prefix: '/en-ca', name: 'Canada', shortName: 'Canada', flag: '🇨🇦', currency: 'CAD' },
+  { countryCode: 'AU', prefix: '/en-au', name: 'Australia', shortName: 'Australia', flag: '🇦🇺', currency: 'AUD' },
+]
+
+function resolveRegionCurrencyEntry(countryCode) {
+  if (!countryCode) return null
+  const upper = String(countryCode).toUpperCase().trim()
+  const alias = upper === 'UK' ? 'GB' : upper === 'USA' ? 'US' : upper === 'UAE' ? 'AE' : upper
+  return REGION_CURRENCY_META.find((r) => r.countryCode === alias) || REGION_CURRENCY_META[2]
+}
+
+export function formatConvertedPriceClean(pkrAmount, currencyCode = 'PKR') {
+  const num = Number(pkrAmount)
+  if (!num || Number.isNaN(num)) return ''
+  const target = String(currencyCode || 'PKR').toUpperCase()
+  if (target === 'PKR') return `PKR ${num.toLocaleString('en-PK')}`
+  const rate = CURRENCY_RATES[target] || CURRENCY_RATES.USD
+  const converted = num * rate
+  const loc = LOCALES.find((l) => l.currency === target) || DEFAULT_LOCALE
+  const formatted = converted < 20 ? converted.toFixed(2) : Math.round(converted).toLocaleString()
+  return `${loc.currencySymbol}${formatted} ${target}`
+}
+
+/** Potli Favours (TPS-F-01): 350 PKR (PK) / 500 PKR (other countries) */
+export function getPotliStartingPrice(countryCode) {
+  const entry = resolveRegionCurrencyEntry(countryCode)
+  if (!entry) return null
+  const pkr = entry.countryCode === 'PK' ? 350 : 500
+  const converted = formatConvertedPriceClean(pkr, entry.currency)
+  return {
+    ...entry,
+    pkr,
+    pkrLabel: `PKR ${pkr}`,
+    converted,
+    compactLabel: converted,
+  }
+}
+
+export const POTLI_ALL_COUNTRY_PRICES = REGION_CURRENCY_META.map((entry) => {
+  const pkr = entry.countryCode === 'PK' ? 350 : 500
+  return {
+    ...entry,
+    pkr,
+    converted: formatConvertedPriceClean(pkr, entry.currency),
+  }
+})
+
+/** Animated Digital / E-Invites: 15,000 PKR (PK) / 20,000 PKR (other regions) */
+export function getAnimatedInvitePricing(countryCode) {
+  const entry = resolveRegionCurrencyEntry(countryCode)
+  if (!entry) return null
+  const pkr = entry.countryCode === 'PK' ? 15000 : 20000
+  const converted = formatConvertedPriceClean(pkr, entry.currency)
+  return {
+    ...entry,
+    pkr,
+    pkrLabel: `PKR ${pkr.toLocaleString('en-PK')}`,
+    converted,
+  }
+}
+
+export const ANIMATED_ALL_COUNTRY_PRICES = REGION_CURRENCY_META.map((entry) => {
+  const pkr = entry.countryCode === 'PK' ? 15000 : 20000
+  return {
+    ...entry,
+    pkr,
+    converted: formatConvertedPriceClean(pkr, entry.currency),
+  }
+})
+
+/** Static Digital / E-Invites: PK (6k / 9k) | Other countries (9k / 12k) */
+export const STATIC_DIGITAL_INCLUDES = [
+  'PDF, JPEG, PNG (files)',
+  'Sent to you on email and WhatsApp as well',
+  'First pages/Initial pages are not included in this amount',
+]
+
+export function getStaticDigitalInvitePricing(countryCode) {
+  const entry = resolveRegionCurrencyEntry(countryCode)
+  if (!entry) return null
+  const isPk = entry.countryCode === 'PK'
+  const ourPkr = isPk ? 6000 : 9000
+  const customPkr = isPk ? 9000 : 12000
+  return {
+    ...entry,
+    ourPkr,
+    customPkr,
+    ourConverted: formatConvertedPriceClean(ourPkr, entry.currency),
+    customConverted: formatConvertedPriceClean(customPkr, entry.currency),
+    includes: STATIC_DIGITAL_INCLUDES,
+  }
+}
+
+export const STATIC_DIGITAL_ALL_COUNTRY_PRICES = REGION_CURRENCY_META.map((entry) => {
+  const isPk = entry.countryCode === 'PK'
+  const ourPkr = isPk ? 6000 : 9000
+  const customPkr = isPk ? 9000 : 12000
+  return {
+    ...entry,
+    ourPkr,
+    customPkr,
+    ourConverted: formatConvertedPriceClean(ourPkr, entry.currency),
+    customConverted: formatConvertedPriceClean(customPkr, entry.currency),
+  }
+})
+
+/** Nikkahnama Certificates: 4,500 PKR (PK) / 6,500 PKR (other countries), Without frame, 12x18 in */
+export function getNikkahnamaPricing(countryCode) {
+  const entry = resolveRegionCurrencyEntry(countryCode)
+  if (!entry) return null
+  const pkr = entry.countryCode === 'PK' ? 4500 : 6500
+  return {
+    ...entry,
+    pkr,
+    pkrLabel: `PKR ${pkr.toLocaleString('en-PK')}`,
+    converted: formatConvertedPriceClean(pkr, entry.currency),
+    note: 'Without frame',
+    size: '12 by 18 inches',
+  }
+}
+
+export const NIKKAHNAMA_ALL_COUNTRY_PRICES = REGION_CURRENCY_META.map((entry) => {
+  const pkr = entry.countryCode === 'PK' ? 4500 : 6500
+  return {
+    ...entry,
+    pkr,
+    converted: formatConvertedPriceClean(pkr, entry.currency),
+  }
+})
 

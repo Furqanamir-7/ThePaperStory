@@ -269,7 +269,7 @@ export function buildFaqSchema(countryCode = null) {
         name: 'How long does production take, and does it include shipping time?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Our standard production time is 20–30 working days to meticulously print, foil-stamp, assemble, and quality-check each suite. Please note that production time is separate and does not include courier transit time. If you need your invitations earlier, contact us prior to ordering as we accommodate urgent orders based on our studio schedule.',
+          text: 'Our standard production time is 20–30 working days to meticulously print, foil-stamp, assemble, and quality-check each suite. Please note that production time is separate and does not include courier transit time. If you need your invitations earlier, contact us prior to ordering as we accommodate urgent orders based on our studio schedule (urgency charges apply).',
         },
       },
       {
@@ -432,7 +432,7 @@ export const CATEGORY_FAQS = {
     },
     {
       q: 'How long does production take, and when should we order?',
-      a: 'Our standard production time is 20–30 working days to meticulously print, foil-stamp, assemble, and quality-check each suite. We recommend ordering 6 to 8 weeks before your planned distribution date. Urgent rush orders can also be accommodated based on studio availability.',
+      a: 'Our standard production time is 20–30 working days to meticulously print, foil-stamp, assemble, and quality-check each suite. We recommend ordering 6 to 8 weeks before your planned distribution date. Urgent rush orders can also be accommodated based on studio availability (urgency charges apply).',
     },
     {
       q: 'Can we customize the language, wording, and calligraphy style?',
@@ -443,8 +443,8 @@ export const CATEGORY_FAQS = {
       a: 'Yes! We ship worldwide via express DHL Express and international tracked couriers. Transit time is typically 3–5 days to Dubai/UAE, 4–6 days to the UK, and 4–7 days to the USA, Canada, and Australia.',
     },
     {
-      q: 'What are the starting prices for custom wedding invitations per card?',
-      a: 'Custom wedding invitations start from PKR 310 per card in Pakistan, PKR 550 (~€1.83 EUR) per card for Europe, and PKR 610 (~£1.69 GBP / ~$2.18 USD / ~A$3.30 AUD) per card for the UK, USA, and Australia (minimum 25 cards). Final pricing depends on your chosen cardstock, foil stamping, envelopes, and add-ons.',
+      q: 'How does the custom design and proof approval process work?',
+      a: 'Once you select a design and share your event details on WhatsApp, we prepare a personalized digital proof with your wording, calligraphy, layout, and colour palette. We include digital proof revisions before anything goes to print, and we offer tracked worldwide delivery via DHL Express.',
     },
     {
       q: 'What paper stocks and premium finishes do you use?',
@@ -479,8 +479,8 @@ export const CATEGORY_FAQS = {
       a: 'Yes, both digital calligraphy and hand-lettered customization are available. We format the groom, bride, witnesses, and officiant signature fields according to your ceremony requirements.',
     },
     {
-      q: 'Do certificates come with presentation folders or framing options?',
-      a: 'Yes! We offer velvet presentation folios, hardcover keepsake boxes, and certificate tubes stamped with custom gold foil.',
+      q: 'How are Nikkah certificates crafted and delivered?',
+      a: 'Each Nikkah certificate is produced using digital printing on heavy archival cardstock (size 12 by 18 inches, without frame), formatted with your couple names, date, and ceremony details.',
     },
     {
       q: 'How fast can a Nikkahnama be delivered in Pakistan or internationally?',

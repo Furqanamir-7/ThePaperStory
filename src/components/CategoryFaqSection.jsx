@@ -74,7 +74,7 @@ export default function CategoryFaqSection({ categorySlug, categoryName }) {
               Have a Custom Vision for Your {categoryName}?
             </h3>
             <p className="mt-1 text-xs sm:text-sm text-paperstory-cream/85 max-w-xl">
-              Collaborate one-on-one with Fatima and Huzaifa. We accommodate bespoke cardstocks, foil stamping, Urdu calligraphy, and urgent timelines.
+              Collaborate one-on-one with Fatima and Huzaifa. We accommodate bespoke cardstocks, foil stamping, Urdu calligraphy, and urgent timelines (urgency charges apply).
             </p>
           </div>
           <div className="shrink-0 flex flex-col items-center sm:items-end gap-2">

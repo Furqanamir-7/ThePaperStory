@@ -60,6 +60,7 @@ export const SEO_WEDDING = {
   64: 'Blush Peony & Rose Gold Wedding Invitation',
   65: 'Eucalyptus & Linen Modern Wedding Suite',
   66: 'Burgundy Blossom Royal Wedding Invitation Card',
+  67: 'Royal Paisley Arch Save the Date & Wedding Suite',
 };
 
 export const SEO_DIGITAL_IMAGE_WEDDING = {
@@ -136,7 +137,7 @@ export const SEO_FAVOURS = {
   // Box Favours
   'Baby Announcement Box': 'Pastel Pink Teddy Baby Announcement Gift Box',
   'Sweet Baby Announcement Gift Box Favour': 'Pastel Pink Teddy Baby Announcement Gift Box',
-  'Customised Baby Announcement Box': 'Luxury Keepsake Baby Announcement Gift Box',
+  'Customised Baby Announcement Box': 'Pastel Pink Teddy Baby Announcement Gift Box',
   'Customised Bid Box': 'Arabic Calligraphy Sabr & Salah Wedding Bid Box',
   'Personalised Wedding Bid Box Favour': 'Arabic Calligraphy Sabr & Salah Wedding Bid Box',
   'Customised Chocolate Box': 'Plum & Gold Foil Slider Chocolate Favour Box',

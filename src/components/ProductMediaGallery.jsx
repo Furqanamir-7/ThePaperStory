@@ -26,6 +26,7 @@ export default function ProductMediaGallery({
   const lastTapRef = useRef(0)
   const pinchStartRef = useRef({ dist: 0, scale: 1 })
   const mouseDragRef = useRef({ isDown: false, startX: 0, startY: 0, didMove: false })
+  const touchHandledRef = useRef(0)
 
   // Sync index from props if controlled
   useEffect(() => {
@@ -171,7 +172,7 @@ export default function ProductMediaGallery({
     }
   }
 
-  const handleTouchEnd = () => {
+  const handleTouchEnd = (e) => {
     if (isVideo) return
 
     pinchStartRef.current = { dist: 0, scale: 1 }
@@ -183,8 +184,22 @@ export default function ProductMediaGallery({
     if (scale === 1 && hasMultiple) {
       if (swipeOffset < -45) {
         setIndex(currentIndex + 1)
+        setSwipeOffset(0)
+        return
       } else if (swipeOffset > 45) {
         setIndex(currentIndex - 1)
+        setSwipeOffset(0)
+        return
+      }
+    }
+
+    const t = e.changedTouches?.[0]
+    if (t && scale === 1 && !e.target?.closest?.('button')) {
+      const dx = Math.abs(t.clientX - touchStartRef.current.x)
+      const dy = Math.abs(t.clientY - touchStartRef.current.y)
+      if (dx < 10 && dy < 10) {
+        touchHandledRef.current = Date.now()
+        setShowLightbox(true)
       }
     }
     setSwipeOffset(0)
@@ -258,23 +273,12 @@ export default function ProductMediaGallery({
     }
     setSwipeOffset(0)
 
-    // Click without drag: Toggle zoom on desktop!
-    if (!didMove && isDown) {
-      const el = containerRef.current
-      if (!el) return
+    // Click without drag: Open fullscreen lightbox preview
+    if (!didMove && isDown && Date.now() - touchHandledRef.current > 400) {
       if (scale > 1) {
         resetZoom()
       } else {
-        const rect = el.getBoundingClientRect()
-        const xRel = (e.clientX - rect.left) / rect.width
-        const yRel = (e.clientY - rect.top) / rect.height
-        const targetScale = 2.4
-        const targetPan = clampPan(targetScale, {
-          x: (0.5 - xRel) * rect.width * (targetScale - 1),
-          y: (0.5 - yRel) * rect.height * (targetScale - 1),
-        })
-        setScale(targetScale)
-        setPan(targetPan)
+        setShowLightbox(true)
       }
     }
   }
@@ -485,8 +489,8 @@ export default function ProductMediaGallery({
             {isZoomed
               ? 'Drag or move mouse to pan · Tap 1× to reset'
               : hasMultiple
-                ? 'Pinch or click to zoom · Swipe to browse'
-                : 'Pinch on mobile · Click or scroll to zoom'}
+                ? 'Click image for full-screen zoom · Swipe to browse'
+                : 'Click image for full-screen zoom & drag preview'}
           </span>
         </div>
       </div>

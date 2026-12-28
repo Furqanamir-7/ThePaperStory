@@ -122,6 +122,64 @@ const DEFAULT_SETTINGS = {
   metaPixelId: '',
 };
 
+function normalizeUpdatedCatalogProducts(productsList = []) {
+  const seenImg = new Set()
+  return (productsList || [])
+    .filter((p) => {
+      if (!p) return false
+      const nameLower = String(p.name || '').trim().toLowerCase()
+      const img0 = String((p.images && p.images[0]) || p.image || '')
+      // Remove duplicate Baby Announcement Favour card (TPS-F-06) while keeping primary TPS-F-02
+      if (p.categorySlug === 'favours' && nameLower === 'luxury keepsake baby announcement gift box') {
+        return false
+      }
+      if (p.categorySlug === 'favours' && img0.includes('/favours/baby-announcement-box/')) {
+        if (seenImg.has('/favours/baby-announcement-box/')) return false
+        seenImg.add('/favours/baby-announcement-box/')
+      }
+      return true
+    })
+    .map((p) => {
+      const code = String(p.code || p.sku || '').toUpperCase()
+      if (code === 'TPS-WI-07' && Array.isArray(p.images)) {
+        const cleanedImgs = p.images.filter(
+          (src) => src !== '/wedding-invites/design-7/18.jpg' && src !== '/wedding-invites/design-7/19.jpg'
+        )
+        if (cleanedImgs.length !== p.images.length) {
+          return {
+            ...p,
+            images: cleanedImgs,
+            image: cleanedImgs.includes(p.image) ? p.image : (cleanedImgs[0] || p.image),
+          }
+        }
+      }
+      if (p.categorySlug === 'nikkahnama') {
+        const nextSpecs = Array.isArray(p.specifications)
+          ? p.specifications
+              .filter((s) => !/presentation\s*folder/i.test(String(s?.label || '')))
+              .map((s) => {
+                if (/printing\s*technique/i.test(String(s?.label || ''))) {
+                  return { ...s, value: 'Digital printing' }
+                }
+                if (/certificate\s*size/i.test(String(s?.label || ''))) {
+                  return { ...s, value: '12 by 18 inches (Without frame)' }
+                }
+                return s
+              })
+          : p.specifications
+        const nextIncluded = Array.isArray(p.whatsIncluded)
+          ? p.whatsIncluded.filter((line) => !/presentation\s*folder/i.test(String(line || '')))
+          : p.whatsIncluded
+        return {
+          ...p,
+          specifications: nextSpecs,
+          whatsIncluded: nextIncluded,
+        }
+      }
+      return p
+    })
+}
+
 function seedInitialProducts() {
   const list = [];
 
@@ -295,6 +353,7 @@ export function AdminDataProvider({ children }) {
             return updated;
           });
         }
+        parsed.products = normalizeUpdatedCatalogProducts(parsed.products);
         // Orders are loaded from public.orders when signed in as admin (never stored in catalog localStorage)
         parsed.orders = [];
 
@@ -541,10 +600,12 @@ export function AdminDataProvider({ children }) {
             (p) => p.id && !seededIds.has(String(p.id)) && !deletedProdSet.has(String(p.id).toUpperCase())
           );
 
-          const cleanedProducts = [...merged, ...customProducts].map((p) => ({
-            ...p,
-            description: stripAutoAddedDetails(p.description),
-          }));
+          const cleanedProducts = normalizeUpdatedCatalogProducts(
+            [...merged, ...customProducts].map((p) => ({
+              ...p,
+              description: stripAutoAddedDetails(p.description),
+            }))
+          );
           if (cleanedProducts.some((p) => Number.isFinite(p.sortOrder))) {
             cleanedProducts.sort((a, b) => (a.sortOrder ?? 999999) - (b.sortOrder ?? 999999));
           }

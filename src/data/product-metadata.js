@@ -141,7 +141,8 @@ export const WEDDING_DESCRIPTIONS = {
   63: formatWeddingTemplate('Heirloom-inspired damask pattern in burnished gold on heavy cream cardstock, accompanied by an RSVP insert card.'),
   64: formatWeddingTemplate('Lush blush peony florals with reflective rose gold foil typography, soft vellum jacket, and wax seal closure.'),
   65: formatWeddingTemplate('Minimalist eucalyptus greenery illustration on natural linen-textured cardstock with clean contemporary typography.'),
-  66: formatWeddingTemplate('Deep burgundy and cream invitation suite featuring delicate cherry blossom accents, gold foiled names, and customized matching stationery.')
+  66: formatWeddingTemplate('Deep burgundy and cream invitation suite featuring delicate cherry blossom accents, gold foiled names, and customized matching stationery.'),
+  67: formatWeddingTemplate('Regal paisley arched wedding invitation suite and matching scalloped Save the Date card framed with ornate crimson, blush, and antique gold border detailing on textured cardstock.')
 };
 
 export function formatNikkahTemplate(summary, specs = {}) {
@@ -150,84 +151,75 @@ export function formatNikkahTemplate(summary, specs = {}) {
 
 export const NIKKAH_DESCRIPTIONS = {
   1: formatNikkahTemplate(
-    'An exquisite heirloom Nikkah Certificate hand-painted by master artisans with delicate botanical watercolors and illuminated Arabic calligraphy. Features the sacred Quranic verse "And We created you in pairs" (Wa Khalaqnakum Azwaja), surrounded by intricately painted floral garlands, soft rose blush tones, and lush olive foliage. Each piece is an original work of art on heavy archival textured cardstock, presented in a luxury keepsake folder for ceremonial signing.',
+    'An exquisite heirloom Nikkah Certificate hand-painted by master artisans with delicate botanical watercolors and illuminated Arabic calligraphy. Features the sacred Quranic verse "And We created you in pairs" (Wa Khalaqnakum Azwaja), surrounded by intricately painted floral garlands, soft rose blush tones, and lush olive foliage. Each piece is an original work of art on heavy archival textured cardstock (12 by 18 inches, without frame).',
     {
-      cardSize: 'A3 (11.7 × 16.5 inches)',
+      cardSize: '12 by 18 inches (Without frame)',
       cardStock: 'Archival Heavyweight Textured Cotton Card (360–400 GSM)',
-      folder: 'Signature Protective Velvet Keepsake Folder',
-      printing: 'Original Hand-Painted Watercolor & Traditional Arabic Calligraphy'
+      printing: 'Digital printing'
     }
   ),
   2: formatNikkahTemplate(
     'A timeless ceremonial Nikkah Certificate framed by delicate pastel watercolor flora, blooming peonies, and romantic blush botanicals. Designed with crisp ceremonial vows, bilingual Arabic and English calligraphy headings, and formal signature lines for the bride, groom, Wali, and witnesses. Printed on museum-grade textured stock that resists fading for generations.',
     {
-      cardSize: 'A3 (11.7 × 16.5 inches)',
+      cardSize: '12 by 18 inches (Without frame)',
       cardStock: '9K Archival Textured Card (350 GSM)',
-      folder: 'Protective Luxury Keepsake Folder',
-      printing: 'High-Definition Archival Pigment Printing'
+      printing: 'Digital printing'
     }
   ),
   3: formatNikkahTemplate(
     'Understated modern elegance designed for couples who appreciate clean aesthetics. Features minimalist fine-line botanical branch sketches, airy typography, and graceful Urdu and English calligraphy. The warm ivory cardstock gives a sophisticated, contemporary feel suited for framing in modern home interiors.',
     {
-      cardSize: 'A3 (11.7 × 16.5 inches)',
+      cardSize: '12 by 18 inches (Without frame)',
       cardStock: 'Warm Off-White Cotton Felt Card (320–350 GSM)',
-      folder: 'Sleek Signature Certificate Sleeve',
-      printing: 'Fine Line Digital Archival Print'
+      printing: 'Digital printing'
     }
   ),
   4: formatNikkahTemplate(
     'A sleek contemporary Nikkah Certificate designed with structured geometric borders and modern Islamic typography. Created specifically for intimate Nikkah ceremonies and signing moments, with crisp contrasts, tailored vow clauses, and gold foil accents.',
     {
-      cardSize: 'A3 (11.7 × 16.5 inches)',
+      cardSize: '12 by 18 inches (Without frame)',
       cardStock: 'Premium Textured Matte Card (350 GSM)',
-      folder: 'Keepsake Hardcover Folder',
-      printing: 'Precision Archival Print with Gold Accents'
+      printing: 'Digital printing'
     }
   ),
   5: formatNikkahTemplate(
     'An ornate traditional Nikkahnama design featuring an arched Islamic mihrab crest, arabesque filigree motifs, and flowing nastaliq Urdu calligraphy. Perfect for traditional South Asian wedding celebrations, capturing royal court grandeur and sacred marital commitment.',
     {
-      cardSize: 'A3 (11.7 × 16.5 inches)',
+      cardSize: '12 by 18 inches (Without frame)',
       cardStock: 'Premium Heavy Textured Card (350 GSM)',
-      folder: 'Deluxe Velvet Presentation Folder',
-      printing: 'High-Resolution Archival Digital Printing'
+      printing: 'Digital printing'
     }
   ),
   6: formatNikkahTemplate(
     'A majestic Nikkahnama featuring shimmering metallic gold ornamental borders, rich geometric Islamic tessellations, and prominent Bismillah calligraphy. The luminous border catches the light during the signing ceremony, creating stunning photographs and video memories.',
     {
-      cardSize: 'A3 (11.7 × 16.5 inches)',
+      cardSize: '12 by 18 inches (Without frame)',
       cardStock: 'Heavyweight Pearl Archival Stock (360 GSM)',
-      folder: 'Luxury Golden Ribbon Keepsake Folder',
-      printing: 'Archival Print with Gilded Gold Foil Border'
+      printing: 'Digital printing'
     }
   ),
   7: formatNikkahTemplate(
     'Fully personalized bespoke Nikkah Certificate crafted with custom hand-penned or digital calligraphy of the bride and groom\'s names. Features ornate decorative crests, floral embellishments, and customized clauses to preserve the sacred memory of your wedding day forever.',
     {
-      cardSize: 'A3 (11.7 × 16.5 inches)',
+      cardSize: '12 by 18 inches (Without frame)',
       cardStock: '9K Textured Archival Card (350 GSM)',
-      folder: 'Signature Hardcover Keepsake Folder',
-      printing: 'Custom Calligraphy & Archival Pigment Print'
+      printing: 'Digital printing'
     }
   ),
   8: formatNikkahTemplate(
     'Inspired by classical illuminated Islamic manuscripts, this regal Nikkahnama suite features gilded circular medallion rosettes, ornate Thuluth script, and symmetrical arabesque illuminated headers. An authentic heirloom piece designed to be treasured, framed, and displayed for generations.',
     {
-      cardSize: 'A3 (11.7 × 16.5 inches)',
+      cardSize: '12 by 18 inches (Without frame)',
       cardStock: 'Antique Ivory Deckled Cotton Card (360 GSM)',
-      folder: 'Regal Certificate Folder with Ribbon Tie',
-      printing: 'Illuminated Archival Print with Gold Accents'
+      printing: 'Digital printing'
     }
   ),
   9: formatNikkahTemplate(
     'A breathtaking showpiece Nikkahnama combining lush royal emerald and burgundy botanical wreaths with reflective raised gold foil stamping. The opulent floral crest and shimmering gold typography make this one of our most coveted bridal keepsakes, perfect for high-profile luxury weddings.',
     {
-      cardSize: 'A3 (11.7 × 16.5 inches)',
+      cardSize: '12 by 18 inches (Without frame)',
       cardStock: '9K Textured Archival Cotton Card (380 GSM)',
-      folder: 'Luxury Velvet Presentation Mount',
-      printing: 'Raised Metallic Gold Foil Stamping & Archival Print'
+      printing: 'Digital printing'
     }
   )
 };
@@ -262,10 +254,9 @@ export const CATEGORY_WHATS_INCLUDED = {
     'Fast 24-48 Hour Turnaround with Complimentary Proof Revisions'
   ],
   'nikkahnama': [
-    '1x Luxury Printed / Hand-Embellished Nikkah Certificate',
-    '1x Hardbound Presentation Folder or Velvet Keepsake Box',
+    '1x Luxury Nikkah Certificate (Size: 12 by 18 inches, Without frame)',
     'Complimentary Feather Calligraphy Signing Pen with Gold Accents',
-    'Custom Couple Names & Nikah Date Calligraphy / Foil Imprint',
+    'Custom Couple Names & Nikah Date Calligraphy / Print',
     'Complimentary Digital Text & Proof Approval'
   ],
   'stationary-items': [

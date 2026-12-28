@@ -1,13 +1,9 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
-import { formatDisplayPrice, getLocaleFromPath, getWeddingInviteStartingPrice, WEDDING_INVITE_STARTING_PRICES, formatStartingCardCurrency, localizedPath } from '../config/locales'
+import { formatDisplayPrice, getLocaleFromPath } from '../config/locales'
 import { useRegionLocation } from '../context/LocationContext'
-
-const ALL_COUNTRY_START_LINE = WEDDING_INVITE_STARTING_PRICES.map((entry) => {
-  const conv = entry.currency === 'PKR' ? `PKR ${entry.pkr}` : formatStartingCardCurrency(entry.pkr, entry.currency).replace(/\s+[A-Z]{3}$/, '')
-  return `${entry.shortName}: ${conv}`
-}).join(' · ')
+import RegionalProductPricing, { getRegionalKind } from './RegionalProductPricing'
 
 export default function ProductCard({ product }) {
   if (!product) return null
@@ -39,10 +35,7 @@ export default function ProductCard({ product }) {
   const displayPrice = product.showPrice && product.price
     ? formatDisplayPrice(product.price, activeLocale)
     : null
-  const isWeddingInvite = product.categorySlug === 'wedding-invitations'
-  const weddingStartingPrice = !displayPrice && isWeddingInvite
-    ? getWeddingInviteStartingPrice(effectiveCountry)
-    : null
+  const hasRegionalPricing = !displayPrice && Boolean(getRegionalKind(product))
   const imgAlt = `${product.name} — ${product.category || 'Bespoke Wedding Stationery'} by The Paper Story`
 
   const mediaAndMeta = (
@@ -137,21 +130,8 @@ export default function ProductCard({ product }) {
           <p className="mt-1 font-sans text-xs sm:text-sm font-semibold text-paperstory-maroon">
             {displayPrice}
           </p>
-        ) : isWeddingInvite ? (
-          weddingStartingPrice ? (
-            <p className="mt-1 font-sans text-xs sm:text-sm font-bold text-paperstory-maroon">
-              Starting {weddingStartingPrice.compactLabel}
-            </p>
-          ) : (
-            <div className="mt-1 space-y-0.5">
-              <p className="font-sans text-[11px] sm:text-xs font-bold text-paperstory-maroon">
-                Starting Prices / Card
-              </p>
-              <p className="font-sans text-[10px] leading-snug text-paperstory-charcoal/75">
-                {ALL_COUNTRY_START_LINE}
-              </p>
-            </div>
-          )
+        ) : hasRegionalPricing ? (
+          <RegionalProductPricing product={product} countryCode={effectiveCountry} compact={true} />
         ) : (
           <p className="mt-1 font-sans text-[11px] sm:text-xs text-paperstory-charcoal/60 italic">
             Price on Request

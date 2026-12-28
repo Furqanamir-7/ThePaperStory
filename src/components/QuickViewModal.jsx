@@ -4,8 +4,9 @@ import { Link, useLocation } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { useAdminData } from '../admin/AdminDataContext'
 import { buildWhatsAppUrl, buildProductWhatsAppMessage, getProductDirectUrl } from '../utils/whatsapp'
-import { getLocaleFromPath, getWeddingInviteStartingPrice, WEDDING_INVITE_STARTING_PRICES, formatStartingCardCurrency } from '../config/locales'
+import { getLocaleFromPath } from '../config/locales'
 import { useRegionLocation } from '../context/LocationContext'
+import RegionalProductPricing, { getRegionalKind } from './RegionalProductPricing'
 import ProductMediaGallery from './ProductMediaGallery'
 import FormattedDescription from './FormattedDescription'
 import {
@@ -182,33 +183,8 @@ export default function QuickViewModal({ product, onClose }) {
                   <span className="font-sans text-xl sm:text-2xl font-bold text-paperstory-maroon">
                     {product.price}
                   </span>
-                ) : isWeddingInvite ? (
-                  (() => {
-                    const start = getWeddingInviteStartingPrice(effectiveCountry)
-                    const allRates = WEDDING_INVITE_STARTING_PRICES.map((entry) => {
-                      const conv = entry.currency === 'PKR' ? `PKR ${entry.pkr}` : formatStartingCardCurrency(entry.pkr, entry.currency).replace(/\s+[A-Z]{3}$/, '')
-                      return `${entry.shortName}: ${conv}`
-                    }).join(' · ')
-                    return start ? (
-                      <div className="text-xs sm:text-sm text-paperstory-maroon font-semibold">
-                        <span>
-                          Starting at {start.compactLabel}{' '}
-                          {start.currency !== 'PKR' && (
-                            <span className="font-mono text-xs text-paperstory-charcoal/65">
-                              ({start.pkrLabel})
-                            </span>
-                          )}
-                        </span>
-                      </div>
-                    ) : (
-                      <div className="space-y-1 text-xs sm:text-sm text-paperstory-maroon font-semibold">
-                        <div>Starting Prices Per Card</div>
-                        <div className="text-[11px] font-normal text-paperstory-charcoal/75">
-                          {allRates}
-                        </div>
-                      </div>
-                    )
-                  })()
+                ) : getRegionalKind(activeProduct) ? (
+                  <RegionalProductPricing product={activeProduct} countryCode={effectiveCountry} compact={true} />
                 ) : (
                   <span className="font-sans text-sm sm:text-base text-paperstory-charcoal/70 italic">
                     Price available on inquiry (Custom orders vary by quantity)

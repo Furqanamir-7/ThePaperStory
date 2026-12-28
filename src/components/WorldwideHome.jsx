@@ -61,7 +61,7 @@ export default function WorldwideHome() {
                 </div>
                 {start && (
                   <div className="mt-1 text-[10px] font-semibold text-paperstory-charcoal/75">
-                    From {start.converted} / card
+                    From {start.converted} / Per Set
                   </div>
                 )}
               </Link>
