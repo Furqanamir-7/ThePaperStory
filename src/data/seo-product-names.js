@@ -61,6 +61,9 @@ export const SEO_WEDDING = {
   65: 'Eucalyptus & Linen Modern Wedding Suite',
   66: 'Burgundy Blossom Royal Wedding Invitation Card',
   67: 'Royal Paisley Arch Save the Date & Wedding Suite',
+  68: 'Peach Blossom & Gold Save the Date Suite',
+  69: 'Mint Arch & Botanical Peacock Garden Suite',
+  70: 'Crimson Branch Pocketfold Wedding Invitation',
 };
 
 export const SEO_DIGITAL_IMAGE_WEDDING = {

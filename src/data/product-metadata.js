@@ -142,7 +142,10 @@ export const WEDDING_DESCRIPTIONS = {
   64: formatWeddingTemplate('Lush blush peony florals with reflective rose gold foil typography, soft vellum jacket, and wax seal closure.'),
   65: formatWeddingTemplate('Minimalist eucalyptus greenery illustration on natural linen-textured cardstock with clean contemporary typography.'),
   66: formatWeddingTemplate('Deep burgundy and cream invitation suite featuring delicate cherry blossom accents, gold foiled names, and customized matching stationery.'),
-  67: formatWeddingTemplate('Regal paisley arched wedding invitation suite and matching scalloped Save the Date card framed with ornate crimson, blush, and antique gold border detailing on textured cardstock.')
+  67: formatWeddingTemplate('Regal paisley arched wedding invitation suite and matching scalloped Save the Date card framed with ornate crimson, blush, and antique gold border detailing on textured cardstock.'),
+  68: formatWeddingTemplate('Warm ivory and peach watercolor blossom Save the Date card finished with shimmering copper-gold script calligraphy on textured archival cardstock.'),
+  69: formatWeddingTemplate('Soft mint green scalloped arch wedding invitation framed by blooming crimson garden roses, delicate birds, and a royal peacock illustration.'),
+  70: formatWeddingTemplate('Deep crimson pocketfold wedding invitation suite paired with delicate cream botanical liner accents and refined traditional calligraphy.')
 };
 
 export function formatNikkahTemplate(summary, specs = {}) {

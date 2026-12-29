@@ -3458,9 +3458,6 @@
     <image:image>
       <image:loc>https://www.thepaperstory.store/wedding-invites/design-16/06.jpg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/wedding-invites/design-16/07.jpg</image:loc>
-    </image:image>
   </url>
   <url>
     <loc>https://www.thepaperstory.store/product/TPS-WI-17</loc>
@@ -3757,9 +3754,6 @@
     </image:image>
     <image:image>
       <image:loc>https://www.thepaperstory.store/wedding-invites/design-26/04.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/wedding-invites/design-26/05.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -4061,9 +4055,6 @@
     <image:image>
       <image:loc>https://www.thepaperstory.store/wedding-invites/design-42/04.jpg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/wedding-invites/design-42/05.jpg</image:loc>
-    </image:image>
   </url>
   <url>
     <loc>https://www.thepaperstory.store/product/TPS-WI-43</loc>
@@ -4205,9 +4196,6 @@
     <image:image>
       <image:loc>https://www.thepaperstory.store/wedding-invites/design-52/03.jpg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/wedding-invites/design-52/05.jpg</image:loc>
-    </image:image>
   </url>
   <url>
     <loc>https://www.thepaperstory.store/product/TPS-WI-53</loc>
@@ -4265,9 +4253,6 @@
   </url>
   <url>
     <loc>https://www.thepaperstory.store/product/TPS-WI-56</loc>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/wedding-invites/design-56/05.jpg</image:loc>
-    </image:image>
     <image:image>
       <image:loc>https://www.thepaperstory.store/wedding-invites/design-56/01.jpg</image:loc>
     </image:image>
@@ -4462,6 +4447,24 @@
     </image:image>
     <image:image>
       <image:loc>https://www.thepaperstory.store/wedding-invites/design-67/02.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.thepaperstory.store/product/TPS-WI-68</loc>
+    <image:image>
+      <image:loc>https://www.thepaperstory.store/wedding-invites/design-68/01.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.thepaperstory.store/product/TPS-WI-69</loc>
+    <image:image>
+      <image:loc>https://www.thepaperstory.store/wedding-invites/design-69/01.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.thepaperstory.store/product/TPS-WI-70</loc>
+    <image:image>
+      <image:loc>https://www.thepaperstory.store/wedding-invites/design-70/01.jpg</image:loc>
     </image:image>
   </url>
   <url>

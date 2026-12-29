@@ -122,6 +122,16 @@ const DEFAULT_SETTINGS = {
   metaPixelId: '',
 };
 
+const MISMATCHED_WI_IMAGES = new Set([
+  '/wedding-invites/design-7/18.jpg',
+  '/wedding-invites/design-7/19.jpg',
+  '/wedding-invites/design-16/07.jpg',
+  '/wedding-invites/design-26/05.jpg',
+  '/wedding-invites/design-42/05.jpg',
+  '/wedding-invites/design-52/05.jpg',
+  '/wedding-invites/design-56/05.jpg',
+])
+
 function normalizeUpdatedCatalogProducts(productsList = []) {
   const seenImg = new Set()
   return (productsList || [])
@@ -140,11 +150,8 @@ function normalizeUpdatedCatalogProducts(productsList = []) {
       return true
     })
     .map((p) => {
-      const code = String(p.code || p.sku || '').toUpperCase()
-      if (code === 'TPS-WI-07' && Array.isArray(p.images)) {
-        const cleanedImgs = p.images.filter(
-          (src) => src !== '/wedding-invites/design-7/18.jpg' && src !== '/wedding-invites/design-7/19.jpg'
-        )
+      if (p.categorySlug === 'wedding-invitations' && Array.isArray(p.images)) {
+        const cleanedImgs = p.images.filter((src) => !MISMATCHED_WI_IMAGES.has(src))
         if (cleanedImgs.length !== p.images.length) {
           return {
             ...p,

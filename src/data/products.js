@@ -704,7 +704,6 @@ const WEDDING_GALLERY_BASE = [
       '/wedding-invites/design-26/02.jpg',
       '/wedding-invites/design-26/03.jpg',
       '/wedding-invites/design-26/04.jpg',
-      '/wedding-invites/design-26/05.jpg',
     ],
   },
 ]

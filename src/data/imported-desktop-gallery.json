@@ -242,8 +242,7 @@
         "/wedding-invites/design-16/03.jpg",
         "/wedding-invites/design-16/04.jpg",
         "/wedding-invites/design-16/05.jpg",
-        "/wedding-invites/design-16/06.jpg",
-        "/wedding-invites/design-16/07.jpg"
+        "/wedding-invites/design-16/06.jpg"
       ]
     },
     {
@@ -435,8 +434,7 @@
         "/wedding-invites/design-26/01.jpg",
         "/wedding-invites/design-26/02.jpg",
         "/wedding-invites/design-26/03.jpg",
-        "/wedding-invites/design-26/04.jpg",
-        "/wedding-invites/design-26/05.jpg"
+        "/wedding-invites/design-26/04.jpg"
       ]
     },
     {
@@ -608,8 +606,7 @@
         "/wedding-invites/design-42/01.jpg",
         "/wedding-invites/design-42/02.jpg",
         "/wedding-invites/design-42/03.jpg",
-        "/wedding-invites/design-42/04.jpg",
-        "/wedding-invites/design-42/05.jpg"
+        "/wedding-invites/design-42/04.jpg"
       ]
     },
     {
@@ -696,8 +693,7 @@
         "/wedding-invites/design-52/02.jpg",
         "/wedding-invites/design-52/04.jpg",
         "/wedding-invites/design-52/01.jpg",
-        "/wedding-invites/design-52/03.jpg",
-        "/wedding-invites/design-52/05.jpg"
+        "/wedding-invites/design-52/03.jpg"
       ]
     },
     {
@@ -737,7 +733,6 @@
       "designNumber": 56,
       "name": "Design 56",
       "images": [
-        "/wedding-invites/design-56/05.jpg",
         "/wedding-invites/design-56/01.jpg",
         "/wedding-invites/design-56/02.jpg",
         "/wedding-invites/design-56/03.jpg",
@@ -858,6 +853,27 @@
       "images": [
         "/wedding-invites/design-67/01.jpg",
         "/wedding-invites/design-67/02.jpg"
+      ]
+    },
+    {
+      "designNumber": 68,
+      "name": "Design 68",
+      "images": [
+        "/wedding-invites/design-68/01.jpg"
+      ]
+    },
+    {
+      "designNumber": 69,
+      "name": "Design 69",
+      "images": [
+        "/wedding-invites/design-69/01.jpg"
+      ]
+    },
+    {
+      "designNumber": 70,
+      "name": "Design 70",
+      "images": [
+        "/wedding-invites/design-70/01.jpg"
       ]
     }
   ],
