@@ -1447,6 +1447,7 @@ function resolveSeoDesignName({ name, categorySlug, subcategorySlug, typeSlug, d
 }
 
 function addDesigns({
+  id,
   name,
   code,
   sku,
@@ -1473,7 +1474,7 @@ function addDesigns({
     const resolvedCode = code || sku || getProductCode(baseObj, designNum)
     return [
       {
-        id: productId++,
+        id: id ?? productId++,
         code: resolvedCode,
         sku: sku || resolvedCode,
         designNumber: designNum,
@@ -1669,6 +1670,10 @@ function buildAllProducts() {
               })
             )
           }
+          // Pin next category start ID to canonical prod-112 so gifting-envelopes-tags..wax-seals match live catalog
+          if (sub.slug === cat.subcategories[cat.subcategories.length - 1]?.slug) {
+            productId = 112
+          }
           continue
         }
 
@@ -1817,10 +1822,23 @@ function buildAllProducts() {
       continue;
     }
 
+const ORIGINAL_WEDDING_ID_BY_DESIGN = {
+  1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 10: 10,
+  11: 11, 12: 12, 13: 13, 14: 14, 16: 15, 17: 16, 18: 17, 19: 18, 20: 19, 21: 20,
+  22: 21, 23: 22, 24: 23, 25: 24, 26: 25, 27: 26, 28: 27, 29: 28, 30: 29, 31: 30,
+  32: 31, 33: 32, 34: 33, 36: 34, 39: 35, 42: 36, 43: 37, 45: 38, 46: 39, 47: 40,
+  49: 41, 50: 42, 51: 43, 52: 44, 53: 45, 54: 46, 55: 47, 56: 48, 57: 49, 58: 50,
+  59: 51, 60: 52, 61: 53, 62: 54, 63: 55, 64: 56, 65: 57, 66: 58,
+}
+
     if (cat.slug === 'wedding-invitations') {
       for (const design of WEDDING_GALLERY) {
+        const dNum = design.designNumber ?? weddingDesignNumber(design.images)
+        const stableId = ORIGINAL_WEDDING_ID_BY_DESIGN[dNum] ?? (dNum ? `wi-${dNum}` : undefined)
         all.push(
           ...addDesigns({
+            id: stableId,
+            designNumber: dNum,
             categorySlug: cat.slug,
             whatsappLabel: 'Wedding Invitation',
             galleryImages: design.images,
@@ -1833,6 +1851,8 @@ function buildAllProducts() {
           })
         )
       }
+      // Keep digital-invitations onward pinned to their canonical prod-59+ IDs
+      productId = 59
     }
     // Skip placeholder products (boxes / greeting-cards) until real photos are added
   }

@@ -154,6 +154,16 @@ async function fetchProductMeta(env, rawCode) {
   }
 }
 
+const MERGED_PRODUCT_REDIRECTS = {
+  'tps-wi-41': '/product/TPS-WI-18',
+  'tps-wi-51': '/product/TPS-WI-18',
+  'tps-wi-50': '/product/TPS-WI-01',
+  'tps-wi-57': '/product/TPS-WI-33',
+  'tps-wi-58': '/product/TPS-WI-29',
+  'tps-wi-44': '/product/TPS-WI-02',
+  'tps-wi-53': '/product/TPS-WI-04',
+}
+
 async function existing(context) {
   const { request, next, env } = context
   const url = new URL(request.url)
@@ -172,6 +182,12 @@ async function existing(context) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return next()
 
   const match = url.pathname.match(PRODUCT_PATH_RE)
+  if (match) {
+    const redirectTarget = MERGED_PRODUCT_REDIRECTS[safeDecode(match[1]).trim().toLowerCase()]
+    if (redirectTarget) {
+      return Response.redirect(new URL(redirectTarget + url.search, url).href, 301)
+    }
+  }
   const queryCode = url.searchParams.get('code') || url.searchParams.get('item') || url.searchParams.get('design')
   if (!match && !queryCode) return next()
 

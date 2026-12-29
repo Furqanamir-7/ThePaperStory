@@ -132,26 +132,95 @@ const MISMATCHED_WI_IMAGES = new Set([
   '/wedding-invites/design-56/05.jpg',
 ])
 
+const DROPPED_DUP_WI_IMAGES = new Set([
+  ...MISMATCHED_WI_IMAGES,
+  '/wedding-invites/design-11/04.jpg',
+  '/wedding-invites/design-32/16.jpg',
+  '/wedding-invites/design-32/17.jpg',
+  '/wedding-invites/design-32/18.jpg',
+  '/wedding-invites/design-32/19.jpg',
+  '/wedding-invites/design-32/20.jpg',
+  '/wedding-invites/design-33/12.jpg',
+  '/wedding-invites/design-33/13.jpg',
+  '/wedding-invites/design-58/01.jpg',
+  '/wedding-invites/design-58/03.jpg',
+  '/wedding-invites/design-65/01.jpg',
+  '/wedding-invites/design-65/02.jpg',
+  '/wedding-invites/design-65/03.jpg',
+  '/wedding-invites/design-65/04.jpg',
+  '/wedding-invites/design-65/05.jpg',
+  '/wedding-invites/design-66/01.jpg',
+  '/wedding-invites/design-66/02.jpg',
+  '/wedding-invites/design-66/03.jpg',
+  '/wedding-invites/design-66/04.jpg',
+  '/wedding-invites/design-66/05.jpg',
+  '/wedding-invites/design-52/01.jpg',
+  '/wedding-invites/design-52/02.jpg',
+  '/wedding-invites/design-52/03.jpg',
+  '/wedding-invites/design-52/04.jpg',
+  '/wedding-invites/design-61/05.jpg',
+])
+
+const MERGE_WI_INTO = {
+  'TPS-WI-41': 'TPS-WI-18',
+  'TPS-WI-51': 'TPS-WI-18',
+  'TPS-WI-50': 'TPS-WI-01',
+  'TPS-WI-57': 'TPS-WI-33',
+  'TPS-WI-58': 'TPS-WI-29',
+  'TPS-WI-44': 'TPS-WI-02',
+  'TPS-WI-53': 'TPS-WI-04',
+}
+
 function normalizeUpdatedCatalogProducts(productsList = []) {
   const seenImg = new Set()
+  const extraImagesByTargetCode = new Map()
+
+  for (const p of productsList || []) {
+    if (!p || p.categorySlug !== 'wedding-invitations') continue
+    const code = String(p.code || p.sku || '').toUpperCase()
+    const targetCode = MERGE_WI_INTO[code]
+    if (!targetCode) continue
+    const arr = extraImagesByTargetCode.get(targetCode) || []
+    for (const src of p.images || (p.image ? [p.image] : [])) {
+      if (src && !DROPPED_DUP_WI_IMAGES.has(src)) arr.push(src)
+    }
+    extraImagesByTargetCode.set(targetCode, arr)
+  }
+
   return (productsList || [])
     .filter((p) => {
       if (!p) return false
       const nameLower = String(p.name || '').trim().toLowerCase()
       const img0 = String((p.images && p.images[0]) || p.image || '')
+      if (p.categorySlug === 'wedding-invitations') {
+        const code = String(p.code || p.sku || '').toUpperCase()
+        if (MERGE_WI_INTO[code]) return false
+      }
       // Remove duplicate Baby Announcement Favour card (TPS-F-06) while keeping primary TPS-F-02
       if (p.categorySlug === 'favours' && nameLower === 'luxury keepsake baby announcement gift box') {
         return false
       }
-      if (p.categorySlug === 'favours' && img0.includes('/favours/baby-announcement-box/')) {
-        if (seenImg.has('/favours/baby-announcement-box/')) return false
-        seenImg.add('/favours/baby-announcement-box/')
+      if (p.categorySlug === 'favours') {
+        const favMatch = img0.match(/\/favours\/([^/]+)\//i)
+        if (favMatch) {
+          const folderKey = `/favours/${favMatch[1].toLowerCase()}/`
+          if (seenImg.has(folderKey)) return false
+          seenImg.add(folderKey)
+        }
       }
       return true
     })
     .map((p) => {
       if (p.categorySlug === 'wedding-invitations' && Array.isArray(p.images)) {
-        const cleanedImgs = p.images.filter((src) => !MISMATCHED_WI_IMAGES.has(src))
+        const code = String(p.code || p.sku || '').toUpperCase()
+        const cleanedImgs = p.images.filter((src) => !DROPPED_DUP_WI_IMAGES.has(src))
+        const seenUrls = new Set(cleanedImgs)
+        for (const extraSrc of extraImagesByTargetCode.get(code) || []) {
+          if (extraSrc && !seenUrls.has(extraSrc)) {
+            cleanedImgs.push(extraSrc)
+            seenUrls.add(extraSrc)
+          }
+        }
         if (cleanedImgs.length !== p.images.length) {
           return {
             ...p,
@@ -280,7 +349,13 @@ export function AdminDataProvider({ children }) {
           if (deletedProductIds.has(sId) || (sCode && deletedProductIds.has(sCode))) {
             return; // Stay deleted
           }
-          const existing = existingById.get(String(s.id)) || existingByCode.get(sCode);
+          const byIdMatch = existingById.get(String(s.id));
+          const sameCat = byIdMatch && (!byIdMatch.categorySlug || !s.categorySlug || byIdMatch.categorySlug === s.categorySlug);
+          const sameFavourFolder =
+            !sameCat ||
+            s.categorySlug !== 'favours' ||
+            String(byIdMatch.images?.[0] || '').split('/')[2] === String(s.images?.[0] || '').split('/')[2];
+          const existing = (sameCat && sameFavourFolder ? byIdMatch : null) || existingByCode.get(sCode);
           if (existing) {
             const isFavour = s.categorySlug === 'favours';
             const keepCustomCode = Boolean(existing.updatedAt || existing.sortOrder != null);
@@ -583,7 +658,13 @@ export function AdminDataProvider({ children }) {
             if (deletedProdSet.has(sId) || (sCode && deletedProdSet.has(sCode))) {
               return; // Product was deleted by an admin; keep it deleted
             }
-            const existing = existingById.get(String(s.id)) || existingByCode.get(sCode);
+            const byIdMatch = existingById.get(String(s.id));
+            const sameCat = byIdMatch && (!byIdMatch.categorySlug || !s.categorySlug || byIdMatch.categorySlug === s.categorySlug);
+            const sameFavourFolder =
+              !sameCat ||
+              s.categorySlug !== 'favours' ||
+              String(byIdMatch.images?.[0] || '').split('/')[2] === String(s.images?.[0] || '').split('/')[2];
+            const existing = (sameCat && sameFavourFolder ? byIdMatch : null) || existingByCode.get(sCode);
             if (existing) {
               const isFavour = s.categorySlug === 'favours';
               const keepCustomCode = Boolean(existing.updatedAt || existing.sortOrder != null);
