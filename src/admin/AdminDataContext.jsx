@@ -134,7 +134,56 @@ const MISMATCHED_WI_IMAGES = new Set([
 
 const DROPPED_DUP_WI_IMAGES = new Set([
   ...MISMATCHED_WI_IMAGES,
+  '/wedding-invites/design-5/07.jpg',
+  '/wedding-invites/design-7/10.jpg',
+  '/wedding-invites/design-7/11.jpg',
+  '/wedding-invites/design-7/12.jpg',
+  '/wedding-invites/design-7/13.jpg',
+  '/wedding-invites/design-7/14.jpg',
+  '/wedding-invites/design-7/15.jpg',
+  '/wedding-invites/design-7/16.jpg',
+  '/wedding-invites/design-7/17.jpg',
+  '/wedding-invites/design-9/07.jpg',
+  '/wedding-invites/design-9/08.jpg',
+  '/wedding-invites/design-9/09.jpg',
+  '/wedding-invites/design-9/10.jpg',
+  '/wedding-invites/design-9/11.jpg',
+  '/wedding-invites/design-10/06.jpg',
+  '/wedding-invites/design-10/07.jpg',
+  '/wedding-invites/design-10/08.jpg',
+  '/wedding-invites/design-10/09.jpg',
+  '/wedding-invites/design-10/14.jpg',
+  '/wedding-invites/design-10/15.jpg',
   '/wedding-invites/design-11/04.jpg',
+  '/wedding-invites/design-12/07.jpg',
+  '/wedding-invites/design-12/08.jpg',
+  '/wedding-invites/design-12/09.jpg',
+  '/wedding-invites/design-12/10.jpg',
+  '/wedding-invites/design-12/13.jpg',
+  '/wedding-invites/design-12/14.jpg',
+  '/wedding-invites/design-12/15.jpg',
+  '/wedding-invites/design-12/16.jpg',
+  '/wedding-invites/design-13/06.jpg',
+  '/wedding-invites/design-13/07.jpg',
+  '/wedding-invites/design-13/08.jpg',
+  '/wedding-invites/design-13/09.jpg',
+  '/wedding-invites/design-13/10.jpg',
+  '/wedding-invites/design-13/11.jpg',
+  '/wedding-invites/design-13/12.jpg',
+  '/wedding-invites/design-13/13.jpg',
+  '/wedding-invites/design-13/14.jpg',
+  '/wedding-invites/design-14/05.jpg',
+  '/wedding-invites/design-14/07.jpg',
+  '/wedding-invites/design-14/08.jpg',
+  '/wedding-invites/design-14/09.jpg',
+  '/wedding-invites/design-14/10.jpg',
+  '/wedding-invites/design-16/05.jpg',
+  '/wedding-invites/design-20/06.jpg',
+  '/wedding-invites/design-20/14.jpg',
+  '/wedding-invites/design-20/15.jpg',
+  '/wedding-invites/design-20/22.jpg',
+  '/wedding-invites/design-20/23.jpg',
+  '/wedding-invites/design-20/24.jpg',
   '/wedding-invites/design-32/16.jpg',
   '/wedding-invites/design-32/17.jpg',
   '/wedding-invites/design-32/18.jpg',
@@ -142,8 +191,66 @@ const DROPPED_DUP_WI_IMAGES = new Set([
   '/wedding-invites/design-32/20.jpg',
   '/wedding-invites/design-33/12.jpg',
   '/wedding-invites/design-33/13.jpg',
+  '/wedding-invites/design-42/01.jpg',
+  '/wedding-invites/design-42/03.jpg',
+  '/wedding-invites/design-43/01.jpg',
+  '/wedding-invites/design-43/05.jpg',
+  '/wedding-invites/design-51/01.jpg',
+  '/wedding-invites/design-51/02.jpg',
+  '/wedding-invites/design-51/03.jpg',
+  '/wedding-invites/design-51/04.jpg',
+  '/wedding-invites/design-51/05.jpg',
+  '/wedding-invites/design-52/01.jpg',
+  '/wedding-invites/design-52/02.jpg',
+  '/wedding-invites/design-52/03.jpg',
+  '/wedding-invites/design-52/04.jpg',
+  '/wedding-invites/design-53/01.jpg',
+  '/wedding-invites/design-53/02.jpg',
+  '/wedding-invites/design-53/03.jpg',
+  '/wedding-invites/design-53/04.jpg',
+  '/wedding-invites/design-53/05.jpg',
+  '/wedding-invites/design-54/01.jpg',
+  '/wedding-invites/design-54/02.jpg',
+  '/wedding-invites/design-54/03.jpg',
+  '/wedding-invites/design-54/04.jpg',
+  '/wedding-invites/design-54/05.jpg',
+  '/wedding-invites/design-55/01.jpg',
+  '/wedding-invites/design-55/02.jpg',
+  '/wedding-invites/design-55/03.jpg',
+  '/wedding-invites/design-55/04.jpg',
+  '/wedding-invites/design-55/05.jpg',
+  '/wedding-invites/design-56/01.jpg',
+  '/wedding-invites/design-56/02.jpg',
+  '/wedding-invites/design-56/03.jpg',
+  '/wedding-invites/design-56/04.jpg',
   '/wedding-invites/design-58/01.jpg',
+  '/wedding-invites/design-58/02.jpg',
   '/wedding-invites/design-58/03.jpg',
+  '/wedding-invites/design-58/04.jpg',
+  '/wedding-invites/design-58/05.jpg',
+  '/wedding-invites/design-59/01.jpg',
+  '/wedding-invites/design-60/01.jpg',
+  '/wedding-invites/design-60/02.jpg',
+  '/wedding-invites/design-60/03.jpg',
+  '/wedding-invites/design-60/04.jpg',
+  '/wedding-invites/design-60/05.jpg',
+  '/wedding-invites/design-61/02.jpg',
+  '/wedding-invites/design-61/03.jpg',
+  '/wedding-invites/design-61/04.jpg',
+  '/wedding-invites/design-61/05.jpg',
+  '/wedding-invites/design-62/01.jpg',
+  '/wedding-invites/design-62/02.jpg',
+  '/wedding-invites/design-62/03.jpg',
+  '/wedding-invites/design-62/04.jpg',
+  '/wedding-invites/design-62/05.jpg',
+  '/wedding-invites/design-63/01.jpg',
+  '/wedding-invites/design-63/02.jpg',
+  '/wedding-invites/design-63/03.jpg',
+  '/wedding-invites/design-64/01.jpg',
+  '/wedding-invites/design-64/02.jpg',
+  '/wedding-invites/design-64/03.jpg',
+  '/wedding-invites/design-64/04.jpg',
+  '/wedding-invites/design-64/05.jpg',
   '/wedding-invites/design-65/01.jpg',
   '/wedding-invites/design-65/02.jpg',
   '/wedding-invites/design-65/03.jpg',
@@ -154,22 +261,42 @@ const DROPPED_DUP_WI_IMAGES = new Set([
   '/wedding-invites/design-66/03.jpg',
   '/wedding-invites/design-66/04.jpg',
   '/wedding-invites/design-66/05.jpg',
-  '/wedding-invites/design-52/01.jpg',
-  '/wedding-invites/design-52/02.jpg',
-  '/wedding-invites/design-52/03.jpg',
-  '/wedding-invites/design-52/04.jpg',
-  '/wedding-invites/design-61/05.jpg',
 ])
 
-const MERGE_WI_INTO = {
-  'TPS-WI-41': 'TPS-WI-18',
-  'TPS-WI-51': 'TPS-WI-18',
-  'TPS-WI-50': 'TPS-WI-01',
-  'TPS-WI-57': 'TPS-WI-33',
-  'TPS-WI-58': 'TPS-WI-29',
-  'TPS-WI-44': 'TPS-WI-02',
-  'TPS-WI-53': 'TPS-WI-04',
+// Keyed by immutable product ID so admin reordering/renumbering never corrupts or re-merges wrong cards
+const MERGED_WI_ID_INTO = {
+  'prod-41': 'prod-11',
+  'prod-51': 'prod-11',
+  'prod-50': 'prod-22',
+  'prod-57': 'prod-31',
+  'prod-58': 'prod-32',
+  'prod-44': 'prod-8',
+  'prod-53': 'prod-27',
+  'prod-45': 'prod-9',
+  'prod-47': 'prod-34',
+  'prod-36': 'prod-16',
+  'prod-48': 'prod-16',
+  'prod-37': 'prod-17',
+  'prod-43': 'prod-33',
+  'prod-46': 'prod-wi-69',
+  'prod-52': 'prod-26',
+  'prod-54': 'prod-28',
+  'prod-56': 'prod-30',
+  'prod-55': 'prod-29',
 }
+
+// Strip folders that previously leaked into the wrong design targets
+const STRIP_WI_FOLDERS_BY_ID = {
+  'prod-22': ['/wedding-invites/design-50/', '/wedding-invites/design-63/'],
+  'prod-11': ['/wedding-invites/design-50/', '/wedding-invites/design-64/'],
+  'prod-8': ['/wedding-invites/design-54/'],
+  'prod-27': ['/wedding-invites/design-68/'],
+}
+
+// Media IDs from merged TPS-WI-37 (`prod-36`) that duplicate TPS-WI-22 (`design-17/02.jpg`)
+const DROPPED_MERGED_MEDIA_URLS = new Set([
+  '/api/media?id=media_b2567b605ea9942b_195103',
+])
 
 const IMAGE_INVITE_DEFAULT_DESCRIPTION =
   'High-definition e-card invitation tailored for instant sharing on WhatsApp and social media with interactive maps and RSVP integration.\n\nWhat you get: \nPDF, JPEG, PNG (files) \nSent to you on email and WhatsApp as well\n\nFirst pages/Initial pages are separately charged';
@@ -208,7 +335,7 @@ function normalizeUpdatedCategories(catsList = []) {
 
 function normalizeUpdatedCatalogProducts(productsList = []) {
   const seenImg = new Set()
-  const extraImagesByTargetCode = new Map()
+  const extraImagesByTargetId = new Map()
 
   // Sync template details edited on TPS-DI-01 / TPS-DI-02 across all Image Invitations
   const diTemplates = (productsList || []).filter(
@@ -239,14 +366,14 @@ function normalizeUpdatedCatalogProducts(productsList = []) {
 
   for (const p of productsList || []) {
     if (!p || p.categorySlug !== 'wedding-invitations') continue
-    const code = String(p.code || p.sku || '').toUpperCase()
-    const targetCode = MERGE_WI_INTO[code]
-    if (!targetCode) continue
-    const arr = extraImagesByTargetCode.get(targetCode) || []
+    const pid = String(p.id || '')
+    const targetId = MERGED_WI_ID_INTO[pid]
+    if (!targetId) continue
+    const arr = extraImagesByTargetId.get(targetId) || []
     for (const src of p.images || (p.image ? [p.image] : [])) {
-      if (src && !DROPPED_DUP_WI_IMAGES.has(src)) arr.push(src)
+      if (src && !DROPPED_DUP_WI_IMAGES.has(src) && !DROPPED_MERGED_MEDIA_URLS.has(src)) arr.push(src)
     }
-    extraImagesByTargetCode.set(targetCode, arr)
+    extraImagesByTargetId.set(targetId, arr)
   }
 
   return (productsList || [])
@@ -255,8 +382,7 @@ function normalizeUpdatedCatalogProducts(productsList = []) {
       const nameLower = String(p.name || '').trim().toLowerCase()
       const img0 = String((p.images && p.images[0]) || p.image || '')
       if (p.categorySlug === 'wedding-invitations') {
-        const code = String(p.code || p.sku || '').toUpperCase()
-        if (MERGE_WI_INTO[code]) return false
+        if (MERGED_WI_ID_INTO[String(p.id || '')]) return false
       }
       // Remove duplicate Baby Announcement Favour card (TPS-F-06) while keeping primary TPS-F-02
       if (p.categorySlug === 'favours' && nameLower === 'luxury keepsake baby announcement gift box') {
@@ -274,10 +400,19 @@ function normalizeUpdatedCatalogProducts(productsList = []) {
     })
     .map((p) => {
       if (p.categorySlug === 'wedding-invitations' && Array.isArray(p.images)) {
-        const code = String(p.code || p.sku || '').toUpperCase()
-        const cleanedImgs = p.images.filter((src) => !DROPPED_DUP_WI_IMAGES.has(src))
-        const seenUrls = new Set(cleanedImgs)
-        for (const extraSrc of extraImagesByTargetCode.get(code) || []) {
+        const pid = String(p.id || '')
+        const stripPrefixes = STRIP_WI_FOLDERS_BY_ID[pid] || []
+        const cleanedImgs = []
+        const seenUrls = new Set()
+        for (const src of p.images) {
+          if (!src || DROPPED_DUP_WI_IMAGES.has(src)) continue
+          if (stripPrefixes.some((pref) => String(src).includes(pref))) continue
+          if (!seenUrls.has(src)) {
+            cleanedImgs.push(src)
+            seenUrls.add(src)
+          }
+        }
+        for (const extraSrc of extraImagesByTargetId.get(pid) || []) {
           if (extraSrc && !seenUrls.has(extraSrc)) {
             cleanedImgs.push(extraSrc)
             seenUrls.add(extraSrc)
@@ -447,7 +582,10 @@ export function AdminDataProvider({ children }) {
             !sameCat ||
             s.categorySlug !== 'favours' ||
             String(byIdMatch.images?.[0] || '').split('/')[2] === String(s.images?.[0] || '').split('/')[2];
-          const existing = (sameCat && sameFavourFolder ? byIdMatch : null) || existingByCode.get(sCode);
+          // Never fall back to mutable TPS-WI-XX code matching for wedding invitations (prevents cross-card cloning after reorders)
+          const existing =
+            (sameCat && sameFavourFolder ? byIdMatch : null) ||
+            (s.categorySlug === 'wedding-invitations' ? null : existingByCode.get(sCode));
           if (existing) {
             const isFavour = s.categorySlug === 'favours';
             const keepCustomCode = Boolean(existing.updatedAt || existing.sortOrder != null);
@@ -757,7 +895,10 @@ export function AdminDataProvider({ children }) {
               !sameCat ||
               s.categorySlug !== 'favours' ||
               String(byIdMatch.images?.[0] || '').split('/')[2] === String(s.images?.[0] || '').split('/')[2];
-            const existing = (sameCat && sameFavourFolder ? byIdMatch : null) || existingByCode.get(sCode);
+            // Never fall back to mutable TPS-WI-XX code matching for wedding invitations (prevents cross-card cloning after reorders)
+            const existing =
+              (sameCat && sameFavourFolder ? byIdMatch : null) ||
+              (s.categorySlug === 'wedding-invitations' ? null : existingByCode.get(sCode));
             if (existing) {
               const isFavour = s.categorySlug === 'favours';
               const keepCustomCode = Boolean(existing.updatedAt || existing.sortOrder != null);

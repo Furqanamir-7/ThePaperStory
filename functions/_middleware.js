@@ -162,6 +162,16 @@ const MERGED_PRODUCT_REDIRECTS = {
   'tps-wi-58': '/product/TPS-WI-29',
   'tps-wi-44': '/product/TPS-WI-02',
   'tps-wi-53': '/product/TPS-WI-04',
+  'tps-wi-43': '/product/TPS-WI-16',
+  'tps-wi-45': '/product/TPS-WI-36',
+  'tps-wi-37': '/product/TPS-WI-22',
+  'tps-wi-46': '/product/TPS-WI-22',
+  'tps-wi-38': '/product/TPS-WI-23',
+  'tps-wi-42': '/product/TPS-WI-35',
+  'tps-wi-48': '/product/TPS-WI-28',
+  'tps-wi-49': '/product/TPS-WI-30',
+  'tps-wi-64': '/product/TPS-WI-32',
+  'tps-wi-63': '/product/TPS-WI-31',
 }
 
 async function existing(context) {

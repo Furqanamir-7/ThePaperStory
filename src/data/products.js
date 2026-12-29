@@ -1857,6 +1857,7 @@ const ORIGINAL_WEDDING_ID_BY_DESIGN = {
         all.push(
           ...addDesigns({
             id: stableId,
+            code: dNum === 50 ? 'TPS-WI-71' : undefined,
             designNumber: dNum,
             categorySlug: cat.slug,
             whatsappLabel: 'Wedding Invitation',
@@ -1893,7 +1894,7 @@ const ORIGINAL_WEDDING_ID_BY_DESIGN = {
       let code
       if (slug === 'wedding-invitations') {
         designNum = product.designNumber || categoryCounters[slug]
-        code = `TPS-WI-${String(designNum).padStart(2, '0')}`
+        code = product.code || `TPS-WI-${String(designNum).padStart(2, '0')}`
       } else {
         designNum = categoryCounters[slug]
         code = `TPS-${initial}-${String(designNum).padStart(2, '0')}`
