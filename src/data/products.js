@@ -91,7 +91,7 @@ export const shopCategories = [
     subcategories: [
       {
         slug: 'image-invitation',
-        label: 'Image Invitation',
+        label: 'E-Invite/Image Invitation',
         tagline: 'Invitation designs that are easy to share on WhatsApp and email',
         whatsappPrefix: 'Digital Invitation (Image)',
         types: [
@@ -101,7 +101,7 @@ export const shopCategories = [
       },
       {
         slug: 'animated-invitation',
-        label: 'Animated Invitations',
+        label: 'Animated Video Invitation',
         tagline: 'Bring your invitation to life with music and motion',
         whatsappPrefix: 'Digital Invitation (Animated)',
         types: [
@@ -112,7 +112,7 @@ export const shopCategories = [
       },
       {
         slug: 'website-invitation',
-        label: 'Website Invitation',
+        label: 'Wedding Invitation Website',
         tagline: 'A full wedding website invitation guests can open and explore',
         whatsappPrefix: 'Digital Invitation (Website)',
         externalUrl: 'https://wedding-invite-sand-eight.vercel.app/',
@@ -1982,7 +1982,7 @@ const GET_CUSTOMISED_DIGITAL = {
 
 const WEBSITE_WEDDING_INVITE = {
   id: 'website-wedding-invite',
-  name: 'Website Invitation',
+  name: 'Wedding Invitation Website',
   category: 'Digital Invitations',
   categorySlug: 'digital-invitations',
   subcategorySlug: 'image-invitation',

@@ -179,6 +179,25 @@ const IMAGE_INVITE_DEFAULT_SPECS = [
   { label: 'File Format', value: 'PDF, JPEG, PNG' },
 ];
 
+const DIGITAL_SUBCATEGORY_LABELS = {
+  'image-invitation': 'E-Invite/Image Invitation',
+  'animated-invitation': 'Animated Video Invitation',
+  'website-invitation': 'Wedding Invitation Website',
+};
+
+function normalizeUpdatedCategories(catsList = []) {
+  return (catsList || []).map((c) => {
+    if (!c || c.slug !== 'digital-invitations' || !Array.isArray(c.subcategories)) return c;
+    return {
+      ...c,
+      subcategories: c.subcategories.map((sub) => {
+        const nextLabel = DIGITAL_SUBCATEGORY_LABELS[sub?.slug];
+        return nextLabel ? { ...sub, label: nextLabel } : sub;
+      }),
+    };
+  });
+}
+
 function normalizeUpdatedCatalogProducts(productsList = []) {
   const seenImg = new Set()
   const extraImagesByTargetCode = new Map()
@@ -500,6 +519,7 @@ export function AdminDataProvider({ children }) {
             return updated;
           });
         }
+        parsed.categories = normalizeUpdatedCategories(parsed.categories);
         parsed.products = normalizeUpdatedCatalogProducts(parsed.products);
         // Orders are loaded from public.orders when signed in as admin (never stored in catalog localStorage)
         parsed.orders = [];
@@ -765,8 +785,10 @@ export function AdminDataProvider({ children }) {
 
           // Handle categories respecting deleted list
           const rawCats = remote.categories || prev.categories || DEFAULT_CATEGORIES;
-          const cleanedCats = rawCats.filter(
-            (c) => !deletedCatSet.has(String(c.id).toLowerCase()) && !deletedCatSet.has(String(c.slug).toLowerCase())
+          const cleanedCats = normalizeUpdatedCategories(
+            rawCats.filter(
+              (c) => !deletedCatSet.has(String(c.id).toLowerCase()) && !deletedCatSet.has(String(c.slug).toLowerCase())
+            )
           );
 
           const updated = {
