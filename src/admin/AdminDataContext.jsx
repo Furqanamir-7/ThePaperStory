@@ -302,8 +302,16 @@ const IMAGE_INVITE_DEFAULT_DESCRIPTION =
   'High-definition e-card invitation tailored for instant sharing on WhatsApp and social media with interactive maps and RSVP integration.\n\nWhat you get: \nPDF, JPEG, PNG (files) \nSent to you on email and WhatsApp as well\n\nFirst pages/Initial pages are separately charged';
 
 const IMAGE_INVITE_DEFAULT_SPECS = [
-  { label: 'Size', value: '1080x1920px' },
+  { label: 'Size', value: '1920x1080px' },
   { label: 'File Format', value: 'PDF, JPEG, PNG' },
+];
+
+const ANIMATED_INVITE_DEFAULT_DESCRIPTION =
+  'High-definition Digital Invitation tailored for instant sharing on WhatsApp and social media with interactive maps and RSVP integration.';
+
+const ANIMATED_INVITE_DEFAULT_SPECS = [
+  { label: 'Size', value: '1920x1080px' },
+  { label: 'File Format', value: 'mp4' },
 ];
 
 const DIGITAL_SUBCATEGORY_LABELS = {
@@ -335,6 +343,7 @@ function normalizeUpdatedCategories(catsList = []) {
 
 function normalizeUpdatedCatalogProducts(productsList = []) {
   const seenImg = new Set()
+  const seenActiveCodes = new Set()
   const extraImagesByTargetId = new Map()
 
   // Sync template details edited on TPS-DI-01 / TPS-DI-02 across all Image Invitations
@@ -350,18 +359,57 @@ function normalizeUpdatedCatalogProducts(productsList = []) {
   const diSourceUpdatedMs = diSource?.updatedAt
     ? new Date(diSource.updatedAt).getTime()
     : Date.parse('2026-12-29T09:44:37.309Z')
+  const diRawSpecs =
+    Array.isArray(diSource?.specifications) && diSource.specifications.length > 0
+      ? diSource.specifications
+      : IMAGE_INVITE_DEFAULT_SPECS
+  const diSpecsWith1920 = diRawSpecs.map((s) =>
+    /^size$/i.test(String(s?.label || '').trim()) && String(s?.value || '').trim() === '1080x1920px'
+      ? { ...s, value: '1920x1080px' }
+      : s
+  )
   const diSharedDetails = {
     description: diSource?.description || IMAGE_INVITE_DEFAULT_DESCRIPTION,
-    specifications:
-      Array.isArray(diSource?.specifications) && diSource.specifications.length > 0
-        ? diSource.specifications
-        : IMAGE_INVITE_DEFAULT_SPECS,
-    cardSize: diSource?.cardSize ?? '1080x1920px',
+    specifications: diSpecsWith1920,
+    cardSize: diSource?.cardSize === '1080x1920px' || !diSource?.cardSize ? '1920x1080px' : diSource.cardSize,
     cardStock: diSource?.cardStock ?? '',
     envelopeStock: diSource?.envelopeStock ?? '',
     printTechnique: diSource?.printTechnique ?? '',
     minQuantity: diSource?.minQuantity ?? 25,
     productionTime: diSource?.productionTime ?? '20–30 working days',
+  }
+
+  // Sync template details from TPS-DI-14 / TPS-DI-13 across all Animated Video Invitations
+  const animTemplates = (productsList || []).filter(
+    (p) =>
+      p &&
+      p.categorySlug === 'digital-invitations' &&
+      p.subcategorySlug === 'animated-invitation' &&
+      ['TPS-DI-13', 'TPS-DI-14'].includes(String(p.code || p.sku || '').toUpperCase())
+  )
+  animTemplates.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0))
+  const animSource = animTemplates[0] || null
+  const animSourceUpdatedMs = animSource?.updatedAt
+    ? new Date(animSource.updatedAt).getTime()
+    : Date.parse('2026-12-29T19:42:42.319Z')
+  const animRawSpecs =
+    Array.isArray(animSource?.specifications) && animSource.specifications.length > 0
+      ? animSource.specifications
+      : ANIMATED_INVITE_DEFAULT_SPECS
+  const animSpecsWith1920 = animRawSpecs.map((s) =>
+    /^size$/i.test(String(s?.label || '').trim()) && String(s?.value || '').trim() === '1080x1920px'
+      ? { ...s, value: '1920x1080px' }
+      : s
+  )
+  const animSharedDetails = {
+    description: animSource?.description || ANIMATED_INVITE_DEFAULT_DESCRIPTION,
+    specifications: animSpecsWith1920,
+    cardSize: animSource?.cardSize === '1080x1920px' || !animSource?.cardSize ? '1920x1080px' : animSource.cardSize,
+    cardStock: animSource?.cardStock ?? '',
+    envelopeStock: animSource?.envelopeStock ?? '',
+    printTechnique: animSource?.printTechnique ?? '',
+    minQuantity: animSource?.minQuantity ?? 25,
+    productionTime: animSource?.productionTime ?? '20–30 working days',
   }
 
   for (const p of productsList || []) {
@@ -395,6 +443,12 @@ function normalizeUpdatedCatalogProducts(productsList = []) {
           if (seenImg.has(folderKey)) return false
           seenImg.add(folderKey)
         }
+      }
+      // Prevent duplicate active design codes (e.g. duplicate TPS-WI-54) from ever re-appearing
+      const activeCode = String(p.code || p.sku || '').trim().toUpperCase()
+      if (activeCode) {
+        if (seenActiveCodes.has(activeCode)) return false
+        seenActiveCodes.add(activeCode)
       }
       return true
     })
@@ -456,21 +510,58 @@ function normalizeUpdatedCatalogProducts(productsList = []) {
         const hasOldBoilerplateDesc =
           !p.description ||
           /^High-definition digital video and e-card invitation/i.test(String(p.description).trim())
-        const hasOldPhysicalSpecs =
+        const hasOldSizeOrSpecs =
           !Array.isArray(p.specifications) ||
           p.specifications.length === 0 ||
-          p.specifications.some((s) => /card size|9k textured|art card/i.test(`${s?.label || ''} ${s?.value || ''}`))
-        if (pCode !== srcCode && ((!pUpdatedMs || pUpdatedMs <= diSourceUpdatedMs) || hasOldBoilerplateDesc || hasOldPhysicalSpecs)) {
+          p.specifications.some((s) => /card size|9k textured|art card|1080x1920px/i.test(`${s?.label || ''} ${s?.value || ''}`)) ||
+          p.cardSize === '1080x1920px'
+        if (pCode !== srcCode ? ((!pUpdatedMs || pUpdatedMs <= diSourceUpdatedMs) || hasOldBoilerplateDesc || hasOldSizeOrSpecs) : hasOldSizeOrSpecs) {
           return {
             ...p,
-            description: hasOldBoilerplateDesc || !pUpdatedMs || pUpdatedMs <= diSourceUpdatedMs ? diSharedDetails.description : p.description,
-            specifications: hasOldPhysicalSpecs || !pUpdatedMs || pUpdatedMs <= diSourceUpdatedMs ? diSharedDetails.specifications : p.specifications,
+            description: pCode !== srcCode && (hasOldBoilerplateDesc || !pUpdatedMs || pUpdatedMs <= diSourceUpdatedMs) ? diSharedDetails.description : p.description,
+            specifications: hasOldSizeOrSpecs || !pUpdatedMs || pUpdatedMs <= diSourceUpdatedMs ? diSharedDetails.specifications : p.specifications,
             cardSize: diSharedDetails.cardSize,
             cardStock: diSharedDetails.cardStock,
             envelopeStock: diSharedDetails.envelopeStock,
             printTechnique: diSharedDetails.printTechnique,
             minQuantity: diSharedDetails.minQuantity,
             productionTime: diSharedDetails.productionTime,
+          }
+        }
+      }
+      if (p.categorySlug === 'digital-invitations' && p.subcategorySlug === 'animated-invitation') {
+        const pCode = String(p.code || p.sku || '').toUpperCase()
+        const srcCode = String(animSource?.code || animSource?.sku || 'TPS-DI-14').toUpperCase()
+        const pUpdatedMs = p.updatedAt ? new Date(p.updatedAt).getTime() : 0
+        const hasOldBoilerplateDesc =
+          !p.description ||
+          /^High-definition digital video and e-card invitation/i.test(String(p.description).trim())
+        const hasOldSpecsOrSize =
+          !Array.isArray(p.specifications) ||
+          p.specifications.length === 0 ||
+          p.specifications.some((s) => /card size|9k textured|art card|1080x1920px/i.test(`${s?.label || ''} ${s?.value || ''}`)) ||
+          p.cardSize === '1080x1920px'
+        if (pCode !== srcCode ? ((!pUpdatedMs || pUpdatedMs <= animSourceUpdatedMs) || hasOldBoilerplateDesc || hasOldSpecsOrSize) : hasOldSpecsOrSize) {
+          return {
+            ...p,
+            description: pCode !== srcCode && (hasOldBoilerplateDesc || !pUpdatedMs || pUpdatedMs <= animSourceUpdatedMs) ? animSharedDetails.description : p.description,
+            specifications: hasOldSpecsOrSize || !pUpdatedMs || pUpdatedMs <= animSourceUpdatedMs ? animSharedDetails.specifications : p.specifications,
+            cardSize: animSharedDetails.cardSize,
+            cardStock: animSharedDetails.cardStock,
+            envelopeStock: animSharedDetails.envelopeStock,
+            printTechnique: animSharedDetails.printTechnique,
+            minQuantity: animSharedDetails.minQuantity,
+            productionTime: animSharedDetails.productionTime,
+          }
+        }
+      }
+      if (Array.isArray(p.images) && p.images.length > 1) {
+        const deduped = Array.from(new Set(p.images.filter(Boolean)))
+        if (deduped.length !== p.images.length) {
+          return {
+            ...p,
+            images: deduped,
+            image: deduped.includes(p.image) ? p.image : (deduped[0] || p.image),
           }
         }
       }
@@ -573,8 +664,8 @@ export function AdminDataProvider({ children }) {
         seeded.forEach((s) => {
           const sId = String(s.id).toUpperCase();
           const sCode = (s.code || s.sku || '').toUpperCase();
-          if (deletedProductIds.has(sId) || (sCode && deletedProductIds.has(sCode))) {
-            return; // Stay deleted
+          if (deletedProductIds.has(sId) || (sCode && deletedProductIds.has(sCode)) || MERGED_WI_ID_INTO[String(s.id)]) {
+            return; // Stay deleted / merged
           }
           const byIdMatch = existingById.get(String(s.id));
           const sameCat = byIdMatch && (!byIdMatch.categorySlug || !s.categorySlug || byIdMatch.categorySlug === s.categorySlug);
@@ -747,13 +838,18 @@ export function AdminDataProvider({ children }) {
   const pushToCloud = useCallback(async (currentData) => {
     try {
       setSyncStatus('syncing');
+      const normalizedData = {
+        ...currentData,
+        products: normalizeUpdatedCatalogProducts(currentData?.products || []),
+        categories: normalizeUpdatedCategories(currentData?.categories || []),
+      };
 
       // 1. Try Supabase live sync as signed-in admin
-      let sbResult = await syncCatalogToSupabase(currentData);
+      let sbResult = await syncCatalogToSupabase(normalizedData);
       if (!sbResult.success && !/sign-in|permission|42501/i.test(sbResult.error || '')) {
         // Brief pause and retry once for transient network glitches
         await new Promise((r) => setTimeout(r, 400));
-        sbResult = await syncCatalogToSupabase(currentData);
+        sbResult = await syncCatalogToSupabase(normalizedData);
       }
 
       if (sbResult.success) {
@@ -769,7 +865,7 @@ export function AdminDataProvider({ children }) {
 
       // 2. Safe fallback to /api/admin-data (only if server returns JSON)
       try {
-        const { orders: _omit, ...catalogOnly } = currentData || {};
+        const { orders: _omit, ...catalogOnly } = normalizedData || {};
         const res = await fetch('/api/admin-data', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -886,8 +982,8 @@ export function AdminDataProvider({ children }) {
           seeded.forEach((s) => {
             const sId = String(s.id).toUpperCase();
             const sCode = (s.code || s.sku || '').toUpperCase();
-            if (deletedProdSet.has(sId) || (sCode && deletedProdSet.has(sCode))) {
-              return; // Product was deleted by an admin; keep it deleted
+            if (deletedProdSet.has(sId) || (sCode && deletedProdSet.has(sCode)) || MERGED_WI_ID_INTO[String(s.id)]) {
+              return; // Product was deleted or merged by an admin; keep it out
             }
             const byIdMatch = existingById.get(String(s.id));
             const sameCat = byIdMatch && (!byIdMatch.categorySlug || !s.categorySlug || byIdMatch.categorySlug === s.categorySlug);
@@ -1040,7 +1136,11 @@ export function AdminDataProvider({ children }) {
     const handleFlush = () => {
       if (hasUserModifiedRef.current) {
         hasUserModifiedRef.current = false;
-        syncCatalogToSupabase(data);
+        syncCatalogToSupabase({
+          ...data,
+          products: normalizeUpdatedCatalogProducts(data?.products || []),
+          categories: normalizeUpdatedCategories(data?.categories || []),
+        });
       }
     };
 
@@ -1063,6 +1163,7 @@ export function AdminDataProvider({ children }) {
     hasUserModifiedRef.current = true;
     const newProd = {
       ...prod,
+      ...(Array.isArray(prod?.images) ? { images: Array.from(new Set(prod.images.filter(Boolean))) } : {}),
       id: `prod-${Date.now()}`,
       createdAt: new Date().toISOString(),
     };
@@ -1089,6 +1190,7 @@ export function AdminDataProvider({ children }) {
         if (p.id !== id) return p;
         const syncedUpdates = { ...updates };
         if (Array.isArray(syncedUpdates.images) && syncedUpdates.images.length > 0) {
+          syncedUpdates.images = Array.from(new Set(syncedUpdates.images.filter(Boolean)));
           syncedUpdates.image = syncedUpdates.images[0];
         }
         if (syncedUpdates.sku && !syncedUpdates.code) {
