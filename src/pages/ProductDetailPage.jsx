@@ -467,22 +467,25 @@ export default function ProductDetailPage() {
                   </div>
                 )}
 
-                {/* 6. Premium Add-ons */}
-                <div className="pt-3 border-t border-paperstory-maroon/10">
-                  <h3 className="font-serif text-xs sm:text-sm font-bold text-paperstory-maroon uppercase tracking-wider mb-1.5">
-                    Premium Add-ons
-                  </h3>
-                  <p className="text-xs sm:text-[13px] text-paperstory-charcoal/85 mb-2.5 font-sans">
-                    Personalise your invitation with luxury finishes and decorative accents:
-                  </p>
-                  <Link
-                    to="/shop/accessories-add-ons"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-paperstory-maroon/30 bg-paperstory-wash hover:bg-paperstory-maroon hover:text-white px-4 py-1.5 text-xs font-semibold text-paperstory-maroon transition shadow-xs hover:shadow-sm cursor-pointer"
-                  >
-                    <span>Explore all add-ons</span>
-                    <span>→</span>
-                  </Link>
-                </div>
+                {/* 6. Premium Add-ons (excluded on Digital Image Invitations & Add-ons themselves) */}
+                {!(categorySlug === 'digital-invitations' && subcategorySlug === 'image-invitation') &&
+                  categorySlug !== 'accessories-add-ons' && (
+                    <div className="pt-3 border-t border-paperstory-maroon/10">
+                      <h3 className="font-serif text-xs sm:text-sm font-bold text-paperstory-maroon uppercase tracking-wider mb-1.5">
+                        Premium Add-ons
+                      </h3>
+                      <p className="text-xs sm:text-[13px] text-paperstory-charcoal/85 mb-2.5 font-sans">
+                        Personalise your invitation with luxury finishes and decorative accents:
+                      </p>
+                      <Link
+                        to="/shop/accessories-add-ons"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-paperstory-maroon/30 bg-paperstory-wash hover:bg-paperstory-maroon hover:text-white px-4 py-1.5 text-xs font-semibold text-paperstory-maroon transition shadow-xs hover:shadow-sm cursor-pointer"
+                      >
+                        <span>Explore all add-ons</span>
+                        <span>→</span>
+                      </Link>
+                    </div>
+                  )}
 
                 {/* 7. Production and shipping */}
                 <div className="pt-3 border-t border-paperstory-maroon/10">

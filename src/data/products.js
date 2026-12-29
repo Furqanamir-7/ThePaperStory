@@ -1446,6 +1446,14 @@ function resolveSeoDesignName({ name, categorySlug, subcategorySlug, typeSlug, d
   return name || `Design ${num}`
 }
 
+const IMAGE_INVITATION_DESCRIPTION =
+  'High-definition e-card invitation tailored for instant sharing on WhatsApp and social media with interactive maps and RSVP integration.\n\nWhat you get: \nPDF, JPEG, PNG (files) \nSent to you on email and WhatsApp as well\n\nFirst pages/Initial pages are separately charged'
+
+const IMAGE_INVITATION_SPECS = [
+  { label: 'Size', value: '1080x1920px' },
+  { label: 'File Format', value: 'PDF, JPEG, PNG' },
+]
+
 function addDesigns({
   id,
   name,
@@ -1468,6 +1476,7 @@ function addDesigns({
   whatsappMode = 'price',
   whatsappLabel,
 }) {
+  const isImageInvitation = categorySlug === 'digital-invitations' && subcategorySlug === 'image-invitation'
   if (galleryImages?.length) {
     const designNum = designNumber ?? weddingDesignNumber(galleryImages) ?? parseDesignNum(name, 1)
     const baseObj = { categorySlug, subcategorySlug: subcategorySlug || null, typeSlug: typeSlug || null }
@@ -1485,12 +1494,13 @@ function addDesigns({
         typeSlug: typeSlug || null,
         image: galleryImages[0],
         images: galleryImages,
-        description: getProductDescription(baseObj, designNum),
+        description: isImageInvitation ? IMAGE_INVITATION_DESCRIPTION : getProductDescription(baseObj, designNum),
         specifications: specifications || (categorySlug === 'nikkahnama' ? [
           { label: 'Certificate Size', value: '12 by 18 inches (Without frame)' },
           { label: 'Material', value: 'Archival Heavyweight Textured Cotton Card (360–400 GSM)' },
           { label: 'Printing Technique', value: 'Digital printing' },
-        ] : undefined),
+        ] : isImageInvitation ? IMAGE_INVITATION_SPECS : undefined),
+        ...(isImageInvitation ? { cardSize: '1080x1920px', cardStock: '', envelopeStock: '', printTechnique: '' } : {}),
         minQuantity: minQuantity ?? (categorySlug === 'nikkahnama' ? 1 : 25),
         whatsIncluded: getProductWhatsIncluded(baseObj, designNum),
         seoKeywords: getProductSeoKeywords(baseObj, designNum),
@@ -1517,7 +1527,16 @@ function addDesigns({
       typeSlug: typeSlug || null,
       image: images?.[i] || image,
       images: null,
-      description: getProductDescription(baseObj, designNum),
+      description: isImageInvitation ? IMAGE_INVITATION_DESCRIPTION : getProductDescription(baseObj, designNum),
+      ...(isImageInvitation
+        ? {
+            specifications: IMAGE_INVITATION_SPECS,
+            cardSize: '1080x1920px',
+            cardStock: '',
+            envelopeStock: '',
+            printTechnique: '',
+          }
+        : {}),
       whatsIncluded: getProductWhatsIncluded(baseObj, designNum),
       seoKeywords: getProductSeoKeywords(baseObj, designNum),
       showPrice: showPrice ?? false,

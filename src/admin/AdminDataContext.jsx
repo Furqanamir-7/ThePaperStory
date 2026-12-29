@@ -171,9 +171,44 @@ const MERGE_WI_INTO = {
   'TPS-WI-53': 'TPS-WI-04',
 }
 
+const IMAGE_INVITE_DEFAULT_DESCRIPTION =
+  'High-definition e-card invitation tailored for instant sharing on WhatsApp and social media with interactive maps and RSVP integration.\n\nWhat you get: \nPDF, JPEG, PNG (files) \nSent to you on email and WhatsApp as well\n\nFirst pages/Initial pages are separately charged';
+
+const IMAGE_INVITE_DEFAULT_SPECS = [
+  { label: 'Size', value: '1080x1920px' },
+  { label: 'File Format', value: 'PDF, JPEG, PNG' },
+];
+
 function normalizeUpdatedCatalogProducts(productsList = []) {
   const seenImg = new Set()
   const extraImagesByTargetCode = new Map()
+
+  // Sync template details edited on TPS-DI-01 / TPS-DI-02 across all Image Invitations
+  const diTemplates = (productsList || []).filter(
+    (p) =>
+      p &&
+      p.categorySlug === 'digital-invitations' &&
+      p.subcategorySlug === 'image-invitation' &&
+      ['TPS-DI-01', 'TPS-DI-02'].includes(String(p.code || p.sku || '').toUpperCase())
+  )
+  diTemplates.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0))
+  const diSource = diTemplates[0] || null
+  const diSourceUpdatedMs = diSource?.updatedAt
+    ? new Date(diSource.updatedAt).getTime()
+    : Date.parse('2026-12-29T09:44:37.309Z')
+  const diSharedDetails = {
+    description: diSource?.description || IMAGE_INVITE_DEFAULT_DESCRIPTION,
+    specifications:
+      Array.isArray(diSource?.specifications) && diSource.specifications.length > 0
+        ? diSource.specifications
+        : IMAGE_INVITE_DEFAULT_SPECS,
+    cardSize: diSource?.cardSize ?? '1080x1920px',
+    cardStock: diSource?.cardStock ?? '',
+    envelopeStock: diSource?.envelopeStock ?? '',
+    printTechnique: diSource?.printTechnique ?? '',
+    minQuantity: diSource?.minQuantity ?? 25,
+    productionTime: diSource?.productionTime ?? '20–30 working days',
+  }
 
   for (const p of productsList || []) {
     if (!p || p.categorySlug !== 'wedding-invitations') continue
@@ -252,6 +287,17 @@ function normalizeUpdatedCatalogProducts(productsList = []) {
           whatsIncluded: nextIncluded,
         }
       }
+      if (p.categorySlug === 'digital-invitations' && p.subcategorySlug === 'image-invitation') {
+        const pCode = String(p.code || p.sku || '').toUpperCase()
+        const srcCode = String(diSource?.code || diSource?.sku || 'TPS-DI-01').toUpperCase()
+        const pUpdatedMs = p.updatedAt ? new Date(p.updatedAt).getTime() : 0
+        if (pCode !== srcCode && (!pUpdatedMs || pUpdatedMs <= diSourceUpdatedMs)) {
+          return {
+            ...p,
+            ...diSharedDetails,
+          }
+        }
+      }
       return p
     })
 }
@@ -287,6 +333,11 @@ function seedInitialProducts() {
         shortDescription: p.shortDescription || p.description?.slice(0, 120) || '',
         whatsIncluded: p.whatsIncluded || [],
         seoKeywords: p.seoKeywords || [],
+        ...(p.specifications ? { specifications: p.specifications } : {}),
+        ...(p.cardSize !== undefined ? { cardSize: p.cardSize } : {}),
+        ...(p.cardStock !== undefined ? { cardStock: p.cardStock } : {}),
+        ...(p.envelopeStock !== undefined ? { envelopeStock: p.envelopeStock } : {}),
+        ...(p.printTechnique !== undefined ? { printTechnique: p.printTechnique } : {}),
         images: p.images || (p.image ? [p.image] : []),
         badge: p.badge || null,
         rating: 5.0,
