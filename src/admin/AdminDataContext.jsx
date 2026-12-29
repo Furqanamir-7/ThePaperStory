@@ -185,15 +185,23 @@ const DIGITAL_SUBCATEGORY_LABELS = {
   'website-invitation': 'Wedding Invitation Website',
 };
 
+const DIGITAL_CATEGORY_DESCRIPTION =
+  'Explore our collection of digital wedding invitations, from elegant digital invitation cards and animated e-invites to personalized wedding invitation websites. Beautifully designed and easy to share with your guests.';
+
 function normalizeUpdatedCategories(catsList = []) {
   return (catsList || []).map((c) => {
-    if (!c || c.slug !== 'digital-invitations' || !Array.isArray(c.subcategories)) return c;
+    if (!c || c.slug !== 'digital-invitations') return c;
     return {
       ...c,
-      subcategories: c.subcategories.map((sub) => {
-        const nextLabel = DIGITAL_SUBCATEGORY_LABELS[sub?.slug];
-        return nextLabel ? { ...sub, label: nextLabel } : sub;
-      }),
+      description: DIGITAL_CATEGORY_DESCRIPTION,
+      ...(Array.isArray(c.subcategories)
+        ? {
+            subcategories: c.subcategories.map((sub) => {
+              const nextLabel = DIGITAL_SUBCATEGORY_LABELS[sub?.slug];
+              return nextLabel ? { ...sub, label: nextLabel } : sub;
+            }),
+          }
+        : {}),
     };
   });
 }

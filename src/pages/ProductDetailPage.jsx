@@ -176,12 +176,12 @@ export default function ProductDetailPage() {
   const waProduct = { ...product, name: productName, code: productCode }
   const whatsappUrl = buildWhatsAppUrl(buildProductWhatsAppMessage(waProduct))
   const matchedCategory = shopCategories.find((c) => c.slug === categorySlug)
-  const categoryLabel = matchedCategory?.name || product.category || 'Luxury Stationery'
+  const categoryLabel = matchedCategory?.label || matchedCategory?.name || product.category || 'Luxury Stationery'
 
   // Subcategory lookup
   const subcategorySlug = product.subcategorySlug
   const matchedSubcategory = matchedCategory?.subcategories?.find((s) => s.slug === subcategorySlug)
-  const subcategoryLabel = matchedSubcategory?.name || product.subcategory || ''
+  const subcategoryLabel = matchedSubcategory?.label || matchedSubcategory?.name || product.subcategory || ''
 
   // Related products from same category
   const relatedProducts = products

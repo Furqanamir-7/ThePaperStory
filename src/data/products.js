@@ -83,7 +83,7 @@ export const shopCategories = [
     label: 'Digital Invitations',
     shortLabel: 'Digital Invitations',
     description:
-      'Digital wedding invitations as image or animated e-invites, customised with your names, event details and design style. Easy to share on WhatsApp, email and social media. Worldwide digital delivery.',
+      'Explore our collection of digital wedding invitations, from elegant digital invitation cards and animated e-invites to personalized wedding invitation websites. Beautifully designed and easy to share with your guests.',
     image: IMG.digital,
     showPrice: false,
     paymentType: 'advance',
