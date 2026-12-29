@@ -291,10 +291,24 @@ function normalizeUpdatedCatalogProducts(productsList = []) {
         const pCode = String(p.code || p.sku || '').toUpperCase()
         const srcCode = String(diSource?.code || diSource?.sku || 'TPS-DI-01').toUpperCase()
         const pUpdatedMs = p.updatedAt ? new Date(p.updatedAt).getTime() : 0
-        if (pCode !== srcCode && (!pUpdatedMs || pUpdatedMs <= diSourceUpdatedMs)) {
+        const hasOldBoilerplateDesc =
+          !p.description ||
+          /^High-definition digital video and e-card invitation/i.test(String(p.description).trim())
+        const hasOldPhysicalSpecs =
+          !Array.isArray(p.specifications) ||
+          p.specifications.length === 0 ||
+          p.specifications.some((s) => /card size|9k textured|art card/i.test(`${s?.label || ''} ${s?.value || ''}`))
+        if (pCode !== srcCode && ((!pUpdatedMs || pUpdatedMs <= diSourceUpdatedMs) || hasOldBoilerplateDesc || hasOldPhysicalSpecs)) {
           return {
             ...p,
-            ...diSharedDetails,
+            description: hasOldBoilerplateDesc || !pUpdatedMs || pUpdatedMs <= diSourceUpdatedMs ? diSharedDetails.description : p.description,
+            specifications: hasOldPhysicalSpecs || !pUpdatedMs || pUpdatedMs <= diSourceUpdatedMs ? diSharedDetails.specifications : p.specifications,
+            cardSize: diSharedDetails.cardSize,
+            cardStock: diSharedDetails.cardStock,
+            envelopeStock: diSharedDetails.envelopeStock,
+            printTechnique: diSharedDetails.printTechnique,
+            minQuantity: diSharedDetails.minQuantity,
+            productionTime: diSharedDetails.productionTime,
           }
         }
       }
