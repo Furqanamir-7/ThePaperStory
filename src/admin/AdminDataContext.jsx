@@ -339,11 +339,34 @@ const REMOVED_DUP_OTHER_CODES = new Set([
   'TPS-GC-09',
 ])
 
-const WETRANSFER_EXTRA_WI_IMAGES_BY_ID = {
-  'prod-7': Array.from({ length: 14 }, (_, i) => `/wedding-invites/design-7/extra-${String(i + 1).padStart(2, '0')}.jpg`),
-  'prod-32': Array.from({ length: 8 }, (_, i) => `/wedding-invites/design-33/extra-${String(i + 1).padStart(2, '0')}.jpg`),
-  'prod-6': Array.from({ length: 8 }, (_, i) => `/wedding-invites/design-6/extra-${String(i + 1).padStart(2, '0')}.jpg`),
+const SPLIT_OUT_WI_PATTERNS_BY_ID = {
+  'prod-7': ['/wedding-invites/design-7/extra-'],
+  'prod-32': ['/wedding-invites/design-33/extra-'],
+  'prod-6': ['/wedding-invites/design-6/extra-'],
 }
+
+const MAHNOOR_AHMED_73_IMAGES = [
+  '/wedding-invites/design-73/03.jpg',
+  '/wedding-invites/design-73/02.jpg',
+  '/wedding-invites/design-73/04.jpg',
+  '/wedding-invites/design-73/05.jpg',
+  '/wedding-invites/design-73/06.jpg',
+  '/wedding-invites/design-73/07.jpg',
+  '/wedding-invites/design-73/08.jpg',
+  '/wedding-invites/design-73/09.jpg',
+  '/wedding-invites/design-73/10.jpg',
+]
+
+const MUQADDAS_HAIDER_73_IMAGES = [
+  '/wedding-invites/design-73/11.jpg',
+  '/wedding-invites/design-73/12.jpg',
+  '/wedding-invites/design-73/13.jpg',
+  '/wedding-invites/design-73/14.jpg',
+  '/wedding-invites/design-73/15.jpg',
+  '/wedding-invites/design-73/16.jpg',
+  '/wedding-invites/design-73/17.jpg',
+  '/wedding-invites/design-73/01.jpg',
+]
 
 const WETRANSFER_2026_PRODUCTS = [
   // Favours — Baby Boy Announcement Box (7 unique angles)
@@ -677,8 +700,8 @@ const WETRANSFER_2026_PRODUCTS = [
     code: 'TPS-WI-47',
     sku: 'TPS-WI-47',
     designNumber: 73,
-    name: 'Mughal Floral & Banana Leaf Arch Suite',
-    slug: 'mughal-floral-banana-leaf-arch-suite',
+    name: 'Terracotta Arch & Swan Lake Mughal Suite',
+    slug: 'terracotta-arch-swan-lake-mughal-suite',
     category: 'Wedding Invitations',
     categorySlug: 'wedding-invitations',
     categoryId: 'wedding-invitations',
@@ -686,9 +709,9 @@ const WETRANSFER_2026_PRODUCTS = [
     numericPrice: 0,
     type: 'physical',
     isNew: true,
-    description: 'Opulent Mughal garden wedding suite pairing pastel pink floral arches, lush banana leaf panels, Save the Date vellum overlay, and deep red satin ribbon.',
-    images: Array.from({ length: 17 }, (_, i) => `/wedding-invites/design-73/${String(i + 1).padStart(2, '0')}.jpg`),
-    image: '/wedding-invites/design-73/01.jpg',
+    description: 'Bespoke Mughal wedding suite pairing terracotta sandstone arches, serene lotus lake swans, banana-leaf scalloped envelope, and gold monogram seal.',
+    images: MAHNOOR_AHMED_73_IMAGES,
+    image: MAHNOOR_AHMED_73_IMAGES[0],
     createdAt: '2026-12-30T17:15:00.000Z',
   },
   {
@@ -708,6 +731,82 @@ const WETRANSFER_2026_PRODUCTS = [
     description: 'Handmade textured ivory wedding invitation suite with deckled edges, hand-applied gold leaf gilding, matching name tags, and custom floral monogram seal.',
     images: Array.from({ length: 12 }, (_, i) => `/wedding-invites/design-74/${String(i + 1).padStart(2, '0')}.jpg`),
     image: '/wedding-invites/design-74/01.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  {
+    id: 'prod-wt-wi-49',
+    code: 'TPS-WI-49',
+    sku: 'TPS-WI-49',
+    designNumber: 75,
+    name: 'Burgundy Rose Scalloped Monogram Suite',
+    slug: 'burgundy-rose-scalloped-monogram-suite',
+    category: 'Wedding Invitations',
+    categorySlug: 'wedding-invitations',
+    categoryId: 'wedding-invitations',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Deep burgundy and ivory floral wedding invitation suite featuring scalloped monogram insert, floral lined envelope, and satin ribbon detailing.',
+    images: Array.from({ length: 14 }, (_, i) => `/wedding-invites/design-7/extra-${String(i + 1).padStart(2, '0')}.jpg`),
+    image: '/wedding-invites/design-7/extra-01.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  {
+    id: 'prod-wt-wi-50',
+    code: 'TPS-WI-50',
+    sku: 'TPS-WI-50',
+    designNumber: 76,
+    name: 'Crimson & Gold Mughal Lotus Arch Suite',
+    slug: 'crimson-gold-mughal-lotus-arch-suite',
+    category: 'Wedding Invitations',
+    categorySlug: 'wedding-invitations',
+    categoryId: 'wedding-invitations',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Traditional Mughal lotus border wedding invitation framed in crimson, pastel pink, and sage trellis with yellow trim and custom red wax seal.',
+    images: Array.from({ length: 8 }, (_, i) => `/wedding-invites/design-33/extra-${String(i + 1).padStart(2, '0')}.jpg`),
+    image: '/wedding-invites/design-33/extra-01.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  {
+    id: 'prod-wt-wi-51',
+    code: 'TPS-WI-51',
+    sku: 'TPS-WI-51',
+    designNumber: 77,
+    name: 'Blossom Bird & Vellum Ribbon Wedding Suite',
+    slug: 'blossom-bird-vellum-ribbon-wedding-suite',
+    category: 'Wedding Invitations',
+    categorySlug: 'wedding-invitations',
+    categoryId: 'wedding-invitations',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Delicate pastel blossom branch and songbird wedding invitation suite paired with a translucent Save the Date vellum wrap and cream satin bow.',
+    images: Array.from({ length: 8 }, (_, i) => `/wedding-invites/design-6/extra-${String(i + 1).padStart(2, '0')}.jpg`),
+    image: '/wedding-invites/design-6/extra-01.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  {
+    id: 'prod-wt-wi-52',
+    code: 'TPS-WI-52',
+    sku: 'TPS-WI-52',
+    designNumber: 78,
+    name: 'Mughal Floral & Banana Leaf Ribbon Suite',
+    slug: 'mughal-floral-banana-leaf-ribbon-suite',
+    category: 'Wedding Invitations',
+    categorySlug: 'wedding-invitations',
+    categoryId: 'wedding-invitations',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Opulent Mughal garden wedding suite pairing pastel pink floral arches, lush banana leaf panels, Save the Date vellum overlay, and deep red satin ribbon.',
+    images: MUQADDAS_HAIDER_73_IMAGES,
+    image: MUQADDAS_HAIDER_73_IMAGES[0],
     createdAt: '2026-12-30T17:15:00.000Z',
   },
 ]
@@ -939,7 +1038,10 @@ function normalizeUpdatedCatalogProducts(productsList = []) {
     .map((p) => {
       if (p.categorySlug === 'wedding-invitations' && Array.isArray(p.images)) {
         const pid = String(p.id || '')
-        const stripPrefixes = STRIP_WI_FOLDERS_BY_ID[pid] || []
+        const stripPrefixes = [
+          ...(STRIP_WI_FOLDERS_BY_ID[pid] || []),
+          ...(SPLIT_OUT_WI_PATTERNS_BY_ID[pid] || []),
+        ]
         const cleanedImgs = []
         const seenUrls = new Set()
         for (const src of p.images) {
@@ -956,10 +1058,19 @@ function normalizeUpdatedCatalogProducts(productsList = []) {
             seenUrls.add(extraSrc)
           }
         }
-        for (const extraSrc of WETRANSFER_EXTRA_WI_IMAGES_BY_ID[pid] || []) {
-          if (extraSrc && !seenUrls.has(extraSrc)) {
-            cleanedImgs.push(extraSrc)
-            seenUrls.add(extraSrc)
+        if (pid === 'prod-wt-wi-47') {
+          const isOldMerged = p.images.some((src) =>
+            MUQADDAS_HAIDER_73_IMAGES.includes(String(src))
+          )
+          if (isOldMerged || /^Mughal Floral & Banana Leaf/i.test(String(p.name || ''))) {
+            return {
+              ...p,
+              name: 'Terracotta Arch & Swan Lake Mughal Suite',
+              slug: 'terracotta-arch-swan-lake-mughal-suite',
+              description: 'Bespoke Mughal wedding suite pairing terracotta sandstone arches, serene lotus lake swans, banana-leaf scalloped envelope, and gold monogram seal.',
+              images: MAHNOOR_AHMED_73_IMAGES,
+              image: MAHNOOR_AHMED_73_IMAGES[0],
+            }
           }
         }
         if (cleanedImgs.length !== p.images.length || cleanedImgs.some((src, idx) => src !== p.images[idx])) {

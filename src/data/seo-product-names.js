@@ -66,8 +66,12 @@ export const SEO_WEDDING = {
   70: 'Crimson Branch Pocketfold Wedding Invitation',
   71: 'Blush Peony Corner Wedding Invitation',
   72: 'Crimson Rosebud Vellum Wedding Invitation',
-  73: 'Mughal Floral & Banana Leaf Arch Suite',
+  73: 'Terracotta Arch & Swan Lake Mughal Suite',
   74: 'Deckled Gold Leaf Ivory Wedding Invitation',
+  75: 'Burgundy Rose Scalloped Monogram Suite',
+  76: 'Crimson & Gold Mughal Lotus Arch Suite',
+  77: 'Blossom Bird & Vellum Ribbon Wedding Suite',
+  78: 'Mughal Floral & Banana Leaf Ribbon Suite',
 };
 
 export const SEO_DIGITAL_IMAGE_WEDDING = {
