@@ -87,7 +87,7 @@ export default function AdminLayout() {
     setTheme(nextTheme);
     try {
       localStorage.setItem('tps_admin_theme', nextTheme);
-    } catch (e) {}
+    } catch (e) { }
     if (nextTheme === 'dark') {
       document.documentElement.setAttribute('data-admin-theme', 'dark');
       showToast('Dark mode enabled 🌙', 'info');
@@ -227,12 +227,12 @@ export default function AdminLayout() {
                   syncStatus === 'supabase'
                     ? 'Connected to Supabase live database. All edits sync in real-time across devices.'
                     : syncStatus === 'syncing'
-                    ? 'Saving your edits to cloud database...'
-                    : syncStatus === 'auth-required'
-                    ? 'Admin Supabase sign-in required to save changes to cloud.'
-                    : syncStatus === 'synced'
-                    ? 'Cloud sync active.'
-                    : 'Supabase project is offline. Edits are saved on this device.'
+                      ? 'Saving your edits to cloud database...'
+                      : syncStatus === 'auth-required'
+                        ? 'Admin Supabase sign-in required to save changes to cloud.'
+                        : syncStatus === 'synced'
+                          ? 'Cloud sync active.'
+                          : 'Supabase project is offline. Edits are saved on this device.'
                 }
                 style={{
                   display: 'inline-flex',
@@ -246,51 +246,50 @@ export default function AdminLayout() {
                     syncStatus === 'supabase' || syncStatus === 'synced'
                       ? '#DCFCE7'
                       : syncStatus === 'syncing'
-                      ? '#FEF3C7'
-                      : '#FFEDD5',
+                        ? '#FEF3C7'
+                        : '#FFEDD5',
                   color:
                     syncStatus === 'supabase' || syncStatus === 'synced'
                       ? '#166534'
                       : syncStatus === 'syncing'
-                      ? '#92400E'
-                      : '#C2410C',
-                  border: `1px solid ${
-                    syncStatus === 'supabase' || syncStatus === 'synced'
-                      ? '#BBF7D0'
-                      : syncStatus === 'syncing'
+                        ? '#92400E'
+                        : '#C2410C',
+                  border: `1px solid ${syncStatus === 'supabase' || syncStatus === 'synced'
+                    ? '#BBF7D0'
+                    : syncStatus === 'syncing'
                       ? '#FDE68A'
                       : '#FDBA74'
-                  }`,
+                    }`,
                 }}
               >
                 <span>
                   {syncStatus === 'supabase'
                     ? '🟢'
                     : syncStatus === 'synced'
-                    ? '🟢'
-                    : syncStatus === 'syncing'
-                    ? '🔄'
-                    : '🟠'}
+                      ? '🟢'
+                      : syncStatus === 'syncing'
+                        ? '🔄'
+                        : '🟠'}
                 </span>
                 <span className="admin-hide-mobile">
                   {syncStatus === 'supabase'
                     ? 'Supabase Live'
                     : syncStatus === 'synced'
-                    ? 'Cloud Synced'
-                    : syncStatus === 'syncing'
-                    ? 'Saving...'
-                    : syncStatus === 'auth-required'
-                    ? 'Sign In Needed'
-                    : 'Local Mode'}
+                      ? 'Cloud Synced'
+                      : syncStatus === 'syncing'
+                        ? 'Saving...'
+                        : syncStatus === 'auth-required'
+                          ? 'Sign In Needed'
+                          : 'Local Mode'}
                 </span>
                 <span className="admin-show-mobile">
                   {syncStatus === 'supabase' || syncStatus === 'synced'
                     ? 'Live'
                     : syncStatus === 'syncing'
-                    ? 'Saving'
-                    : syncStatus === 'auth-required'
-                    ? 'Sign In'
-                    : 'Local'}
+                      ? 'Saving'
+                      : syncStatus === 'auth-required'
+                        ? 'Sign In'
+                        : 'Local'}
                 </span>
               </span>
 
@@ -410,6 +409,6 @@ export default function AdminLayout() {
 
 export function useAdminToast() {
   const ctx = React.useContext(ToastContext);
-  return ctx ? ctx.showToast : () => {};
+  return ctx ? ctx.showToast : () => { };
 }
 

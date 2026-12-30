@@ -146,9 +146,8 @@ export default function ProductGrid({
           <h2 className="heading-brand mb-1.5 text-2xl font-semibold sm:mb-3 sm:text-4xl">{title}</h2>
           {subtitle && (
             <p
-              className={`mx-auto max-w-xl text-xs text-paperstory-ink/75 sm:text-base ${
-                subtitleItalic ? 'font-serif italic' : ''
-              }`}
+              className={`mx-auto max-w-xl text-xs text-paperstory-ink/75 sm:text-base ${subtitleItalic ? 'font-serif italic' : ''
+                }`}
             >
               {subtitle}
             </p>
