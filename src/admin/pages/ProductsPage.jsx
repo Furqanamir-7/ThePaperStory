@@ -62,6 +62,7 @@ export default function ProductsPage() {
     updateProduct,
     deleteProduct,
     bulkDeleteProducts,
+    moveProductsToCategory,
     reorderProducts,
     syncCatalogProducts,
     exportAllData,
@@ -84,6 +85,41 @@ export default function ProductsPage() {
   const [dragOverProductId, setDragOverProductId] = useState(null);
   const [autoRenumberOnDrag, setAutoRenumberOnDrag] = useState(true);
   const draggedProductIdRef = useRef(null);
+  const [moveModalState, setMoveModalState] = useState(null); // { ids: [], targetCategorySlug: '', targetSubcategorySlug: '', renumberSkus: false }
+
+  const openMoveModal = (ids) => {
+    const validIds = (Array.isArray(ids) ? ids : [ids]).filter(Boolean);
+    if (validIds.length === 0) return;
+    const firstProd = products.find((p) => p.id === validIds[0]);
+    const defaultCat = categories.find((c) => c.slug !== firstProd?.categorySlug) || categories[0];
+    setMoveModalState({
+      ids: validIds,
+      targetCategorySlug: defaultCat?.slug || '',
+      targetSubcategorySlug: '',
+      renumberSkus: false,
+    });
+  };
+
+  const handleConfirmMove = (e) => {
+    e.preventDefault();
+    if (!moveModalState || !moveModalState.targetCategorySlug) return;
+    const targetCat = categories.find((c) => c.slug === moveModalState.targetCategorySlug);
+    if (!targetCat) return;
+    moveProductsToCategory(moveModalState.ids, targetCat.slug, {
+      targetSubcategorySlug: moveModalState.targetSubcategorySlug || null,
+      renumberSkus: Boolean(moveModalState.renumberSkus),
+    });
+    const movedLabel = moveModalState.ids.length === 1 ? '1 product' : `${moveModalState.ids.length} products`;
+    const subObj = moveModalState.targetSubcategorySlug
+      ? (targetCat.subcategories || []).find((s) => s.slug === moveModalState.targetSubcategorySlug)
+      : null;
+    showToast(
+      `Moved ${movedLabel} to ${targetCat.name}${subObj ? ` → ${subObj.label || subObj.name}` : ''}! Syncing ✓`,
+      'success'
+    );
+    setSelectedIds((prev) => prev.filter((id) => !moveModalState.ids.includes(id)));
+    setMoveModalState(null);
+  };
 
   const openImageZoom = ({ sources, startIndex = 0, title = 'Zoom & Save Image', product = null, isForm = false }) => {
     const valid = (Array.isArray(sources) ? sources : [sources]).filter(Boolean);
@@ -227,6 +263,9 @@ export default function ProductsPage() {
     sku: '',
     category: 'Wedding Invitations',
     categoryId: 'cat-1',
+    categorySlug: 'wedding-invitations',
+    subcategory: null,
+    subcategorySlug: null,
     price: 'Price on Request',
     salePrice: '',
     stock: 50,
@@ -266,6 +305,9 @@ export default function ProductsPage() {
       sku: `TPS-P-${Math.floor(100 + Math.random() * 900)}`,
       category: categories[0]?.name || 'Wedding Invitations',
       categoryId: categories[0]?.id || 'cat-1',
+      categorySlug: categories[0]?.slug || 'wedding-invitations',
+      subcategory: null,
+      subcategorySlug: null,
       price: 'Price on Request',
       salePrice: '',
       stock: 50,
@@ -310,6 +352,9 @@ export default function ProductsPage() {
       sku: p.sku || p.code || '',
       category: p.category || categories[0]?.name || 'Wedding Invitations',
       categoryId: p.categoryId || categories[0]?.id || 'cat-1',
+      categorySlug: p.categorySlug || categories.find((c) => c.name === p.category || c.id === p.categoryId)?.slug || categories[0]?.slug || '',
+      subcategory: p.subcategory || null,
+      subcategorySlug: p.subcategorySlug || null,
       price: p.price || 'Price on Request',
       salePrice: p.salePrice || '',
       stock: p.stock ?? 50,
@@ -375,8 +420,14 @@ export default function ProductsPage() {
     const envSpec = specs.find((s) => /envelope/i.test(s.label));
     const printSpec = specs.find((s) => /print/i.test(s.label));
 
+    const selectedCatObj = categories.find((c) => c.name === formData.category || c.slug === formData.categorySlug);
+    const categoryChanged = Boolean(editingProduct && selectedCatObj && editingProduct.categorySlug !== selectedCatObj.slug);
     const payload = {
       ...formData,
+      category: selectedCatObj?.name || formData.category,
+      categoryId: selectedCatObj?.id || formData.categoryId,
+      categorySlug: selectedCatObj?.slug || formData.categorySlug,
+      ...(categoryChanged ? { movedAt: new Date().toISOString() } : {}),
       code: formData.sku || editingProduct?.code || '',
       image:
         Array.isArray(formData.images) && formData.images.length > 0
@@ -640,9 +691,19 @@ export default function ProductsPage() {
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             {selectedIds.length > 0 && (
-              <button onClick={handleBulkDelete} className="admin-btn admin-btn-danger" style={{ fontSize: '13px' }}>
-                Delete Selected ({selectedIds.length})
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => openMoveModal(selectedIds)}
+                  className="admin-btn admin-btn-primary"
+                  style={{ fontSize: '13px' }}
+                >
+                  ⇄ Move Selected ({selectedIds.length})
+                </button>
+                <button onClick={handleBulkDelete} className="admin-btn admin-btn-danger" style={{ fontSize: '13px' }}>
+                  Delete Selected ({selectedIds.length})
+                </button>
+              </>
             )}
 
             <div className="admin-hide-mobile" style={{ display: 'flex', border: '1px solid var(--admin-border)', borderRadius: '8px', overflow: 'hidden' }}>
@@ -922,6 +983,15 @@ export default function ProductsPage() {
                           <button onClick={() => openEditModal(p)} className="admin-btn admin-btn-secondary" style={{ padding: '4px 10px', fontSize: '12px' }}>
                             Edit
                           </button>
+                          <button
+                            type="button"
+                            onClick={() => openMoveModal([p.id])}
+                            className="admin-btn admin-btn-secondary"
+                            style={{ padding: '4px 8px', fontSize: '12px' }}
+                            title="Move product to another category or subcategory"
+                          >
+                            ⇄ Move
+                          </button>
                           <button onClick={() => handleDuplicate(p)} className="admin-btn admin-btn-secondary" style={{ padding: '4px 8px', fontSize: '12px' }} title="Duplicate">
                             📑
                           </button>
@@ -1100,6 +1170,15 @@ export default function ProductsPage() {
                   <div style={{ display: 'flex', gap: '6px', marginTop: '10px', flexWrap: 'wrap' }}>
                     <button onClick={() => openEditModal(p)} className="admin-btn admin-btn-secondary" style={{ flex: 1, padding: '7px 8px', fontSize: '12px', fontWeight: '600' }}>
                       ✏️ Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openMoveModal([p.id])}
+                      className="admin-btn admin-btn-secondary"
+                      style={{ padding: '7px 10px', fontSize: '12px', fontWeight: '600' }}
+                      title="Move to another category or subcategory"
+                    >
+                      ⇄ Move
                     </button>
                     <button
                       onClick={() => copyProductDirectLink(p)}
@@ -1319,13 +1398,45 @@ export default function ProductsPage() {
                           value={formData.category}
                           onChange={(e) => {
                             const cat = categories.find((c) => c.name === e.target.value);
-                            setFormData({ ...formData, category: e.target.value, categoryId: cat?.id || '' });
+                            setFormData({
+                              ...formData,
+                              category: e.target.value,
+                              categoryId: cat?.id || '',
+                              categorySlug: cat?.slug || '',
+                              subcategory: null,
+                              subcategorySlug: null,
+                            });
                           }}
                         >
                           {categories.map((c) => (
                             <option key={c.id} value={c.name}>{c.name}</option>
                           ))}
                         </select>
+                        {(() => {
+                          const catObj = categories.find((c) => c.name === formData.category || c.slug === formData.categorySlug);
+                          const subs = Array.isArray(catObj?.subcategories) ? catObj.subcategories : [];
+                          if (subs.length === 0) return null;
+                          return (
+                            <select
+                              className="admin-select"
+                              style={{ marginTop: '8px' }}
+                              value={formData.subcategorySlug || ''}
+                              onChange={(e) => {
+                                const sub = subs.find((s) => s.slug === e.target.value);
+                                setFormData({
+                                  ...formData,
+                                  subcategorySlug: sub ? sub.slug : null,
+                                  subcategory: sub ? (sub.label || sub.name) : null,
+                                });
+                              }}
+                            >
+                              <option value="">No Subcategory</option>
+                              {subs.map((s) => (
+                                <option key={s.slug} value={s.slug}>{s.label || s.name}</option>
+                              ))}
+                            </select>
+                          );
+                        })()}
                       </div>
 
                       <div className="admin-form-group">
@@ -1757,6 +1868,121 @@ Personalise your invitation with additional finishes and decorative details, inc
           </div>
         </div>
       )}
+
+      {moveModalState && (() => {
+        const targetCatObj = categories.find((c) => c.slug === moveModalState.targetCategorySlug);
+        const targetSubs = Array.isArray(targetCatObj?.subcategories) ? targetCatObj.subcategories : [];
+        const selectedProds = products.filter((p) => moveModalState.ids.includes(p.id));
+        return (
+          <div className="admin-modal-overlay">
+            <div className="admin-modal" style={{ maxWidth: '500px' }}>
+              <div className="admin-modal-header">
+                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700' }}>
+                  ⇄ Move {selectedProds.length === 1 ? 'Product' : `${selectedProds.length} Products`}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setMoveModalState(null)}
+                  style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer' }}
+                >
+                  ✕
+                </button>
+              </div>
+              <form onSubmit={handleConfirmMove}>
+                <div className="admin-modal-body">
+                  <div
+                    style={{
+                      background: 'var(--admin-bg)',
+                      border: '1px solid var(--admin-border)',
+                      borderRadius: '8px',
+                      padding: '10px 12px',
+                      marginBottom: '16px',
+                      maxHeight: '140px',
+                      overflowY: 'auto',
+                      fontSize: '12px',
+                    }}
+                  >
+                    {selectedProds.map((p) => (
+                      <div key={p.id} style={{ padding: '3px 0', display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
+                        <span style={{ fontWeight: '600', color: 'var(--admin-ink)' }}>
+                          {p.name} {p.sku ? `(${p.sku})` : ''}
+                        </span>
+                        <span style={{ color: 'var(--admin-muted)', whiteSpace: 'nowrap' }}>
+                          {p.category}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="admin-form-group" style={{ marginBottom: '14px' }}>
+                    <label className="admin-label">Destination Category *</label>
+                    <select
+                      className="admin-select"
+                      value={moveModalState.targetCategorySlug}
+                      onChange={(e) =>
+                        setMoveModalState((prev) => ({
+                          ...prev,
+                          targetCategorySlug: e.target.value,
+                          targetSubcategorySlug: '',
+                        }))
+                      }
+                      required
+                    >
+                      {categories.map((c) => (
+                        <option key={c.id} value={c.slug}>{c.name}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {targetSubs.length > 0 && (
+                    <div className="admin-form-group" style={{ marginBottom: '14px' }}>
+                      <label className="admin-label">Destination Subcategory (Optional)</label>
+                      <select
+                        className="admin-select"
+                        value={moveModalState.targetSubcategorySlug}
+                        onChange={(e) =>
+                          setMoveModalState((prev) => ({
+                            ...prev,
+                            targetSubcategorySlug: e.target.value,
+                          }))
+                        }
+                      >
+                        <option value="">None / All</option>
+                        {targetSubs.map((s) => (
+                          <option key={s.slug} value={s.slug}>{s.label || s.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '12px', color: 'var(--admin-ink)', cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(moveModalState.renumberSkus)}
+                      onChange={(e) =>
+                        setMoveModalState((prev) => ({ ...prev, renumberSkus: e.target.checked }))
+                      }
+                      style={{ accentColor: 'var(--admin-brand)', marginTop: '2px' }}
+                    />
+                    <span>
+                      Assign a new SKU prefix for the destination category (leave unchecked to keep existing SKU &amp; direct product links working)
+                    </span>
+                  </label>
+                </div>
+
+                <div className="admin-modal-footer">
+                  <button type="button" onClick={() => setMoveModalState(null)} className="admin-btn admin-btn-secondary">
+                    Cancel
+                  </button>
+                  <button type="submit" className="admin-btn admin-btn-primary">
+                    ⇄ Move Now
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        );
+      })()}
 
       {cropZoomState && (
         <ImageCropZoomModal

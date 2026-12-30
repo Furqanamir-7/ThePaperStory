@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useRef, useCallb
 import importedGallery from '../data/imported-desktop-gallery.json';
 import { SEO_WEDDING } from '../data/seo-product-names';
 import { ACCESSORIES_ADDONS_GALLERY, products as codebaseProducts, shopCategories } from '../data/products';
-import { stripAutoAddedDetails } from '../data/product-metadata';
+import { stripAutoAddedDetails, CATEGORY_INITIALS } from '../data/product-metadata';
 import {
   syncCatalogToSupabase,
   fetchCatalogFromSupabase,
@@ -307,9 +307,390 @@ const MERGED_PACKAGING_ID_INTO = {
 const REMOVED_DUP_OTHER_IDS = new Set([
   'prod-122', // TPS-GET-11 duplicates Greeting Cards TPS-GC-01
   'prod-211', // TPS-EE-11 duplicates Greeting Cards TPS-GC-01
+  'prod-139', // TPS-REG-02 duplicates TPS-REG-01 (Ramadan calendar) and TPS-REG-03 (Eidi)
+  'prod-131', // Old duplicate TPS-GC-03 (same Sabr/Shukr/Tawakkul design collapsed into TPS-GC-02)
+  'prod-132', // Old duplicate TPS-GC-04 (same Sabr/Shukr/Tawakkul design collapsed into TPS-GC-02)
+  'prod-133', // Old duplicate TPS-GC-05 (same Sabr/Shukr/Tawakkul design collapsed into TPS-GC-02)
+  'prod-134', // Old duplicate TPS-GC-06 (same Sabr/Shukr/Tawakkul design collapsed into TPS-GC-02)
+  'prod-135', // Old duplicate TPS-GC-07 (same Sabr/Shukr/Tawakkul design collapsed into TPS-GC-02)
+  'prod-136', // Old duplicate TPS-GC-08 (same Sabr/Shukr/Tawakkul design collapsed into TPS-GC-02)
+  'prod-137', // Old duplicate TPS-GC-09 (same Sabr/Shukr/Tawakkul design collapsed into TPS-GC-02)
 ])
 
-const REMOVED_DUP_OTHER_CODES = new Set(['TPS-GET-11', 'TPS-EE-11'])
+const REMOVED_DUP_OTHER_CODES = new Set(['TPS-GET-11', 'TPS-EE-11', 'TPS-REG-02', 'TPS-GC-09'])
+
+const WETRANSFER_EXTRA_WI_IMAGES_BY_ID = {
+  'prod-7': Array.from({ length: 14 }, (_, i) => `/wedding-invites/design-7/extra-${String(i + 1).padStart(2, '0')}.jpg`),
+  'prod-32': Array.from({ length: 8 }, (_, i) => `/wedding-invites/design-33/extra-${String(i + 1).padStart(2, '0')}.jpg`),
+  'prod-6': Array.from({ length: 8 }, (_, i) => `/wedding-invites/design-6/extra-${String(i + 1).padStart(2, '0')}.jpg`),
+}
+
+const WETRANSFER_2026_PRODUCTS = [
+  // Favours — Baby Boy Announcement Box (7 unique angles)
+  {
+    id: 'prod-wt-f-22',
+    code: 'TPS-F-22',
+    sku: 'TPS-F-22',
+    name: 'Hot Air Balloon Baby Boy Announcement Box',
+    slug: 'hot-air-balloon-baby-boy-announcement-box',
+    category: 'Favours',
+    categorySlug: 'favours',
+    categoryId: 'favours',
+    subcategory: 'Box Favours',
+    subcategorySlug: 'box-favours',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Personalised pastel "We are Blessed! With a Baby Boy!" announcement favour box featuring hot air balloon, crib, clouds, and star illustrations. Customised with baby name and event details.',
+    images: Array.from({ length: 7 }, (_, i) => `/favours/baby-announcement-boy-box/${String(i + 1).padStart(2, '0')}.jpg`),
+    image: '/favours/baby-announcement-boy-box/01.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  // Greeting Cards — 6 new Eid Mubarak designs (TPS-GC-03..08; TPS-GC-01 untouched, TPS-GC-02 is Sabr/Shukr/Tawakkul)
+  {
+    id: 'prod-wt-gc-03',
+    code: 'TPS-GC-03',
+    sku: 'TPS-GC-03',
+    name: 'Starry Night & Tulips Eid Mubarak Card',
+    slug: 'starry-night-tulips-eid-mubarak-card',
+    category: 'Greeting Cards',
+    categorySlug: 'greeting-cards',
+    categoryId: 'greeting-cards',
+    subcategory: 'All Cards',
+    subcategorySlug: 'all-cards',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Deep navy starry night Eid Mubarak greeting card featuring Urdu calligraphy, crescent moon, and bright red and orange tulip illustrations.',
+    images: ['/greeting/eid-mubarak-cards/01.jpg'],
+    image: '/greeting/eid-mubarak-cards/01.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  {
+    id: 'prod-wt-gc-04',
+    code: 'TPS-GC-04',
+    sku: 'TPS-GC-04',
+    name: 'Peach Rooh Afza Festive Eid Mubarak Card',
+    slug: 'peach-rooh-afza-festive-eid-mubarak-card',
+    category: 'Greeting Cards',
+    categorySlug: 'greeting-cards',
+    categoryId: 'greeting-cards',
+    subcategory: 'All Cards',
+    subcategorySlug: 'all-cards',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Playful peach Eid Mubarak greeting card with Urdu calligraphy, floral border, and nostalgic Rooh Afza bottle illustration.',
+    images: ['/greeting/eid-mubarak-cards/02.jpg'],
+    image: '/greeting/eid-mubarak-cards/02.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  {
+    id: 'prod-wt-gc-05',
+    code: 'TPS-GC-05',
+    sku: 'TPS-GC-05',
+    name: 'Pastel Pink Mosque & Palms Eid Mubarak Card',
+    slug: 'pastel-pink-mosque-palms-eid-mubarak-card',
+    category: 'Greeting Cards',
+    categorySlug: 'greeting-cards',
+    categoryId: 'greeting-cards',
+    subcategory: 'All Cards',
+    subcategorySlug: 'all-cards',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Pastel pink Eid Mubarak greeting card illustrated with colourful mosque domes, palm trees, crescent moon, and fluffy clouds.',
+    images: ['/greeting/eid-mubarak-cards/03.jpg'],
+    image: '/greeting/eid-mubarak-cards/03.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  {
+    id: 'prod-wt-gc-06',
+    code: 'TPS-GC-06',
+    sku: 'TPS-GC-06',
+    name: 'Emerald Night Crescent Eid Mubarak Card',
+    slug: 'emerald-night-crescent-eid-mubarak-card',
+    category: 'Greeting Cards',
+    categorySlug: 'greeting-cards',
+    categoryId: 'greeting-cards',
+    subcategory: 'All Cards',
+    subcategorySlug: 'all-cards',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Rich emerald night Eid Mubarak greeting card showcasing glowing cityscape domes, palm leaves, golden crescent moon, and starry skies.',
+    images: ['/greeting/eid-mubarak-cards/04.jpg'],
+    image: '/greeting/eid-mubarak-cards/04.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  {
+    id: 'prod-wt-gc-07',
+    code: 'TPS-GC-07',
+    sku: 'TPS-GC-07',
+    name: 'Cream Floral Domes Eid Mubarak Card',
+    slug: 'cream-floral-domes-eid-mubarak-card',
+    category: 'Greeting Cards',
+    categorySlug: 'greeting-cards',
+    categoryId: 'greeting-cards',
+    subcategory: 'All Cards',
+    subcategorySlug: 'all-cards',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Warm cream Eid Mubarak greeting card with Urdu calligraphy, daisy floral border, twinkling stars, and colourful mosque domes.',
+    images: ['/greeting/eid-mubarak-cards/05.jpg'],
+    image: '/greeting/eid-mubarak-cards/05.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  {
+    id: 'prod-wt-gc-08',
+    code: 'TPS-GC-08',
+    sku: 'TPS-GC-08',
+    name: 'Smiling Crescent Moon & Lanterns Eid Mubarak Card',
+    slug: 'smiling-crescent-moon-lanterns-eid-mubarak-card',
+    category: 'Greeting Cards',
+    categorySlug: 'greeting-cards',
+    categoryId: 'greeting-cards',
+    subcategory: 'All Cards',
+    subcategorySlug: 'all-cards',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Cheerful illustrated Eid Mubarak greeting card with a smiling golden crescent moon, hanging lanterns, stars, and pastel mosque silhouettes.',
+    images: ['/greeting/eid-mubarak-cards/06.jpg'],
+    image: '/greeting/eid-mubarak-cards/06.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  // Eidi and Money Envelopes — 8 new designs (TPS-EE-12..19; TPS-EE-11 remains blocked as legacy duplicate)
+  {
+    id: 'prod-wt-ee-12',
+    code: 'TPS-EE-12',
+    sku: 'TPS-EE-12',
+    name: 'Teal Cross-Stitch Floral Eidi Envelope',
+    slug: 'teal-cross-stitch-floral-eidi-envelope',
+    category: 'Eidi and Money Envelopes',
+    categorySlug: 'eidi-envelopes',
+    categoryId: 'eidi-envelopes',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Teal cross-stitch floral Eid Mubarak money envelope with scalloped flap and printed artwork on front and back.',
+    images: ['/eidi/eid-2026-design-1/01.jpg', '/eidi/eid-2026-design-1/02.jpg'],
+    image: '/eidi/eid-2026-design-1/01.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  {
+    id: 'prod-wt-ee-13',
+    code: 'TPS-EE-13',
+    sku: 'TPS-EE-13',
+    name: 'Cream Cross-Stitch Rose Eidi Envelope',
+    slug: 'cream-cross-stitch-rose-eidi-envelope',
+    category: 'Eidi and Money Envelopes',
+    categorySlug: 'eidi-envelopes',
+    categoryId: 'eidi-envelopes',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Cream cross-stitch rose Eid Mubarak money envelope featuring burgundy Urdu calligraphy and matching patterned back.',
+    images: ['/eidi/eid-2026-design-2/01.jpg', '/eidi/eid-2026-design-2/02.jpg'],
+    image: '/eidi/eid-2026-design-2/01.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  {
+    id: 'prod-wt-ee-14',
+    code: 'TPS-EE-14',
+    sku: 'TPS-EE-14',
+    name: 'Black & Red Carnation Eidi Envelope',
+    slug: 'black-red-carnation-eidi-envelope',
+    category: 'Eidi and Money Envelopes',
+    categorySlug: 'eidi-envelopes',
+    categoryId: 'eidi-envelopes',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Bold black Eid Mubarak money envelope scattered with crimson carnations and golden Urdu calligraphy.',
+    images: ['/eidi/eid-2026-design-3/01.jpg', '/eidi/eid-2026-design-3/02.jpg'],
+    image: '/eidi/eid-2026-design-3/01.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  {
+    id: 'prod-wt-ee-15',
+    code: 'TPS-EE-15',
+    sku: 'TPS-EE-15',
+    name: 'Crimson Peony Scalloped Eidi Envelope',
+    slug: 'crimson-peony-scalloped-eidi-envelope',
+    category: 'Eidi and Money Envelopes',
+    categorySlug: 'eidi-envelopes',
+    categoryId: 'eidi-envelopes',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Deep crimson scalloped money envelope printed with vibrant pink peonies and emerald botanical leaves.',
+    images: ['/eidi/eid-2026-design-4/01.jpg'],
+    image: '/eidi/eid-2026-design-4/01.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  {
+    id: 'prod-wt-ee-16',
+    code: 'TPS-EE-16',
+    sku: 'TPS-EE-16',
+    name: 'Blush Floral Border Eidi Envelope',
+    slug: 'blush-floral-border-eidi-envelope',
+    category: 'Eidi and Money Envelopes',
+    categorySlug: 'eidi-envelopes',
+    categoryId: 'eidi-envelopes',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Soft ivory Eid Mubarak money envelope framed in blush rose vines with crimson Urdu calligraphy and scalloped trim.',
+    images: ['/eidi/eid-2026-design-5/01.jpg', '/eidi/eid-2026-design-5/02.jpg'],
+    image: '/eidi/eid-2026-design-5/01.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  {
+    id: 'prod-wt-ee-17',
+    code: 'TPS-EE-17',
+    sku: 'TPS-EE-17',
+    name: 'Fuchsia Pomegranate Botanical Eidi Envelope',
+    slug: 'fuchsia-pomegranate-botanical-eidi-envelope',
+    category: 'Eidi and Money Envelopes',
+    categorySlug: 'eidi-envelopes',
+    categoryId: 'eidi-envelopes',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Vibrant fuchsia Eid Mubarak money envelope detailed with maroon botanical pomegranate motifs and crisp white calligraphy.',
+    images: ['/eidi/eid-2026-design-6/01.jpg', '/eidi/eid-2026-design-6/02.jpg'],
+    image: '/eidi/eid-2026-design-6/01.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  {
+    id: 'prod-wt-ee-18',
+    code: 'TPS-EE-18',
+    sku: 'TPS-EE-18',
+    name: 'Ivory Floral Frame Eidi Envelope',
+    slug: 'ivory-floral-frame-eidi-envelope',
+    category: 'Eidi and Money Envelopes',
+    categorySlug: 'eidi-envelopes',
+    categoryId: 'eidi-envelopes',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Minimal ivory Eid Mubarak money envelope with delicate crimson blossom wreath border and scalloped vine flap.',
+    images: ['/eidi/eid-2026-design-7/01.jpg', '/eidi/eid-2026-design-7/02.jpg'],
+    image: '/eidi/eid-2026-design-7/01.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  {
+    id: 'prod-wt-ee-19',
+    code: 'TPS-EE-19',
+    sku: 'TPS-EE-19',
+    name: 'Pastel Pink Border Eidi Envelope',
+    slug: 'pastel-pink-border-eidi-envelope',
+    category: 'Eidi and Money Envelopes',
+    categorySlug: 'eidi-envelopes',
+    categoryId: 'eidi-envelopes',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Soft pastel blush Eid Mubarak money envelope framed with a dainty floral mosaic border and magenta Urdu calligraphy.',
+    images: ['/eidi/eid-2026-design-8/01.jpg', '/eidi/eid-2026-design-8/02.jpg'],
+    image: '/eidi/eid-2026-design-8/01.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  // Wedding Invitations — 4 new designs (TPS-WI-45..48)
+  {
+    id: 'prod-wt-wi-45',
+    code: 'TPS-WI-45',
+    sku: 'TPS-WI-45',
+    designNumber: 71,
+    name: 'Blush Peony Corner Wedding Invitation',
+    slug: 'blush-peony-corner-wedding-invitation',
+    category: 'Wedding Invitations',
+    categorySlug: 'wedding-invitations',
+    categoryId: 'wedding-invitations',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Romantic ivory wedding invitation suite framed with soft blush peony floral corners and coordinated printed envelopes.',
+    images: Array.from({ length: 9 }, (_, i) => `/wedding-invites/design-71/${String(i + 1).padStart(2, '0')}.jpg`),
+    image: '/wedding-invites/design-71/01.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  {
+    id: 'prod-wt-wi-46',
+    code: 'TPS-WI-46',
+    sku: 'TPS-WI-46',
+    designNumber: 72,
+    name: 'Crimson Rosebud Vellum Wedding Invitation',
+    slug: 'crimson-rosebud-vellum-wedding-invitation',
+    category: 'Wedding Invitations',
+    categorySlug: 'wedding-invitations',
+    categoryId: 'wedding-invitations',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Bespoke wedding invitation suite featuring botanical rosebud vellum jacket, crimson satin ribbon, floral lined envelope, and custom monogram seal.',
+    images: Array.from({ length: 10 }, (_, i) => `/wedding-invites/design-72/${String(i + 1).padStart(2, '0')}.jpg`),
+    image: '/wedding-invites/design-72/01.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  {
+    id: 'prod-wt-wi-47',
+    code: 'TPS-WI-47',
+    sku: 'TPS-WI-47',
+    designNumber: 73,
+    name: 'Mughal Floral & Banana Leaf Arch Suite',
+    slug: 'mughal-floral-banana-leaf-arch-suite',
+    category: 'Wedding Invitations',
+    categorySlug: 'wedding-invitations',
+    categoryId: 'wedding-invitations',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Opulent Mughal garden wedding suite pairing pastel pink floral arches, lush banana leaf panels, Save the Date vellum overlay, and deep red satin ribbon.',
+    images: Array.from({ length: 17 }, (_, i) => `/wedding-invites/design-73/${String(i + 1).padStart(2, '0')}.jpg`),
+    image: '/wedding-invites/design-73/01.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+  {
+    id: 'prod-wt-wi-48',
+    code: 'TPS-WI-48',
+    sku: 'TPS-WI-48',
+    designNumber: 74,
+    name: 'Deckled Gold Leaf Ivory Wedding Invitation',
+    slug: 'deckled-gold-leaf-ivory-wedding-invitation',
+    category: 'Wedding Invitations',
+    categorySlug: 'wedding-invitations',
+    categoryId: 'wedding-invitations',
+    price: 'Price on Request',
+    numericPrice: 0,
+    type: 'physical',
+    isNew: true,
+    description: 'Handmade textured ivory wedding invitation suite with deckled edges, hand-applied gold leaf gilding, matching name tags, and custom floral monogram seal.',
+    images: Array.from({ length: 12 }, (_, i) => `/wedding-invites/design-74/${String(i + 1).padStart(2, '0')}.jpg`),
+    image: '/wedding-invites/design-74/01.jpg',
+    createdAt: '2026-12-30T17:15:00.000Z',
+  },
+]
 
 const DROPPED_OTHER_IMAGES = new Set([
   // Eidi & Gifting Envelopes (keep 1 front + 1 back)
@@ -543,12 +924,27 @@ function normalizeUpdatedCatalogProducts(productsList = []) {
             seenUrls.add(extraSrc)
           }
         }
+        for (const extraSrc of WETRANSFER_EXTRA_WI_IMAGES_BY_ID[pid] || []) {
+          if (extraSrc && !seenUrls.has(extraSrc)) {
+            cleanedImgs.push(extraSrc)
+            seenUrls.add(extraSrc)
+          }
+        }
         if (cleanedImgs.length !== p.images.length || cleanedImgs.some((src, idx) => src !== p.images[idx])) {
           return {
             ...p,
             images: cleanedImgs,
             image: cleanedImgs.includes(p.image) ? p.image : (cleanedImgs[0] || p.image),
           }
+        }
+      }
+      if (p.categorySlug === 'greeting-cards' && String(p.id || '') === 'prod-130') {
+        const singleDesignImgs = ['/postcards/01.jpg', '/postcards/03.jpg', '/postcards/04.jpg']
+        return {
+          ...p,
+          name: 'Sabr · Shukr · Tawakkul Landscape Postcard Set',
+          images: singleDesignImgs,
+          image: singleDesignImgs[0],
         }
       }
       if (p.categorySlug === 'nikkahnama') {
@@ -734,6 +1130,21 @@ function seedInitialProducts() {
         createdAt: new Date().toISOString(),
       });
     });
+    WETRANSFER_2026_PRODUCTS.forEach((wp) => {
+      list.push({
+        stock: 50,
+        status: 'Active',
+        featured: false,
+        salePrice: null,
+        shortDescription: wp.description?.slice(0, 120) || '',
+        whatsIncluded: [],
+        seoKeywords: [],
+        badge: 'New',
+        rating: 5.0,
+        reviewCount: 0,
+        ...wp,
+      });
+    });
     return list;
   }
 
@@ -773,6 +1184,7 @@ export function AdminDataProvider({ children }) {
         const existingById = new Map();
         const existingByCode = new Map();
         (parsed.products || []).forEach((p) => {
+          if (p.id && REMOVED_DUP_OTHER_IDS.has(String(p.id))) return;
           if (p.id) existingById.set(String(p.id), p);
           if (p.code) existingByCode.set(String(p.code).toUpperCase(), p);
           if (p.sku) existingByCode.set(String(p.sku).toUpperCase(), p);
@@ -796,7 +1208,7 @@ export function AdminDataProvider({ children }) {
             return; // Stay deleted / merged
           }
           const byIdMatch = existingById.get(String(s.id));
-          const sameCat = byIdMatch && (!byIdMatch.categorySlug || !s.categorySlug || byIdMatch.categorySlug === s.categorySlug);
+          const sameCat = byIdMatch && (Boolean(byIdMatch.movedAt) || !byIdMatch.categorySlug || !s.categorySlug || byIdMatch.categorySlug === s.categorySlug);
           const sameFavourFolder =
             !sameCat ||
             s.categorySlug !== 'favours' ||
@@ -1085,6 +1497,7 @@ export function AdminDataProvider({ children }) {
 
           // Populate from remote products
           (remote.products || prev.products || []).forEach((p) => {
+            if (p.id && REMOVED_DUP_OTHER_IDS.has(String(p.id))) return;
             if (p.id) existingById.set(String(p.id), p);
             if (p.code) existingByCode.set(String(p.code).toUpperCase(), p);
             if (p.sku) existingByCode.set(String(p.sku).toUpperCase(), p);
@@ -1120,7 +1533,7 @@ export function AdminDataProvider({ children }) {
               return; // Product was deleted or merged by an admin; keep it out
             }
             const byIdMatch = existingById.get(String(s.id));
-            const sameCat = byIdMatch && (!byIdMatch.categorySlug || !s.categorySlug || byIdMatch.categorySlug === s.categorySlug);
+            const sameCat = byIdMatch && (Boolean(byIdMatch.movedAt) || !byIdMatch.categorySlug || !s.categorySlug || byIdMatch.categorySlug === s.categorySlug);
             const sameFavourFolder =
               !sameCat ||
               s.categorySlug !== 'favours' ||
@@ -1369,6 +1782,88 @@ export function AdminDataProvider({ children }) {
         products: prev.products.filter((p) => !ids.includes(p.id)),
       };
     });
+  };
+
+  const moveProductsToCategory = (ids, targetCategoryNameOrSlug, { targetSubcategorySlug = null, renumberSkus = false } = {}) => {
+    const idList = (Array.isArray(ids) ? ids : [ids]).filter(Boolean).map(String);
+    if (idList.length === 0 || !targetCategoryNameOrSlug) return { moved: 0 };
+    const idSet = new Set(idList);
+    hasUserModifiedRef.current = true;
+    const now = new Date().toISOString();
+
+    let movedCount = 0;
+    setData((prev) => {
+      const cat = (prev.categories || []).find(
+        (c) =>
+          c.slug === targetCategoryNameOrSlug ||
+          c.name === targetCategoryNameOrSlug ||
+          c.id === targetCategoryNameOrSlug
+      );
+      if (!cat) return prev;
+
+      const subList = Array.isArray(cat.subcategories) ? cat.subcategories : [];
+      const subObj = targetSubcategorySlug
+        ? subList.find((s) => s.slug === targetSubcategorySlug || s.label === targetSubcategorySlug || s.name === targetSubcategorySlug) || null
+        : null;
+
+      const targetSlug = cat.slug;
+      const targetInitial =
+        CATEGORY_INITIALS[targetSlug] ||
+        String(cat.name || 'P')
+          .replace(/[^a-zA-Z]/g, '')
+          .slice(0, 3)
+          .toUpperCase() ||
+        'P';
+      const skuPrefix = `TPS-${targetInitial}-`;
+
+      const usedNumbers = new Set();
+      (prev.products || []).forEach((p) => {
+        const code = String(p.code || p.sku || '').toUpperCase();
+        if (code.startsWith(skuPrefix)) {
+          const m = code.slice(skuPrefix.length).match(/^(\d+)$/);
+          if (m) usedNumbers.add(Number(m[1]));
+        }
+      });
+
+      const nextFreeCode = () => {
+        let n = 1;
+        while (usedNumbers.has(n)) n += 1;
+        usedNumbers.add(n);
+        return { num: n, code: `${skuPrefix}${String(n).padStart(2, '0')}` };
+      };
+
+      const nextProducts = (prev.products || []).map((p) => {
+        if (!idSet.has(String(p.id))) return p;
+        movedCount += 1;
+        let nextCode = p.code || p.sku || '';
+        let nextDesignNumber = p.designNumber;
+        if (renumberSkus && p.categorySlug !== targetSlug) {
+          const allocated = nextFreeCode();
+          nextCode = allocated.code;
+          nextDesignNumber = allocated.num;
+        }
+        return {
+          ...p,
+          category: cat.name,
+          categorySlug: targetSlug,
+          categoryId: cat.id,
+          subcategory: subObj ? (subObj.label || subObj.name) : null,
+          subcategorySlug: subObj ? subObj.slug : null,
+          ...(renumberSkus && p.categorySlug !== targetSlug
+            ? { code: nextCode, sku: nextCode, designNumber: nextDesignNumber }
+            : {}),
+          type: targetSlug === 'digital-invitations' ? 'digital' : 'physical',
+          movedAt: now,
+          updatedAt: now,
+        };
+      });
+
+      return {
+        ...prev,
+        products: nextProducts,
+      };
+    });
+    return { moved: movedCount };
   };
 
   const reorderProducts = (draggedId, targetId, { renumberCodes = true } = {}) => {
@@ -1740,6 +2235,7 @@ export function AdminDataProvider({ children }) {
         updateProduct,
         deleteProduct,
         bulkDeleteProducts,
+        moveProductsToCategory,
         reorderProducts,
         addCategory,
         updateCategory,

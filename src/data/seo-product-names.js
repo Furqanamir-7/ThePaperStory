@@ -64,6 +64,10 @@ export const SEO_WEDDING = {
   68: 'Peach Blossom & Gold Save the Date Suite',
   69: 'Mint Arch & Botanical Peacock Garden Suite',
   70: 'Crimson Branch Pocketfold Wedding Invitation',
+  71: 'Blush Peony Corner Wedding Invitation',
+  72: 'Crimson Rosebud Vellum Wedding Invitation',
+  73: 'Mughal Floral & Banana Leaf Arch Suite',
+  74: 'Deckled Gold Leaf Ivory Wedding Invitation',
 };
 
 export const SEO_DIGITAL_IMAGE_WEDDING = {
