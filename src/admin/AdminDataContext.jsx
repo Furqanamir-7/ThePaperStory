@@ -308,6 +308,21 @@ const REMOVED_DUP_OTHER_IDS = new Set([
   'prod-122', // TPS-GET-11 duplicates Greeting Cards TPS-GC-01
   'prod-211', // TPS-EE-11 duplicates Greeting Cards TPS-GC-01
   'prod-139', // TPS-REG-02 duplicates TPS-REG-01 (Ramadan calendar) and TPS-REG-03 (Eidi)
+  'prod-140', // TPS-REG-03 recycled TPS-EE-01 and TPS-GC-01 photos
+  'prod-114', // TPS-REG-06 exact duplicate of TPS-EE-03
+  'prod-115', // TPS-REG-04 exact duplicate of TPS-EE-04
+  'prod-118', // TPS-REG-07 exact duplicate of TPS-EE-07
+  'prod-119', // TPS-REG-05 exact duplicate of TPS-EE-08
+  'prod-112', // TPS-GET-01 exact duplicate of TPS-EE-01
+  'prod-117', // TPS-GET-06 exact duplicate of TPS-EE-06
+  'prod-120', // TPS-GET-09 exact duplicate of TPS-EE-09
+  'prod-121', // TPS-GET-10 exact duplicate of TPS-EE-10
+  'prod-123', // TPS-GET-12 recycled packaging paper bag photo (TPS-PK-07)
+  'prod-124', // TPS-GET-13 placeholder Nikkah/event photos (not gift tags)
+  'prod-125', // TPS-GET-14 placeholder wedding invite/cake photos (not gift tags)
+  'prod-126', // TPS-S-21 exact duplicate of TPS-S-01 (diaries/01-01..02)
+  'prod-127', // TPS-S-23 exact duplicate of TPS-S-02/03 (diaries/02-01, 03-01)
+  'prod-128', // TPS-S-22 recycled TPS-S-04 (diaries/04-01) + unrelated moment-09
   'prod-131', // Old duplicate TPS-GC-03 (same Sabr/Shukr/Tawakkul design collapsed into TPS-GC-02)
   'prod-132', // Old duplicate TPS-GC-04 (same Sabr/Shukr/Tawakkul design collapsed into TPS-GC-02)
   'prod-133', // Old duplicate TPS-GC-05 (same Sabr/Shukr/Tawakkul design collapsed into TPS-GC-02)
@@ -317,7 +332,12 @@ const REMOVED_DUP_OTHER_IDS = new Set([
   'prod-137', // Old duplicate TPS-GC-09 (same Sabr/Shukr/Tawakkul design collapsed into TPS-GC-02)
 ])
 
-const REMOVED_DUP_OTHER_CODES = new Set(['TPS-GET-11', 'TPS-EE-11', 'TPS-REG-02', 'TPS-GC-09'])
+const REMOVED_DUP_OTHER_CODES = new Set([
+  'TPS-GET-11', 'TPS-EE-11', 'TPS-REG-02', 'TPS-REG-03', 'TPS-REG-04', 'TPS-REG-05', 'TPS-REG-06', 'TPS-REG-07',
+  'TPS-GET-01', 'TPS-GET-06', 'TPS-GET-09', 'TPS-GET-10', 'TPS-GET-12', 'TPS-GET-13', 'TPS-GET-14',
+  'TPS-S-21', 'TPS-S-22', 'TPS-S-23',
+  'TPS-GC-09',
+])
 
 const WETRANSFER_EXTRA_WI_IMAGES_BY_ID = {
   'prod-7': Array.from({ length: 14 }, (_, i) => `/wedding-invites/design-7/extra-${String(i + 1).padStart(2, '0')}.jpg`),
@@ -728,6 +748,18 @@ const DROPPED_OTHER_IMAGES = new Set([
   '/postcards/artisan-collection/05.jpg',
   '/stationary/pens/cute-hello-kitty-printed-gel-pen/02.jpg',
   '/stationary/pens/strawberry-kawaii-gel-pen/02.jpg',
+  // Favours exact MD5 intra-product duplicates & leaked round-tin photos in TPS-F-14 (belong to TPS-F-17)
+  '/favours/flower-shaped-favours/07.jpg',
+  '/favours/flower-shaped-favours/09.jpg',
+  '/favours/mithai-tin-1/02.jpg',
+  '/favours/mithai-tin-1/04.jpg',
+  '/favours/mithai-tin-1/05.jpg',
+  // Packaging exact MD5 intra-product duplicates
+  '/packaging/paper-bags-style-3/01.jpg',
+  '/packaging/paper-bags-style-3/02.jpg',
+  '/packaging/gift-tags-collection-2/05.jpg',
+  '/packaging/business-cards-2/03.jpg',
+  '/packaging/business-cards-1/05.jpg',
 ])
 
 // Media IDs from merged TPS-WI-37 (`prod-36`) that duplicate TPS-WI-22 (`design-17/02.jpg`)

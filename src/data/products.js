@@ -2137,15 +2137,25 @@ export function getType(subcategory, typeSlug) {
   return subcategory.types?.find((t) => t.slug === typeSlug) ?? null
 }
 
+const CATEGORY_INCLUDES = {
+  'ramadan-eid-gifts': ['eidi-envelopes'],
+}
+
 export function getProductsByCategory(categorySlug, subcategorySlug = null, typeSlug = null, catalog = products) {
   const pool = (catalog && catalog.length > 0) ? catalog : products
   const normalizedCategory = normalizeCategorySlug(categorySlug)
   const normalizedSub = subcategorySlug ? normalizeSubcategorySlug(subcategorySlug) : null
+  const includedSlugs = !normalizedSub && !typeSlug ? (CATEGORY_INCLUDES[normalizedCategory] || []) : []
+  const allowedCategories = new Set([normalizedCategory, ...includedSlugs])
 
+  const seen = new Set()
   const list = pool.filter((p) => {
-    if (p.categorySlug !== normalizedCategory) return false
+    if (!allowedCategories.has(p.categorySlug)) return false
     if (normalizedSub && p.subcategorySlug !== normalizedSub) return false
     if (typeSlug && p.typeSlug !== typeSlug) return false
+    const key = String(p.id || p.code || p.sku || '')
+    if (key && seen.has(key)) return false
+    if (key) seen.add(key)
     return true
   })
 

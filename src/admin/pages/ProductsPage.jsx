@@ -284,17 +284,26 @@ export default function ProductsPage() {
     images: [],
   });
 
+  const matchesSelectedCategory = (p, targetName) => {
+    if (targetName === 'all') return true;
+    const targetCatObj = categories.find((c) => c.name === targetName || c.slug === targetName);
+    if (p.category === targetName || (targetCatObj && p.categorySlug === targetCatObj.slug)) return true;
+    // Eidi & Money Envelopes also appear inside Ramadan & Eid Gifts (without duplicating rows)
+    if (targetCatObj?.slug === 'ramadan-eid-gifts' && p.categorySlug === 'eidi-envelopes') return true;
+    return false;
+  };
+
   // Filter products
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
       const matchSearch =
         p.name.toLowerCase().includes(search.toLowerCase()) ||
         (p.sku && p.sku.toLowerCase().includes(search.toLowerCase()));
-      const matchCat = selectedCategory === 'all' || p.category === selectedCategory;
+      const matchCat = matchesSelectedCategory(p, selectedCategory);
       const matchStatus = selectedStatus === 'all' || p.status === selectedStatus;
       return matchSearch && matchCat && matchStatus;
     });
-  }, [products, search, selectedCategory, selectedStatus]);
+  }, [products, categories, search, selectedCategory, selectedStatus]);
 
   const openAddModal = () => {
     setEditingProduct(null);
@@ -626,7 +635,11 @@ export default function ProductsPage() {
           All ({products.length})
         </button>
         {categories.map((c) => {
-          const count = products.filter((p) => p.category === c.name || p.categorySlug === c.slug).length;
+          const count = products.filter((p) =>
+            p.category === c.name ||
+            p.categorySlug === c.slug ||
+            (c.slug === 'ramadan-eid-gifts' && p.categorySlug === 'eidi-envelopes')
+          ).length;
           const isActive = selectedCategory === c.name;
           return (
             <button
@@ -930,7 +943,14 @@ export default function ProductsPage() {
                         </div>
                         <div style={{ fontSize: '12px', color: 'var(--admin-muted)' }}>{p.sku} • {p.images?.length || 0} photos</div>
                       </td>
-                      <td><span className="admin-badge admin-badge-brand">{p.category}</span></td>
+                      <td>
+                        <span className="admin-badge admin-badge-brand">{p.category}</span>
+                        {p.categorySlug === 'eidi-envelopes' && (
+                          <div style={{ fontSize: '10px', color: 'var(--admin-muted)', marginTop: '3px' }}>
+                            Also in Ramadan &amp; Eid Gifts
+                          </div>
+                        )}
+                      </td>
                       <td style={{ fontWeight: '600' }}>{p.price}</td>
                       <td>
                         <span className={`admin-badge ${p.status === 'Active' ? 'admin-badge-success' : 'admin-badge-neutral'}`}>
