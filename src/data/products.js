@@ -894,7 +894,6 @@ const EIDI_GALLERY = [
   })),
   ...(importedDesktopGallery?.extra?.moneyEnvelope1 ? [importedDesktopGallery.extra.moneyEnvelope1] : []),
   ...(importedDesktopGallery?.extra?.moneyEnvelope2 ? [importedDesktopGallery.extra.moneyEnvelope2] : []),
-  ...(importedDesktopGallery?.extra?.eidCards ? [importedDesktopGallery.extra.eidCards] : []),
 ];
 
 /** Post Cards — aesthetic landscape calligraphy set */
@@ -1174,7 +1173,6 @@ export const RAMADAN_EID_GALLERY = [
     images: [
       '/stationary/ramadan-calendar/01.jpg',
       '/stationary/ramadan-calendar/02.jpg',
-      '/stationary/ramadan-calendar/03.jpg',
     ],
   },
   {
@@ -1502,12 +1500,14 @@ function addDesigns({
   if (galleryImages?.length) {
     const designNum = designNumber ?? weddingDesignNumber(galleryImages) ?? parseDesignNum(name, 1)
     const baseObj = { categorySlug, subcategorySlug: subcategorySlug || null, typeSlug: typeSlug || null }
+    const hasExplicitCode = Boolean(code || sku)
     const resolvedCode = code || sku || getProductCode(baseObj, designNum)
     return [
       {
         id: id ?? productId++,
         code: resolvedCode,
         sku: sku || resolvedCode,
+        hasExplicitCode,
         designNumber: designNum,
         name: resolveSeoDesignName({ name, categorySlug, subcategorySlug, typeSlug, designNum, galleryImages }),
         category: categoryLabel,
@@ -1625,9 +1625,23 @@ function buildAllProducts() {
         }
 
         if (cat.slug === 'gifting-envelopes-tags' && GIFTING_ENVELOPES_TAGS_GALLERY[sub.slug]) {
+          let subIdx = 0
           for (const design of GIFTING_ENVELOPES_TAGS_GALLERY[sub.slug]) {
+            const pinnedNum =
+              sub.slug === 'gift-tags'
+                ? 12 + subIdx
+                : sub.slug === 'custom-stationery'
+                  ? 15 + subIdx
+                  : null
+            const pinnedId = pinnedNum ? 111 + pinnedNum : undefined
+            const pinnedCode = pinnedNum ? `TPS-GET-${String(pinnedNum).padStart(2, '0')}` : undefined
+            subIdx += 1
             all.push(
               ...addDesigns({
+                id: pinnedId,
+                code: pinnedCode,
+                sku: pinnedCode,
+                designNumber: pinnedNum ?? undefined,
                 categorySlug: cat.slug,
                 subcategorySlug: sub.slug,
                 whatsappLabel: sub.whatsappPrefix,
@@ -1640,6 +1654,13 @@ function buildAllProducts() {
                 categoryLabel: cat.label,
               })
             )
+          }
+          if (sub.slug === 'gifting-envelopes') {
+            // Skip removed duplicate prod-122 (TPS-GET-11) so prod-123..128 remain pinned
+            productId = 123
+          }
+          if (sub.slug === cat.subcategories[cat.subcategories.length - 1]?.slug) {
+            productId = 129
           }
           continue
         }
@@ -1665,9 +1686,28 @@ function buildAllProducts() {
         }
 
         if (cat.slug === 'packaging' && PACKAGING_GALLERY[sub.slug]) {
+          const CANONICAL_PACKAGING_META = {
+            'Design 1': { id: 141, code: 'TPS-PK-01', designNumber: 1 },
+            'Design 2': { id: 142, code: 'TPS-PK-02', designNumber: 2 },
+            'Branding & Business Stickers': { id: 143, code: 'TPS-PK-03', designNumber: 3 },
+            'Bespoke Customised Stickers': { id: 144, code: 'TPS-PK-04', designNumber: 4 },
+            'Customised Paper Bags': { id: 146, code: 'TPS-PK-06', designNumber: 6 },
+            'Customised Luxury Paper Bags - Style 1': { id: 147, code: 'TPS-PK-07', designNumber: 7 },
+            'Personalized Name & Gift Tags': { id: 151, code: 'TPS-PK-11', designNumber: 11 },
+            'Artisan Gift & Event Tags - Collection 1': { id: 152, code: 'TPS-PK-12', designNumber: 12 },
+            'Traditional Nikkah & Event Tags': { id: 153, code: 'TPS-PK-13', designNumber: 13 },
+            'Brand Stickers & Thank You Cards': { id: 155, code: 'TPS-PK-15', designNumber: 15 },
+            'Custom Business Cards': { id: 156, code: 'TPS-PK-16', designNumber: 16 },
+            'Custom Brownie & Bakery Gift Box': { id: 157, code: 'TPS-PK-17', designNumber: 17 },
+          }
           for (const design of PACKAGING_GALLERY[sub.slug]) {
+            const meta = CANONICAL_PACKAGING_META[design.name]
             all.push(
               ...addDesigns({
+                id: meta?.id,
+                code: meta?.code,
+                sku: meta?.code,
+                designNumber: meta?.designNumber,
                 categorySlug: cat.slug,
                 subcategorySlug: sub.slug,
                 whatsappLabel: sub.whatsappPrefix,
@@ -1680,6 +1720,9 @@ function buildAllProducts() {
                 categoryLabel: cat.label,
               })
             )
+          }
+          if (sub.slug === cat.subcategories[cat.subcategories.length - 1]?.slug) {
+            productId = 160
           }
           continue
         }
@@ -1777,6 +1820,8 @@ function buildAllProducts() {
           })
         )
       }
+      // Skip removed duplicate prod-211 (TPS-EE-11) so wax-seals stay pinned at prod-212..215
+      productId = 212
     } else if (cat.slug === 'post-cards') {
       for (const design of POSTCARDS_GALLERY) {
         all.push(
@@ -1909,6 +1954,9 @@ const ORIGINAL_WEDDING_ID_BY_DESIGN = {
       if (slug === 'wedding-invitations') {
         designNum = product.designNumber || categoryCounters[slug]
         code = product.code || `TPS-WI-${String(designNum).padStart(2, '0')}`
+      } else if (product.hasExplicitCode || slug === 'accessories-add-ons') {
+        designNum = product.designNumber || categoryCounters[slug]
+        code = product.code || `TPS-${initial}-${String(designNum).padStart(2, '0')}`
       } else {
         designNum = categoryCounters[slug]
         code = `TPS-${initial}-${String(designNum).padStart(2, '0')}`

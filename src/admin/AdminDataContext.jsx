@@ -293,6 +293,62 @@ const STRIP_WI_FOLDERS_BY_ID = {
   'prod-27': ['/wedding-invites/design-68/'],
 }
 
+// Merged duplicates across Packaging (`TPS-PK-*`) and removed duplicate Eid cards in Eidi / Gifting Envelopes
+const MERGED_PACKAGING_ID_INTO = {
+  'prod-145': 'prod-143',
+  'prod-148': 'prod-146',
+  'prod-149': 'prod-146',
+  'prod-150': 'prod-146',
+  'prod-154': 'prod-151',
+  'prod-158': 'prod-156',
+  'prod-159': 'prod-156',
+}
+
+const REMOVED_DUP_OTHER_IDS = new Set([
+  'prod-122', // TPS-GET-11 duplicates Greeting Cards TPS-GC-01
+  'prod-211', // TPS-EE-11 duplicates Greeting Cards TPS-GC-01
+])
+
+const REMOVED_DUP_OTHER_CODES = new Set(['TPS-GET-11', 'TPS-EE-11'])
+
+const DROPPED_OTHER_IMAGES = new Set([
+  // Eidi & Gifting Envelopes (keep 1 front + 1 back)
+  '/eidi/design-1/02.jpg',
+  '/eidi/design-1/04.jpg',
+  '/eidi/design-1/05.jpg',
+  '/eidi-envelopes/money-envelope-2/02.jpg',
+  '/eidi-envelopes/money-envelope-2/03.jpg',
+  '/eidi-envelopes/money-envelope-2/05.jpg',
+  // Packaging intra-product & merged duplicate images
+  '/packaging/personalized-tags/01.jpg',
+  '/packaging/personalized-tags/05.jpg',
+  '/packaging/event-stickers/03.jpg',
+  '/packaging/event-stickers/04.jpg',
+  '/packaging/event-stickers/05.jpg',
+  '/packaging/paper-bags-style-2/01.jpg',
+  '/packaging/paper-bags-style-2/02.jpg',
+  '/packaging/paper-bags-style-2/03.jpg',
+  '/packaging/paper-bags-style-3/03.jpg',
+  '/packaging/paper-bags-style-3/04.jpg',
+  '/packaging/paper-bags-style-4/01.jpg',
+  '/packaging/paper-bags-style-4/02.jpg',
+  '/packaging/paper-bags-style-4/03.jpg',
+  '/packaging/gift-tags-collection-2/01.jpg',
+  '/packaging/gift-tags-collection-2/02.jpg',
+  '/packaging/gift-tags-collection-2/03.jpg',
+  '/packaging/business-cards-1/01.jpg',
+  '/packaging/business-cards-1/02.jpg',
+  '/packaging/business-cards-1/03.jpg',
+  '/packaging/business-cards-2/01.jpg',
+  '/packaging/business-cards-2/04.jpg',
+  '/packaging/business-cards-2/05.jpg',
+  // Ramadan Calendar, Post Cards & Stationery intra-product duplicates
+  '/stationary/ramadan-calendar/03.jpg',
+  '/postcards/artisan-collection/05.jpg',
+  '/stationary/pens/cute-hello-kitty-printed-gel-pen/02.jpg',
+  '/stationary/pens/strawberry-kawaii-gel-pen/02.jpg',
+])
+
 // Media IDs from merged TPS-WI-37 (`prod-36`) that duplicate TPS-WI-22 (`design-17/02.jpg`)
 const DROPPED_MERGED_MEDIA_URLS = new Set([
   '/api/media?id=media_b2567b605ea9942b_195103',
@@ -413,13 +469,20 @@ function normalizeUpdatedCatalogProducts(productsList = []) {
   }
 
   for (const p of productsList || []) {
-    if (!p || p.categorySlug !== 'wedding-invitations') continue
+    if (!p) continue
     const pid = String(p.id || '')
-    const targetId = MERGED_WI_ID_INTO[pid]
+    const targetId =
+      p.categorySlug === 'wedding-invitations'
+        ? MERGED_WI_ID_INTO[pid]
+        : p.categorySlug === 'packaging'
+          ? MERGED_PACKAGING_ID_INTO[pid]
+          : null
     if (!targetId) continue
     const arr = extraImagesByTargetId.get(targetId) || []
     for (const src of p.images || (p.image ? [p.image] : [])) {
-      if (src && !DROPPED_DUP_WI_IMAGES.has(src) && !DROPPED_MERGED_MEDIA_URLS.has(src)) arr.push(src)
+      if (src && !DROPPED_DUP_WI_IMAGES.has(src) && !DROPPED_MERGED_MEDIA_URLS.has(src) && !DROPPED_OTHER_IMAGES.has(src)) {
+        arr.push(src)
+      }
     }
     extraImagesByTargetId.set(targetId, arr)
   }
@@ -427,10 +490,17 @@ function normalizeUpdatedCatalogProducts(productsList = []) {
   return (productsList || [])
     .filter((p) => {
       if (!p) return false
+      const pid = String(p.id || '')
       const nameLower = String(p.name || '').trim().toLowerCase()
       const img0 = String((p.images && p.images[0]) || p.image || '')
       if (p.categorySlug === 'wedding-invitations') {
-        if (MERGED_WI_ID_INTO[String(p.id || '')]) return false
+        if (MERGED_WI_ID_INTO[pid]) return false
+      }
+      if (p.categorySlug === 'packaging' && MERGED_PACKAGING_ID_INTO[pid]) {
+        return false
+      }
+      if (REMOVED_DUP_OTHER_IDS.has(pid)) {
+        return false
       }
       // Remove duplicate Baby Announcement Favour card (TPS-F-06) while keeping primary TPS-F-02
       if (p.categorySlug === 'favours' && nameLower === 'luxury keepsake baby announcement gift box') {
@@ -444,9 +514,10 @@ function normalizeUpdatedCatalogProducts(productsList = []) {
           seenImg.add(folderKey)
         }
       }
-      // Prevent duplicate active design codes (e.g. duplicate TPS-WI-54) from ever re-appearing
+      // Prevent duplicate active design codes (e.g. duplicate TPS-WI-54, TPS-GET-11, TPS-EE-11) from ever re-appearing
       const activeCode = String(p.code || p.sku || '').trim().toUpperCase()
       if (activeCode) {
+        if (REMOVED_DUP_OTHER_CODES.has(activeCode)) return false
         if (seenActiveCodes.has(activeCode)) return false
         seenActiveCodes.add(activeCode)
       }
@@ -555,9 +626,60 @@ function normalizeUpdatedCatalogProducts(productsList = []) {
           }
         }
       }
-      if (Array.isArray(p.images) && p.images.length > 1) {
-        const deduped = Array.from(new Set(p.images.filter(Boolean)))
-        if (deduped.length !== p.images.length) {
+      if (p.categorySlug === 'packaging' && Array.isArray(p.images)) {
+        const pid = String(p.id || '')
+        const cleanedImgs = []
+        const seenUrls = new Set()
+        for (const src of p.images) {
+          if (!src || DROPPED_OTHER_IMAGES.has(src)) continue
+          if (!seenUrls.has(src)) {
+            cleanedImgs.push(src)
+            seenUrls.add(src)
+          }
+        }
+        for (const extraSrc of extraImagesByTargetId.get(pid) || []) {
+          if (extraSrc && !DROPPED_OTHER_IMAGES.has(extraSrc) && !seenUrls.has(extraSrc)) {
+            cleanedImgs.push(extraSrc)
+            seenUrls.add(extraSrc)
+          }
+        }
+        if (cleanedImgs.length !== p.images.length) {
+          return {
+            ...p,
+            images: cleanedImgs,
+            image: cleanedImgs.includes(p.image) ? p.image : (cleanedImgs[0] || p.image),
+          }
+        }
+      }
+      if (
+        (p.categorySlug === 'eidi-envelopes' ||
+          (p.categorySlug === 'gifting-envelopes-tags' && p.subcategorySlug === 'gifting-envelopes')) &&
+        Array.isArray(p.images)
+      ) {
+        const cleanedImgs = []
+        const seenUrls = new Set()
+        let staticPhotoCount = 0
+        for (const src of p.images) {
+          if (!src || DROPPED_OTHER_IMAGES.has(src) || seenUrls.has(src)) continue
+          const isVideo = /\.(mp4|webm|mov)(\?|$)/i.test(String(src))
+          if (!isVideo) {
+            if (staticPhotoCount >= 2) continue
+            staticPhotoCount += 1
+          }
+          cleanedImgs.push(src)
+          seenUrls.add(src)
+        }
+        if (cleanedImgs.length > 0 && cleanedImgs.length !== p.images.length) {
+          return {
+            ...p,
+            images: cleanedImgs,
+            image: cleanedImgs.includes(p.image) ? p.image : (cleanedImgs[0] || p.image),
+          }
+        }
+      }
+      if (Array.isArray(p.images) && p.images.length > 0) {
+        const deduped = Array.from(new Set(p.images.filter((src) => Boolean(src) && !DROPPED_OTHER_IMAGES.has(src))))
+        if (deduped.length > 0 && deduped.length !== p.images.length) {
           return {
             ...p,
             images: deduped,
@@ -664,7 +786,13 @@ export function AdminDataProvider({ children }) {
         seeded.forEach((s) => {
           const sId = String(s.id).toUpperCase();
           const sCode = (s.code || s.sku || '').toUpperCase();
-          if (deletedProductIds.has(sId) || (sCode && deletedProductIds.has(sCode)) || MERGED_WI_ID_INTO[String(s.id)]) {
+          if (
+            deletedProductIds.has(sId) ||
+            (sCode && deletedProductIds.has(sCode)) ||
+            MERGED_WI_ID_INTO[String(s.id)] ||
+            MERGED_PACKAGING_ID_INTO[String(s.id)] ||
+            REMOVED_DUP_OTHER_IDS.has(String(s.id))
+          ) {
             return; // Stay deleted / merged
           }
           const byIdMatch = existingById.get(String(s.id));
@@ -982,7 +1110,13 @@ export function AdminDataProvider({ children }) {
           seeded.forEach((s) => {
             const sId = String(s.id).toUpperCase();
             const sCode = (s.code || s.sku || '').toUpperCase();
-            if (deletedProdSet.has(sId) || (sCode && deletedProdSet.has(sCode)) || MERGED_WI_ID_INTO[String(s.id)]) {
+            if (
+              deletedProdSet.has(sId) ||
+              (sCode && deletedProdSet.has(sCode)) ||
+              MERGED_WI_ID_INTO[String(s.id)] ||
+              MERGED_PACKAGING_ID_INTO[String(s.id)] ||
+              REMOVED_DUP_OTHER_IDS.has(String(s.id))
+            ) {
               return; // Product was deleted or merged by an admin; keep it out
             }
             const byIdMatch = existingById.get(String(s.id));

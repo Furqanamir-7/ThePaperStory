@@ -1542,16 +1542,7 @@
       <image:loc>https://www.thepaperstory.store/eidi/design-1/01.jpg</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.thepaperstory.store/eidi/design-1/02.jpg</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.thepaperstory.store/eidi/design-1/03.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/eidi/design-1/04.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/eidi/design-1/05.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -1620,25 +1611,7 @@
       <image:loc>https://www.thepaperstory.store/eidi-envelopes/money-envelope-2/01.jpg</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.thepaperstory.store/eidi-envelopes/money-envelope-2/02.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/eidi-envelopes/money-envelope-2/03.jpg</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.thepaperstory.store/eidi-envelopes/money-envelope-2/04.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/eidi-envelopes/money-envelope-2/05.jpg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.thepaperstory.store/product/TPS-EE-11</loc>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/eidi-envelopes/eid-cards/01.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/eidi-envelopes/eid-cards/02.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -2124,16 +2097,7 @@
       <image:loc>https://www.thepaperstory.store/eidi/design-1/01.jpg</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.thepaperstory.store/eidi/design-1/02.jpg</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.thepaperstory.store/eidi/design-1/03.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/eidi/design-1/04.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/eidi/design-1/05.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -2202,25 +2166,7 @@
       <image:loc>https://www.thepaperstory.store/eidi-envelopes/money-envelope-2/01.jpg</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.thepaperstory.store/eidi-envelopes/money-envelope-2/02.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/eidi-envelopes/money-envelope-2/03.jpg</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.thepaperstory.store/eidi-envelopes/money-envelope-2/04.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/eidi-envelopes/money-envelope-2/05.jpg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.thepaperstory.store/product/TPS-GET-11</loc>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/eidi-envelopes/eid-cards/01.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/eidi-envelopes/eid-cards/02.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -2421,9 +2367,6 @@
       <image:loc>https://www.thepaperstory.store/postcards/artisan-collection/04.jpg</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.thepaperstory.store/postcards/artisan-collection/05.jpg</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.thepaperstory.store/postcards/artisan-collection/06.jpg</image:loc>
     </image:image>
     <image:image>
@@ -2477,29 +2420,17 @@
     <image:image>
       <image:loc>https://www.thepaperstory.store/packaging/branding-stickers/05.jpg</image:loc>
     </image:image>
-  </url>
-  <url>
-    <loc>https://www.thepaperstory.store/product/TPS-PK-04</loc>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/custom-stickers/01.jpg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.thepaperstory.store/product/TPS-PK-05</loc>
     <image:image>
       <image:loc>https://www.thepaperstory.store/packaging/event-stickers/01.jpg</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://www.thepaperstory.store/packaging/event-stickers/02.jpg</image:loc>
     </image:image>
+  </url>
+  <url>
+    <loc>https://www.thepaperstory.store/product/TPS-PK-04</loc>
     <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/event-stickers/03.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/event-stickers/04.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/event-stickers/05.jpg</image:loc>
+      <image:loc>https://www.thepaperstory.store/packaging/custom-stickers/01.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -2522,6 +2453,12 @@
     <image:image>
       <image:loc>https://www.thepaperstory.store/packaging/paper-bags/06.jpg</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://www.thepaperstory.store/packaging/paper-bags-style-3/01.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.thepaperstory.store/packaging/paper-bags-style-3/02.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.thepaperstory.store/product/TPS-PK-07</loc>
@@ -2530,49 +2467,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.thepaperstory.store/product/TPS-PK-08</loc>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/paper-bags-style-2/01.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/paper-bags-style-2/02.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/paper-bags-style-2/03.jpg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.thepaperstory.store/product/TPS-PK-09</loc>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/paper-bags-style-3/01.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/paper-bags-style-3/02.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/paper-bags-style-3/03.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/paper-bags-style-3/04.jpg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.thepaperstory.store/product/TPS-PK-10</loc>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/paper-bags-style-4/01.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/paper-bags-style-4/02.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/paper-bags-style-4/03.jpg</image:loc>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.thepaperstory.store/product/TPS-PK-11</loc>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/personalized-tags/01.jpg</image:loc>
-    </image:image>
     <image:image>
       <image:loc>https://www.thepaperstory.store/packaging/personalized-tags/02.jpg</image:loc>
     </image:image>
@@ -2583,7 +2478,10 @@
       <image:loc>https://www.thepaperstory.store/packaging/personalized-tags/04.jpg</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/personalized-tags/05.jpg</image:loc>
+      <image:loc>https://www.thepaperstory.store/packaging/gift-tags-collection-2/04.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.thepaperstory.store/packaging/gift-tags-collection-2/05.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -2614,24 +2512,6 @@
     </image:image>
     <image:image>
       <image:loc>https://www.thepaperstory.store/packaging/nikkah-tags/05.jpg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.thepaperstory.store/product/TPS-PK-14</loc>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/gift-tags-collection-2/01.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/gift-tags-collection-2/02.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/gift-tags-collection-2/03.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/gift-tags-collection-2/04.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/gift-tags-collection-2/05.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -2669,35 +2549,11 @@
     <image:image>
       <image:loc>https://www.thepaperstory.store/packaging/business-cards/05.jpg</image:loc>
     </image:image>
-  </url>
-  <url>
-    <loc>https://www.thepaperstory.store/product/TPS-PK-17</loc>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/brownie-boxes/01.jpg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.thepaperstory.store/product/TPS-PK-18</loc>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/business-cards-1/01.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/business-cards-1/02.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/business-cards-1/03.jpg</image:loc>
-    </image:image>
     <image:image>
       <image:loc>https://www.thepaperstory.store/packaging/business-cards-1/04.jpg</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://www.thepaperstory.store/packaging/business-cards-1/05.jpg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.thepaperstory.store/product/TPS-PK-19</loc>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/business-cards-2/01.jpg</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://www.thepaperstory.store/packaging/business-cards-2/02.jpg</image:loc>
@@ -2705,11 +2561,11 @@
     <image:image>
       <image:loc>https://www.thepaperstory.store/packaging/business-cards-2/03.jpg</image:loc>
     </image:image>
+  </url>
+  <url>
+    <loc>https://www.thepaperstory.store/product/TPS-PK-17</loc>
     <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/business-cards-2/04.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/packaging/business-cards-2/05.jpg</image:loc>
+      <image:loc>https://www.thepaperstory.store/packaging/brownie-boxes/01.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -2815,9 +2671,6 @@
     </image:image>
     <image:image>
       <image:loc>https://www.thepaperstory.store/stationary/ramadan-calendar/02.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/stationary/ramadan-calendar/03.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -2928,9 +2781,6 @@
       <image:loc>https://www.thepaperstory.store/stationary/pens/cute-hello-kitty-printed-gel-pen/01.jpg</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.thepaperstory.store/stationary/pens/cute-hello-kitty-printed-gel-pen/02.jpg</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.thepaperstory.store/stationary/pens/cute-hello-kitty-printed-gel-pen/03.jpg</image:loc>
     </image:image>
   </url>
@@ -2980,9 +2830,6 @@
     <loc>https://www.thepaperstory.store/product/TPS-S-15</loc>
     <image:image>
       <image:loc>https://www.thepaperstory.store/stationary/pens/strawberry-kawaii-gel-pen/01.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.thepaperstory.store/stationary/pens/strawberry-kawaii-gel-pen/02.jpg</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://www.thepaperstory.store/stationary/pens/strawberry-kawaii-gel-pen/03.jpg</image:loc>

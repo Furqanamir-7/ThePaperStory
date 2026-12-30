@@ -883,7 +883,9 @@
         "/packaging/branding-stickers/02.jpg",
         "/packaging/branding-stickers/03.jpg",
         "/packaging/branding-stickers/04.jpg",
-        "/packaging/branding-stickers/05.jpg"
+        "/packaging/branding-stickers/05.jpg",
+        "/packaging/event-stickers/01.jpg",
+        "/packaging/event-stickers/02.jpg"
       ]
     },
     {
@@ -893,7 +895,11 @@
         "/packaging/business-cards/02.jpg",
         "/packaging/business-cards/03.jpg",
         "/packaging/business-cards/04.jpg",
-        "/packaging/business-cards/05.jpg"
+        "/packaging/business-cards/05.jpg",
+        "/packaging/business-cards-1/04.jpg",
+        "/packaging/business-cards-1/05.jpg",
+        "/packaging/business-cards-2/02.jpg",
+        "/packaging/business-cards-2/03.jpg"
       ]
     },
     {
@@ -904,7 +910,9 @@
         "/packaging/paper-bags/03.jpg",
         "/packaging/paper-bags/04.jpg",
         "/packaging/paper-bags/05.jpg",
-        "/packaging/paper-bags/06.jpg"
+        "/packaging/paper-bags/06.jpg",
+        "/packaging/paper-bags-style-3/01.jpg",
+        "/packaging/paper-bags-style-3/02.jpg"
       ]
     },
     {
@@ -916,11 +924,11 @@
     {
       "name": "Personalized Name & Gift Tags",
       "images": [
-        "/packaging/personalized-tags/01.jpg",
         "/packaging/personalized-tags/02.jpg",
         "/packaging/personalized-tags/03.jpg",
         "/packaging/personalized-tags/04.jpg",
-        "/packaging/personalized-tags/05.jpg"
+        "/packaging/gift-tags-collection-2/04.jpg",
+        "/packaging/gift-tags-collection-2/05.jpg"
       ]
     },
     {
@@ -951,71 +959,6 @@
         "/packaging/nikkah-tags/03.jpg",
         "/packaging/nikkah-tags/04.jpg",
         "/packaging/nikkah-tags/05.jpg"
-      ]
-    },
-    {
-      "name": "Artisan Custom Business Cards - Collection 1",
-      "images": [
-        "/packaging/business-cards-1/01.jpg",
-        "/packaging/business-cards-1/02.jpg",
-        "/packaging/business-cards-1/03.jpg",
-        "/packaging/business-cards-1/04.jpg",
-        "/packaging/business-cards-1/05.jpg"
-      ]
-    },
-    {
-      "name": "Artisan Custom Business Cards - Collection 2",
-      "images": [
-        "/packaging/business-cards-2/01.jpg",
-        "/packaging/business-cards-2/02.jpg",
-        "/packaging/business-cards-2/03.jpg",
-        "/packaging/business-cards-2/04.jpg",
-        "/packaging/business-cards-2/05.jpg"
-      ]
-    },
-    {
-      "name": "Customised Luxury Paper Bags - Style 2",
-      "images": [
-        "/packaging/paper-bags-style-2/01.jpg",
-        "/packaging/paper-bags-style-2/02.jpg",
-        "/packaging/paper-bags-style-2/03.jpg"
-      ]
-    },
-    {
-      "name": "Customised Luxury Paper Bags - Style 3",
-      "images": [
-        "/packaging/paper-bags-style-3/01.jpg",
-        "/packaging/paper-bags-style-3/02.jpg",
-        "/packaging/paper-bags-style-3/03.jpg",
-        "/packaging/paper-bags-style-3/04.jpg"
-      ]
-    },
-    {
-      "name": "Customised Luxury Paper Bags - Style 4",
-      "images": [
-        "/packaging/paper-bags-style-4/01.jpg",
-        "/packaging/paper-bags-style-4/02.jpg",
-        "/packaging/paper-bags-style-4/03.jpg"
-      ]
-    },
-    {
-      "name": "Bespoke Event & Gift Stickers",
-      "images": [
-        "/packaging/event-stickers/01.jpg",
-        "/packaging/event-stickers/02.jpg",
-        "/packaging/event-stickers/03.jpg",
-        "/packaging/event-stickers/04.jpg",
-        "/packaging/event-stickers/05.jpg"
-      ]
-    },
-    {
-      "name": "Luxury Event Gift Tags - Collection 2",
-      "images": [
-        "/packaging/gift-tags-collection-2/01.jpg",
-        "/packaging/gift-tags-collection-2/02.jpg",
-        "/packaging/gift-tags-collection-2/03.jpg",
-        "/packaging/gift-tags-collection-2/04.jpg",
-        "/packaging/gift-tags-collection-2/05.jpg"
       ]
     }
   ],
@@ -1074,7 +1017,6 @@
           "/postcards/artisan-collection/02.jpg",
           "/postcards/artisan-collection/03.jpg",
           "/postcards/artisan-collection/04.jpg",
-          "/postcards/artisan-collection/05.jpg",
           "/postcards/artisan-collection/06.jpg",
           "/postcards/artisan-collection/07.jpg"
         ]
@@ -1124,8 +1066,7 @@
       "name": "Bespoke Ramadan Calendar & Daily Tracker",
       "images": [
         "/stationary/ramadan-calendar/01.jpg",
-        "/stationary/ramadan-calendar/02.jpg",
-        "/stationary/ramadan-calendar/03.jpg"
+        "/stationary/ramadan-calendar/02.jpg"
       ]
     },
     "moneyEnvelope1": {
@@ -1138,10 +1079,7 @@
       "name": "Luxury Artisan Money Envelope - Style 2",
       "images": [
         "/eidi-envelopes/money-envelope-2/01.jpg",
-        "/eidi-envelopes/money-envelope-2/02.jpg",
-        "/eidi-envelopes/money-envelope-2/03.jpg",
-        "/eidi-envelopes/money-envelope-2/04.jpg",
-        "/eidi-envelopes/money-envelope-2/05.jpg"
+        "/eidi-envelopes/money-envelope-2/04.jpg"
       ]
     }
   }
