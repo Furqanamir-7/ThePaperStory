@@ -543,7 +543,7 @@ function normalizeUpdatedCatalogProducts(productsList = []) {
             seenUrls.add(extraSrc)
           }
         }
-        if (cleanedImgs.length !== p.images.length) {
+        if (cleanedImgs.length !== p.images.length || cleanedImgs.some((src, idx) => src !== p.images[idx])) {
           return {
             ...p,
             images: cleanedImgs,
@@ -643,7 +643,7 @@ function normalizeUpdatedCatalogProducts(productsList = []) {
             seenUrls.add(extraSrc)
           }
         }
-        if (cleanedImgs.length !== p.images.length) {
+        if (cleanedImgs.length !== p.images.length || cleanedImgs.some((src, idx) => src !== p.images[idx])) {
           return {
             ...p,
             images: cleanedImgs,
