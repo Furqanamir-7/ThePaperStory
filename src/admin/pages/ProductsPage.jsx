@@ -288,8 +288,14 @@ export default function ProductsPage() {
     if (targetName === 'all') return true;
     const targetCatObj = categories.find((c) => c.name === targetName || c.slug === targetName);
     if (p.category === targetName || (targetCatObj && p.categorySlug === targetCatObj.slug)) return true;
-    // Eidi & Money Envelopes also appear inside Ramadan & Eid Gifts (without duplicating rows)
+    // Eidi & Money Envelopes also appear inside Ramadan & Eid Gifts and Gifting Envelopes & Tags (without duplicating rows)
     if (targetCatObj?.slug === 'ramadan-eid-gifts' && p.categorySlug === 'eidi-envelopes') return true;
+    if (
+      targetCatObj?.slug === 'gifting-envelopes-tags' &&
+      (p.categorySlug === 'ramadan-eid-gifts' || p.categorySlug === 'eidi-envelopes')
+    ) {
+      return true;
+    }
     return false;
   };
 
@@ -638,7 +644,8 @@ export default function ProductsPage() {
           const count = products.filter((p) =>
             p.category === c.name ||
             p.categorySlug === c.slug ||
-            (c.slug === 'ramadan-eid-gifts' && p.categorySlug === 'eidi-envelopes')
+            (c.slug === 'ramadan-eid-gifts' && p.categorySlug === 'eidi-envelopes') ||
+            (c.slug === 'gifting-envelopes-tags' && (p.categorySlug === 'ramadan-eid-gifts' || p.categorySlug === 'eidi-envelopes'))
           ).length;
           const isActive = selectedCategory === c.name;
           return (
@@ -947,7 +954,12 @@ export default function ProductsPage() {
                         <span className="admin-badge admin-badge-brand">{p.category}</span>
                         {p.categorySlug === 'eidi-envelopes' && (
                           <div style={{ fontSize: '10px', color: 'var(--admin-muted)', marginTop: '3px' }}>
-                            Also in Ramadan &amp; Eid Gifts
+                            Also in Ramadan &amp; Eid Gifts &amp; Gifting Envelopes &amp; Tags
+                          </div>
+                        )}
+                        {p.categorySlug === 'ramadan-eid-gifts' && (
+                          <div style={{ fontSize: '10px', color: 'var(--admin-muted)', marginTop: '3px' }}>
+                            Also in Gifting Envelopes &amp; Tags
                           </div>
                         )}
                       </td>

@@ -2139,6 +2139,7 @@ export function getType(subcategory, typeSlug) {
 
 const CATEGORY_INCLUDES = {
   'ramadan-eid-gifts': ['eidi-envelopes'],
+  'gifting-envelopes-tags': ['ramadan-eid-gifts', 'eidi-envelopes'],
 }
 
 export function getProductsByCategory(categorySlug, subcategorySlug = null, typeSlug = null, catalog = products) {
