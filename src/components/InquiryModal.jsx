@@ -13,18 +13,29 @@ import {
 import { submitInquiry } from '../utils/submitInquiry'
 import { trackStoreEvent } from '../utils/analytics'
 import { getLocaleFromPath, localizedPath } from '../config/locales'
+import { useRegionLocation } from '../context/LocationContext'
 import { buildInquiryWhatsAppFallbackMessage, buildWhatsAppUrl } from '../utils/whatsapp'
+
+const COUNTRY_TO_FORM_DEFAULTS = {
+  PK: { country: 'Pakistan', phoneCode: '+92' },
+  US: { country: 'United States', phoneCode: '+1' },
+  CA: { country: 'Canada', phoneCode: '+1' },
+  GB: { country: 'United Kingdom', phoneCode: '+44' },
+  AE: { country: 'United Arab Emirates', phoneCode: '+971' },
+  AU: { country: 'Australia', phoneCode: '+61' },
+  EU: { country: 'Other', phoneCode: '+44' },
+}
 
 const emptyForm = {
   name: '',
   email: '',
-  phoneCode: '+92',
+  phoneCode: '+1',
   phone: '',
   address: '',
   addressLine2: '',
   city: '',
   cityOther: '',
-  country: DEFAULT_COUNTRY,
+  country: 'United States',
   postalCode: '',
   notes: '',
   consent: false,
@@ -80,7 +91,10 @@ export default function InquiryModal({ product, onClose }) {
   const location = useLocation()
   const navigate = useNavigate()
   const activeLocale = getLocaleFromPath(location.pathname)
-  const [form, setForm] = useState(emptyForm)
+  const { detectedCountry } = useRegionLocation()
+  const effectiveCountry = activeLocale?.country || detectedCountry || 'US'
+  const regionDefaults = COUNTRY_TO_FORM_DEFAULTS[effectiveCountry] || { country: DEFAULT_COUNTRY, phoneCode: '+1' }
+  const [form, setForm] = useState(() => ({ ...emptyForm, ...regionDefaults }))
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
   const [inquiryNumber, setInquiryNumber] = useState('')

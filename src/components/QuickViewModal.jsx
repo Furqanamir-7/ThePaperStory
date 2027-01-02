@@ -90,7 +90,9 @@ export default function QuickViewModal({ product, onClose }) {
   }
 
   const waProduct = { ...activeProduct, code: productCode }
-  const whatsappUrl = buildWhatsAppUrl(buildProductWhatsAppMessage(waProduct))
+  const whatsappUrl = buildWhatsAppUrl(
+    buildProductWhatsAppMessage(waProduct, { countryCode: effectiveCountry })
+  )
 
   const collectionSlug = activeProduct.categorySlug || 'wedding-invitations'
   const isWeddingInvite = collectionSlug === 'wedding-invitations'

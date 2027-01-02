@@ -174,7 +174,9 @@ export default function ProductDetailPage() {
       : [product.image || '/wedding-invites/cover.jpg']
 
   const waProduct = { ...product, name: productName, code: productCode }
-  const whatsappUrl = buildWhatsAppUrl(buildProductWhatsAppMessage(waProduct))
+  const whatsappUrl = buildWhatsAppUrl(
+    buildProductWhatsAppMessage(waProduct, { countryCode: effectiveCountry })
+  )
   const matchedCategory = shopCategories.find((c) => c.slug === categorySlug)
   const categoryLabel = matchedCategory?.label || matchedCategory?.name || product.category || 'Luxury Stationery'
 

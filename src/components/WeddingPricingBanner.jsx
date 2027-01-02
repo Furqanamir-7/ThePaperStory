@@ -33,8 +33,8 @@ export default function WeddingPricingBanner({ countryCode = null, compact = fal
             </p>
           </div>
           {activePricing.currency !== 'PKR' ? (
-            <span className="inline-flex w-fit items-center rounded-full border border-paperstory-maroon/20 bg-paperstory-wash px-3.5 py-1 font-mono text-xs font-semibold text-paperstory-maroon">
-              Studio Base: {activePricing.pkrLabel} / Per Set
+            <span className="inline-flex w-fit items-center rounded-full border border-paperstory-maroon/20 bg-paperstory-wash px-3.5 py-1 text-xs font-semibold text-paperstory-maroon">
+              {activePricing.name} Rate ({activePricing.currency})
             </span>
           ) : (
             <span className="inline-flex w-fit items-center rounded-full border border-paperstory-maroon/20 bg-paperstory-wash px-3.5 py-1 text-xs font-semibold text-paperstory-maroon">

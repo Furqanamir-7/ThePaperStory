@@ -1,9 +1,27 @@
 import { getLocale } from '../config/locales'
 
 export const COUNTRY_COOKIE_NAME = 'tps_country'
+export const CF_COUNTRY_COOKIE_NAME = 'tps_cf_country'
+export const MANUAL_COUNTRY_KEY = 'tps_country_manual'
 export const LOCATION_GRANTED_KEY = 'tps_location_granted'
 
 const SUPPORTED_COUNTRIES = new Set(['PK', 'GB', 'US', 'AU', 'EU', 'AE', 'CA'])
+const EU_COUNTRIES = new Set([
+  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR',
+  'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL',
+  'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'NO', 'CH', 'IS',
+])
+
+export function mapIsoToSupportedCountry(iso) {
+  const clean = String(iso || '').trim().toUpperCase()
+  if (!clean || clean === 'XX' || clean === 'T1') return null
+  if (clean === 'UK') return 'GB'
+  if (clean === 'USA') return 'US'
+  if (clean === 'UAE') return 'AE'
+  if (SUPPORTED_COUNTRIES.has(clean)) return clean
+  if (EU_COUNTRIES.has(clean)) return 'EU'
+  return 'US'
+}
 
 export function getCookieValue(name) {
   if (typeof document === 'undefined') return null
@@ -61,9 +79,9 @@ export function countryFromCoordinates(lat, lng) {
   return null
 }
 
-/** Instant 0ms fallback country detection via timezone & navigator language. */
+/** Instant 0ms fallback country detection via timezone & navigator language. Defaults safely to International (US/USD) so overseas visitors never see domestic Pakistan PKR rates by mistake. */
 export function detectCountryFromEnvironment() {
-  if (typeof window === 'undefined') return 'PK'
+  if (typeof window === 'undefined') return 'US'
 
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''
@@ -83,19 +101,34 @@ export function detectCountryFromEnvironment() {
     ) {
       return 'CA'
     }
-    if (tz.startsWith('America/') || tz.startsWith('Pacific/Honolulu')) return 'US'
+    if (
+      tz.startsWith('America/') ||
+      tz.startsWith('US/') ||
+      tz === 'Pacific/Honolulu' ||
+      tz === 'EST' ||
+      tz === 'EST5EDT' ||
+      tz === 'CST6CDT' ||
+      tz === 'MST' ||
+      tz === 'MST7MDT' ||
+      tz === 'PST8PDT'
+    ) {
+      return 'US'
+    }
   } catch (e) {}
 
   try {
     const lang = (navigator.language || '').toUpperCase()
     const parts = lang.split('-')
     const region = parts[1]
-    if (region && SUPPORTED_COUNTRIES.has(region)) return region
+    if (region) {
+      const mapped = mapIsoToSupportedCountry(region)
+      if (mapped) return mapped
+    }
   } catch (e) {}
 
-  return 'PK'
+  return 'US'
 }
 
 export function localeForCountryCode(code) {
-  return getLocale(code || 'PK')
+  return getLocale(code || 'US')
 }

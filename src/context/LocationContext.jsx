@@ -1,20 +1,40 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { getCookieConsent } from '../utils/analytics'
 import {
+  CF_COUNTRY_COOKIE_NAME,
   COUNTRY_COOKIE_NAME,
   LOCATION_GRANTED_KEY,
+  MANUAL_COUNTRY_KEY,
   countryFromCoordinates,
   deleteCookieValue,
   detectCountryFromEnvironment,
   getCookieValue,
   isValidSupportedCountry,
   localeForCountryCode,
+  mapIsoToSupportedCountry,
   setCookieValue,
 } from '../utils/location'
 
 const LocationContext = createContext(null)
 
+function readManualCountry() {
+  try {
+    const manual = localStorage.getItem(MANUAL_COUNTRY_KEY)
+    if (isValidSupportedCountry(manual)) return manual.toUpperCase()
+  } catch (e) {}
+  return null
+}
+
 function readInitialCountry() {
+  // 1. Respect explicit user region choice first
+  const manual = readManualCountry()
+  if (manual) return manual
+
+  // 2. Trust Cloudflare edge IP geolocation cookie (works in WebViews & VPNs)
+  const cfCode = mapIsoToSupportedCountry(getCookieValue(CF_COUNTRY_COOKIE_NAME))
+  if (cfCode) return cfCode
+
+  // 3. Previously saved auto cookie/storage if edge cookie wasn't attached
   const consent = getCookieConsent()
   if (consent !== 'essential') {
     const cookieCode = getCookieValue(COUNTRY_COOKIE_NAME)
@@ -24,6 +44,8 @@ function readInitialCountry() {
       if (isValidSupportedCountry(stored)) return stored.toUpperCase()
     } catch (e) {}
   }
+
+  // 4. Timezone / language fallback (defaults safely to US/USD)
   return detectCountryFromEnvironment()
 }
 
@@ -37,12 +59,18 @@ export function LocationProvider({ children }) {
     }
   })
 
-  const persistCountry = useCallback((code, explicitLocation = false) => {
+  const persistCountry = useCallback((code, explicitLocation = false, isManual = false) => {
     if (!isValidSupportedCountry(code)) return
     const upper = code.toUpperCase()
     setDetectedCountry(upper)
 
-    if (getCookieConsent() !== 'essential') {
+    if (isManual) {
+      try {
+        localStorage.setItem(MANUAL_COUNTRY_KEY, upper)
+      } catch (e) {}
+    }
+
+    if (getCookieConsent() !== 'essential' || isManual) {
       setCookieValue(COUNTRY_COOKIE_NAME, upper, 30)
       try {
         localStorage.setItem('tps_detected_country', upper)
@@ -50,6 +78,25 @@ export function LocationProvider({ children }) {
       } catch (e) {}
     }
   }, [])
+
+  // Refresh country from Cloudflare edge /api/geo unless user manually selected one
+  useEffect(() => {
+    if (readManualCountry()) return undefined
+    let cancelled = false
+    fetch('/api/geo', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data?.country) return
+        const mapped = mapIsoToSupportedCountry(data.country)
+        if (mapped && !readManualCountry()) {
+          persistCountry(mapped, false, false)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [persistCountry])
 
   // Sync country cookie whenever cookie consent changes
   useEffect(() => {

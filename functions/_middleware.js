@@ -183,6 +183,35 @@ const MERGED_PRODUCT_REDIRECTS = {
   'tps-get-11': '/product/TPS-GC-01',
 }
 
+const EU_GEO_COUNTRIES = new Set([
+  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR',
+  'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL',
+  'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'NO', 'CH', 'IS',
+])
+
+function resolveCfSupportedCountry(request) {
+  const raw = String(request.cf?.country || request.headers.get('cf-ipcountry') || '').trim().toUpperCase()
+  if (!raw || raw === 'XX' || raw === 'T1') return null
+  if (raw === 'UK') return 'GB'
+  if (raw === 'PK' || raw === 'GB' || raw === 'US' || raw === 'AU' || raw === 'AE' || raw === 'CA') return raw
+  if (EU_GEO_COUNTRIES.has(raw)) return 'EU'
+  return 'US'
+}
+
+function attachCfCountryCookie(response, request) {
+  const contentType = response.headers.get('content-type') || ''
+  if (!contentType.includes('text/html')) return response
+  const country = resolveCfSupportedCountry(request)
+  if (!country) return response
+  const headers = new Headers(response.headers)
+  headers.append('Set-Cookie', `tps_cf_country=${country}; Max-Age=3600; Path=/; SameSite=Lax`)
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  })
+}
+
 async function existing(context) {
   const { request, next, env } = context
   const url = new URL(request.url)
@@ -208,10 +237,16 @@ async function existing(context) {
     }
   }
   const queryCode = url.searchParams.get('code') || url.searchParams.get('item') || url.searchParams.get('design')
-  if (!match && !queryCode) return next()
+  if (!match && !queryCode) {
+    const res = await next()
+    return attachCfCountryCookie(res, request)
+  }
 
   const response = await next()
-  if (response.status === 404 && match) return handleMissingProduct(context, url, match[1], response)
+  if (response.status === 404 && match) {
+    const handled = await handleMissingProduct(context, url, match[1], response)
+    return attachCfCountryCookie(handled, request)
+  }
 
   // Preserve non-200 status codes & headers (e.g. 301, 308, 404) untouched
   if (response.status !== 200 || request.method === 'HEAD') return response
@@ -221,14 +256,14 @@ async function existing(context) {
 
   const rawCode = match ? match[1] : queryCode
   const product = await fetchProductMeta(env, rawCode)
-  if (!product) return response
+  if (!product) return attachCfCountryCookie(response, request)
 
   const productCode = product.code || product.sku || rawCode
   const firstImg = product.images?.[0] || product.image
   const metaImage = resolveMetaImageUrl(firstImg, productCode, product.updatedAt)
   const metaTitle = productTitle(product)
 
-  if (!metaImage && !metaTitle) return response
+  if (!metaImage && !metaTitle) return attachCfCountryCookie(response, request)
 
   let rewriter = new HTMLRewriter()
   if (metaImage) {
@@ -269,7 +304,7 @@ async function existing(context) {
       })
   }
 
-  return rewriter.transform(response)
+  return attachCfCountryCookie(rewriter.transform(response), request)
 }
 
 export const onRequest = [existing, seoMiddleware];

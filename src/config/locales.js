@@ -307,6 +307,26 @@ export const WEDDING_INVITE_STARTING_PRICES = [
     pkr: 610,
     currency: 'AUD',
   },
+  {
+    countryCode: 'CA',
+    localeCode: 'en-ca',
+    prefix: '/en-ca',
+    name: 'Canada',
+    shortName: 'Canada',
+    flag: '🇨🇦',
+    pkr: 610,
+    currency: 'CAD',
+  },
+  {
+    countryCode: 'AE',
+    localeCode: 'en-ae',
+    prefix: '/en-ae',
+    name: 'UAE',
+    shortName: 'UAE',
+    flag: '🇦🇪',
+    pkr: 610,
+    currency: 'AED',
+  },
 ]
 
 export function formatStartingCardCurrency(pkrAmount, currencyCode = 'PKR') {
@@ -324,8 +344,10 @@ export function formatStartingCardCurrency(pkrAmount, currencyCode = 'PKR') {
 export function getWeddingInviteStartingPrice(countryCode) {
   if (!countryCode) return null
   const upper = String(countryCode).toUpperCase().trim()
-  const alias = upper === 'UK' ? 'GB' : upper === 'USA' ? 'US' : upper
-  const entry = WEDDING_INVITE_STARTING_PRICES.find((p) => p.countryCode === alias)
+  const alias = upper === 'UK' ? 'GB' : upper === 'USA' ? 'US' : upper === 'UAE' ? 'AE' : upper
+  const entry =
+    WEDDING_INVITE_STARTING_PRICES.find((p) => p.countryCode === alias) ||
+    WEDDING_INVITE_STARTING_PRICES.find((p) => p.countryCode === 'US')
   if (!entry) return null
   const converted = formatStartingCardCurrency(entry.pkr, entry.currency)
   const pkrLabel = `PKR ${entry.pkr.toLocaleString('en-PK')}`
