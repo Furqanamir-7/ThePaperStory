@@ -1,5 +1,4 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useRegionLocation } from '../context/LocationContext'
+import { Link, useLocation } from 'react-router-dom'
 import {
   WEDDING_INVITE_STARTING_PRICES,
   POTLI_ALL_COUNTRY_PRICES,
@@ -13,51 +12,7 @@ import {
   getAnimatedInvitePricing,
   getStaticDigitalInvitePricing,
   getNikkahnamaPricing,
-  getLocale,
-  isRegionalHubPath,
-  localizedPath,
 } from '../config/locales'
-
-const INLINE_REGIONS = [
-  { countryCode: 'US', localeCode: 'en-us', label: '🇺🇸 USA (USD)' },
-  { countryCode: 'PK', localeCode: 'en-pk', label: '🇵🇰 Pakistan (PKR)' },
-  { countryCode: 'GB', localeCode: 'en-gb', label: '🇬🇧 UK (GBP)' },
-  { countryCode: 'AE', localeCode: 'en-ae', label: '🇦🇪 UAE (AED)' },
-  { countryCode: 'CA', localeCode: 'en-ca', label: '🇨🇦 Canada (CAD)' },
-  { countryCode: 'AU', localeCode: 'en-au', label: '🇦🇺 Australia (AUD)' },
-  { countryCode: 'EU', localeCode: 'en-eu', label: '🇪🇺 Europe (EUR)' },
-]
-
-function InlineRegionSelect({ countryCode }) {
-  const location = useLocation()
-  const navigate = useNavigate()
-  const { setDetectedCountry } = useRegionLocation()
-  const active = INLINE_REGIONS.find((r) => r.countryCode === String(countryCode || 'US').toUpperCase()) || INLINE_REGIONS[0]
-
-  const onChange = (e) => {
-    const chosen = INLINE_REGIONS.find((r) => r.countryCode === e.target.value)
-    if (!chosen) return
-    setDetectedCountry(chosen.countryCode, false, true)
-    if (isRegionalHubPath(location.pathname)) {
-      navigate(localizedPath(getLocale(chosen.localeCode), location.pathname))
-    }
-  }
-
-  return (
-    <select
-      value={active.countryCode}
-      onChange={onChange}
-      aria-label="Change pricing country and currency"
-      className="rounded-full border border-paperstory-maroon/25 bg-white px-2.5 py-1 text-[11px] font-semibold text-paperstory-maroon focus:outline-none cursor-pointer hover:border-paperstory-maroon/50"
-    >
-      {INLINE_REGIONS.map((r) => (
-        <option key={r.countryCode} value={r.countryCode}>
-          {r.label}
-        </option>
-      ))}
-    </select>
-  )
-}
 
 const WEDDING_COMPACT_LINE = WEDDING_INVITE_STARTING_PRICES.map((entry) => {
   const conv =
@@ -132,10 +87,7 @@ export default function RegionalProductPricing({ product, countryCode, compact =
           <div className="text-[11px] font-bold uppercase tracking-wider text-paperstory-maroon">
             {active ? `${active.flag} ${active.name} Starting Price` : '💰 Starting Price / Per Set'}
           </div>
-          <div className="flex items-center gap-2">
-            <InlineRegionSelect countryCode={countryCode} />
-            <span className="text-[10px] font-medium text-paperstory-charcoal/65">Min. 25 sets</span>
-          </div>
+          <span className="text-[10px] font-medium text-paperstory-charcoal/65">Min. 25 sets</span>
         </div>
         {active ? (
           <div className="flex flex-wrap items-baseline gap-2">
@@ -181,11 +133,8 @@ export default function RegionalProductPricing({ product, countryCode, compact =
 
     return (
       <div className="rounded-xl bg-paperstory-wash border border-paperstory-maroon/20 p-3.5 space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-paperstory-maroon">
-            {active ? `${active.flag} ${active.name} Starting Price` : '💰 Potli Favours — Starting Prices'}
-          </div>
-          <InlineRegionSelect countryCode={countryCode} />
+        <div className="text-[11px] font-bold uppercase tracking-wider text-paperstory-maroon">
+          {active ? `${active.flag} ${active.name} Starting Price` : '💰 Potli Favours — Starting Prices'}
         </div>
         {active ? (
           <div className="flex flex-wrap items-baseline gap-2">
@@ -225,11 +174,8 @@ export default function RegionalProductPricing({ product, countryCode, compact =
 
     return (
       <div className="rounded-xl bg-paperstory-wash border border-paperstory-maroon/20 p-3.5 space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-paperstory-maroon">
-            {active ? `${active.flag} ${active.name} Animated Invite Pricing` : '🎬 Animated Invites — Starting Prices'}
-          </div>
-          <InlineRegionSelect countryCode={countryCode} />
+        <div className="text-[11px] font-bold uppercase tracking-wider text-paperstory-maroon">
+          {active ? `${active.flag} ${active.name} Animated Invite Pricing` : '🎬 Animated Invites — Starting Prices'}
         </div>
         {active ? (
           <div className="flex flex-wrap items-baseline gap-2">
@@ -274,11 +220,8 @@ export default function RegionalProductPricing({ product, countryCode, compact =
 
     return (
       <div className="rounded-xl bg-paperstory-wash border border-paperstory-maroon/20 p-3.5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-paperstory-maroon">
-            {active ? `${active.flag} ${active.name} Digital / E-Invites Pricing` : '💌 Digital / E-Invites Pricing'}
-          </div>
-          <InlineRegionSelect countryCode={countryCode} />
+        <div className="text-[11px] font-bold uppercase tracking-wider text-paperstory-maroon">
+          {active ? `${active.flag} ${active.name} Digital / E-Invites Pricing` : '💌 Digital / E-Invites Pricing'}
         </div>
         {active ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -344,12 +287,9 @@ export default function RegionalProductPricing({ product, countryCode, compact =
           <div className="text-[11px] font-bold uppercase tracking-wider text-paperstory-maroon">
             {active ? `${active.flag} ${active.name} Nikkahnama Price` : '📜 Nikkahnama Pricing'}
           </div>
-          <div className="flex items-center gap-2">
-            <InlineRegionSelect countryCode={countryCode} />
-            <span className="text-[10px] font-semibold text-paperstory-charcoal/75">
-              Size: 12 by 18 inches · Without frame
-            </span>
-          </div>
+          <span className="text-[10px] font-semibold text-paperstory-charcoal/75">
+            Size: 12 by 18 inches · Without frame
+          </span>
         </div>
         {active ? (
           <div className="flex flex-wrap items-baseline gap-2">

@@ -27,7 +27,7 @@ export default function ProductDetailPage() {
   const location = useLocation()
   const activeLocale = getLocaleFromPath(location.pathname)
   const { detectedCountry } = useRegionLocation()
-  const effectiveCountry = activeLocale?.country || detectedCountry
+  const effectiveCountry = detectedCountry
   const countryInfo = activeLocale?.country ? getCountrySeo(activeLocale.country) : null
   const linkTo = (p) => localizedPath(activeLocale, p)
   const { addItem } = useCart()

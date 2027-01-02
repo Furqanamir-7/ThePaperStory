@@ -48,7 +48,7 @@ export default function QuickViewModal({ product, onClose }) {
   const location = useLocation()
   const activeLocale = getLocaleFromPath(location.pathname)
   const { detectedCountry } = useRegionLocation()
-  const effectiveCountry = activeLocale?.country || detectedCountry
+  const effectiveCountry = detectedCountry
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
   const [added, setAdded] = useState(false)
   const [copiedLink, setCopiedLink] = useState(false)

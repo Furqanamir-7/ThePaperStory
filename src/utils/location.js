@@ -10,6 +10,8 @@ const EU_COUNTRIES = new Set([
   'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR',
   'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL',
   'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'NO', 'CH', 'IS',
+  'LI', 'AD', 'MC', 'SM', 'VA', 'AL', 'BA', 'MD', 'ME', 'MK',
+  'RS', 'UA', 'XK',
 ])
 
 export function mapIsoToSupportedCountry(iso) {
@@ -93,11 +95,28 @@ export function detectCountryFromEnvironment() {
     if (tz.startsWith('Australia/')) return 'AU'
     if (tz.startsWith('Europe/')) return 'EU'
     if (
+      tz.startsWith('Canada/') ||
       tz.startsWith('America/Toronto') ||
       tz.startsWith('America/Vancouver') ||
       tz.startsWith('America/Edmonton') ||
       tz.startsWith('America/Winnipeg') ||
-      tz.startsWith('America/Halifax')
+      tz.startsWith('America/Halifax') ||
+      tz.startsWith('America/St_Johns') ||
+      tz.startsWith('America/Regina') ||
+      tz.startsWith('America/Moncton') ||
+      tz.startsWith('America/Whitehorse') ||
+      tz.startsWith('America/Yellowknife') ||
+      tz.startsWith('America/Iqaluit') ||
+      tz.startsWith('America/Dawson') ||
+      tz.startsWith('America/Creston') ||
+      tz.startsWith('America/Fort_Nelson') ||
+      tz.startsWith('America/Inuvik') ||
+      tz.startsWith('America/Rankin_Inlet') ||
+      tz.startsWith('America/Resolute') ||
+      tz.startsWith('America/Swift_Current') ||
+      tz.startsWith('America/Thunder_Bay') ||
+      tz.startsWith('America/Glace_Bay') ||
+      tz.startsWith('America/Goose_Bay')
     ) {
       return 'CA'
     }

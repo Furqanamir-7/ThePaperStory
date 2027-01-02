@@ -1,45 +1,20 @@
 import { useState } from 'react'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import MobileMenu from './MobileMenu'
 import BrandWordmark from './BrandWordmark'
-import { LOCALES, getLocale, getLocaleFromPath, isRegionalHubPath, localizedPath } from '../config/locales'
-import { useRegionLocation } from '../context/LocationContext'
-
-const REGION_OPTIONS = [
-  { code: 'en-us', country: 'US', short: '🇺🇸 US · USD', label: '🇺🇸 United States (USD)' },
-  { code: 'en-pk', country: 'PK', short: '🇵🇰 PK · PKR', label: '🇵🇰 Pakistan (PKR)' },
-  { code: 'en-gb', country: 'GB', short: '🇬🇧 UK · GBP', label: '🇬🇧 United Kingdom (GBP)' },
-  { code: 'en-ae', country: 'AE', short: '🇦🇪 UAE · AED', label: '🇦🇪 UAE (AED)' },
-  { code: 'en-ca', country: 'CA', short: '🇨🇦 CA · CAD', label: '🇨🇦 Canada (CAD)' },
-  { code: 'en-au', country: 'AU', short: '🇦🇺 AU · AUD', label: '🇦🇺 Australia (AUD)' },
-  { code: 'en-eu', country: 'EU', short: '🇪🇺 EU · EUR', label: '🇪🇺 Europe (EUR)' },
-]
+import { getLocaleFromPath, isRegionalHubPath, localizedPath } from '../config/locales'
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
-  const navigate = useNavigate()
   const { itemCount = 0 } = useCart()
-  const { detectedCountry, setDetectedCountry } = useRegionLocation()
   const activeLocale = getLocaleFromPath(location.pathname)
-  const effectiveCountry = activeLocale?.country || detectedCountry || 'US'
-  const effectiveOption = REGION_OPTIONS.find((r) => r.country === effectiveCountry) || REGION_OPTIONS[0]
   const navTo = (p) => (isRegionalHubPath(p) ? localizedPath(activeLocale, p) : p)
 
   const linkClass = ({ isActive }) =>
     `font-sans text-sm font-semibold tracking-widest uppercase transition-colors hover:text-paperstory-gold ${isActive ? 'text-paperstory-gold' : 'text-paperstory-cream'
     }`
-
-  const handleRegionChange = (e) => {
-    const chosen = REGION_OPTIONS.find((r) => r.code === e.target.value)
-    if (!chosen) return
-    setDetectedCountry(chosen.country, false, true)
-    const nextLocale = getLocale(chosen.code) || LOCALES[0]
-    if (isRegionalHubPath(location.pathname)) {
-      navigate(localizedPath(nextLocale, location.pathname))
-    }
-  }
 
   return (
     <>
@@ -107,25 +82,8 @@ export default function Navbar() {
             </li>
           </ul>
 
-          {/* Right section: Region/Currency selector + Cart link */}
           {/* Right section: Cart link */}
           <div className="flex items-center gap-2 sm:gap-3">
-            <label htmlFor="nav-region-select" className="sr-only">
-              Select Region and Currency
-            </label>
-            <select
-              id="nav-region-select"
-              value={effectiveOption.code}
-              onChange={handleRegionChange}
-              aria-label="Select Region and Currency"
-              className="rounded-full border border-paperstory-cream/25 bg-paperstory-maroon-deep/70 px-2 py-1 text-[11px] sm:px-3 sm:py-1.5 sm:text-xs font-medium text-paperstory-cream hover:border-paperstory-gold focus:outline-none cursor-pointer"
-            >
-              {REGION_OPTIONS.map((opt) => (
-                <option key={opt.code} value={opt.code} className="bg-paperstory-maroon-deep text-white">
-                  {opt.label}
-                </option>
-              ))}
-            </select>
             <Link
               to="/cart"
               className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-paperstory-cream/15 text-paperstory-cream transition-colors hover:bg-paperstory-cream/25 lg:h-11 lg:w-11"

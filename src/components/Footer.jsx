@@ -182,33 +182,6 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* International Markets & Country Switcher */}
-        <div className="mt-4 border-t border-paperstory-cream/10 pt-4">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-paperstory-cream/70">
-            <div className="flex items-center gap-2">
-              <span className="font-semibold text-paperstory-cream/90 shrink-0">Regional Stores:</span>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                {LOCALES.map((loc) => (
-                  <Link
-                    key={loc.code}
-                    to={localizedPath(loc, isRegionalHubPath(currentPath) ? currentPath : '/')}
-                    className="hover:text-paperstory-cream hover:underline transition"
-                    title={`The Paper Story - ${loc.label}`}
-                  >
-                    {loc.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-            <Link
-              to={linkTo('/shipping')}
-              className="font-medium text-paperstory-gold hover:underline shrink-0"
-            >
-              Shipping Policy &amp; Transit Times →
-            </Link>
-          </div>
-        </div>
-
         {/* Compact Copyright Footer */}
         <div className="mt-4 flex flex-col items-center justify-between gap-2 border-t border-paperstory-cream/10 pt-4 text-center text-[11px] text-paperstory-cream/60 sm:flex-row">
           <span>© {new Date().getFullYear()} The Paper Story · {STORE_LOCATION}. All rights reserved.</span>

@@ -187,6 +187,8 @@ const EU_GEO_COUNTRIES = new Set([
   'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR',
   'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL',
   'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'NO', 'CH', 'IS',
+  'LI', 'AD', 'MC', 'SM', 'VA', 'AL', 'BA', 'MD', 'ME', 'MK',
+  'RS', 'UA', 'XK',
 ])
 
 function resolveCfSupportedCountry(request) {

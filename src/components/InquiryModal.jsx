@@ -92,7 +92,7 @@ export default function InquiryModal({ product, onClose }) {
   const navigate = useNavigate()
   const activeLocale = getLocaleFromPath(location.pathname)
   const { detectedCountry } = useRegionLocation()
-  const effectiveCountry = activeLocale?.country || detectedCountry || 'US'
+  const effectiveCountry = detectedCountry || 'US'
   const regionDefaults = COUNTRY_TO_FORM_DEFAULTS[effectiveCountry] || { country: DEFAULT_COUNTRY, phoneCode: '+1' }
   const [form, setForm] = useState(() => ({ ...emptyForm, ...regionDefaults }))
   const [status, setStatus] = useState('idle')

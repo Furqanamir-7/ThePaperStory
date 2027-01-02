@@ -218,7 +218,7 @@ export default function ShopCategoryPage() {
         </div>
 
         {normalizedCategory === 'wedding-invitations' && (
-          <WeddingPricingBanner countryCode={activeLocale?.country || detectedCountry} />
+          <WeddingPricingBanner countryCode={detectedCountry} />
         )}
 
         {isWebsiteInvitation ? (
